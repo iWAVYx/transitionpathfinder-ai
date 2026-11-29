@@ -68,6 +68,7 @@ function database(
     resources: [],
   };
   const supabase = {
+    rpc: vi.fn(async () => ({ data: true, error: null })),
     from(table: string) {
       const entry: Query = { table, filters: [], counted: false };
       queries.push(entry);
@@ -152,7 +153,10 @@ function database(
 }
 
 const invoke = (fn: any, db: ReturnType<typeof database>, data: any) =>
-  fn({ data, context: { supabase: db.supabase, userId: "caller" } });
+  fn({
+    data: { expected_viewer_id: "caller", ...data },
+    context: { supabase: db.supabase, userId: "caller" },
+  });
 const request = { scope: "school", organization_id: SCHOOL };
 function student(db: ReturnType<typeof database>, organization_id = SCHOOL) {
   db.tables.students.push({
@@ -233,7 +237,7 @@ it.each([OTHER, null])(
 it("caller-visible student recheck precedes a scoped audit read", async () => {
   const db = database();
   student(db);
-  db.tables.audit_log = [{ id: "event", student_id: STUDENT }];
+  auditEvents(db, 1);
   const result = await invoke(listStudentAuditTrail, db, {
     student_id: STUDENT,
     limit: 200,
@@ -244,6 +248,8 @@ it("caller-visible student recheck precedes a scoped audit read", async () => {
     "organization_memberships",
     "students",
     "audit_log",
+    "organization_memberships",
+    "students",
   ]);
   expect(db.queries[2].filters).toContainEqual(["eq", "student_id", STUDENT]);
 });
@@ -346,7 +352,7 @@ it("legacy-role history roster loads all caller-visible rows with a minimal proj
   const db = database();
   for (let n = 0; n < 2103; n++)
     db.tables.students.push({
-      id: `student-${n}`,
+      id: `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
       first_name: "Synthetic",
       last_name: null,
       owner_id: "private",
@@ -376,7 +382,11 @@ it.each(["missing-count", "second-page-failure", "changed-count"])(
       changedCount: (q) => variant === "changed-count" && q.range![0] > 0,
     });
     for (let n = 0; n < 1003; n++)
-      db.tables.students.push({ id: `student-${n}`, first_name: "Synthetic", last_name: null });
+      db.tables.students.push({
+        id: `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+        first_name: "Synthetic",
+        last_name: null,
+      });
     await expect(invoke(listHistoryStudents, db, {})).rejects.toThrow(
       "Student records could not be fully loaded.",
     );
@@ -396,6 +406,8 @@ function auditEvents(db: ReturnType<typeof database>, count: number) {
     created_at: timestamp,
     action: "view",
     entity_type: "document",
+    actor_id: null,
+    actor_email: null,
     metadata: null,
   }));
 }

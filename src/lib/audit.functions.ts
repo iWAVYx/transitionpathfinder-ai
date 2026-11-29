@@ -2,6 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import {
+  assertPrivateStudent,
+  assertPrivateViewer,
+  privateViewerIntent,
+} from "./private-history-access.server";
+
 type Json = string | number | boolean | null | { [k: string]: Json } | Json[];
 
 export type AuditEntry = {
@@ -15,11 +21,36 @@ export type AuditEntry = {
   created_at: string;
 };
 
+function checkedAuditRows(rows: unknown[], student: string): AuditEntry[] {
+  const schema = z.object({
+    id: z.string().uuid(),
+    student_id: z.literal(student),
+    action: z.string(),
+    entity_type: z.string(),
+    entity_id: z.string().nullable().optional(),
+    actor_id: z.string().nullable(),
+    actor_email: z.string().nullable(),
+    created_at: z.string().datetime({ offset: true }),
+  });
+  try {
+    const checked = rows.map((row) => schema.parse(row));
+    if (new Set(checked.map((row) => row.id)).size !== checked.length) throw Error();
+    return checked.map(({ student_id: _student, ...row }) => ({
+      ...row,
+      entity_id: row.entity_id ?? null,
+      metadata: null,
+    }));
+  } catch {
+    throw new Error("Activity could not be fully loaded. Please try again.");
+  }
+}
+
 export const listStudentAuditTrail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) =>
     z
       .object({
+        expected_viewer_id: z.string().min(1),
         student_id: z.string().uuid(),
         limit: z.number().int().min(1).max(200).optional(),
         organization: z
@@ -29,6 +60,8 @@ export const listStudentAuditTrail = createServerFn({ method: "POST" })
       .parse(i),
   )
   .handler(async ({ data, context }) => {
+    assertPrivateViewer(data, context.userId);
+    await assertPrivateStudent(context, data.student_id);
     if (data.organization) {
       const { assertHistoryStudent } = await import("./organization-history.server");
       await assertHistoryStudent(context, data.organization, data.student_id);
@@ -36,19 +69,34 @@ export const listStudentAuditTrail = createServerFn({ method: "POST" })
     const { supabase } = context;
     const { data: rows, error } = await supabase
       .from("audit_log")
-      .select("id, action, entity_type, entity_id, actor_id, actor_email, metadata, created_at")
+      .select("id, action, entity_type, entity_id, actor_id, actor_email, student_id, created_at")
       .eq("student_id", data.student_id)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
-      .limit(data.limit ?? 50);
-    if (error) throw new Error(error.message);
-    return { entries: (rows ?? []) as AuditEntry[] };
+      .limit(data.limit ?? 50)
+      .then(
+        (value) => value,
+        () => {
+          throw new Error("Activity could not be loaded. Please try again.");
+        },
+      );
+    if (error || !Array.isArray(rows))
+      throw new Error("Activity could not be loaded. Please try again.");
+    const entries = checkedAuditRows(rows, data.student_id);
+    await assertPrivateStudent(context, data.student_id);
+    if (data.organization) {
+      const { assertHistoryStudent } = await import("./organization-history.server");
+      await assertHistoryStudent(context, data.organization, data.student_id);
+    }
+    return { entries };
   });
 
 /** Complete minimal caller-visible roster for existing unscoped history pages. */
 export const listHistoryStudents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .validator((input: unknown) => privateViewerIntent.parse(input))
+  .handler(async ({ data, context }) => {
+    assertPrivateViewer(data, context.userId);
     const { readReportPages } = await import("./report-query-pages");
     try {
       const students = await readReportPages<import("./organization-history.types").HistoryStudent>(
@@ -60,6 +108,16 @@ export const listHistoryStudents = createServerFn({ method: "GET" })
             .order("id", { ascending: false })
             .range(from, to),
       );
+      for (const row of students) {
+        if (
+          !z.string().uuid().safeParse(row.id).success ||
+          typeof row.first_name !== "string" ||
+          !(row.last_name === null || typeof row.last_name === "string")
+        )
+          throw Error();
+        await assertPrivateStudent(context, row.id);
+      }
+      if (new Set(students.map((row) => row.id)).size !== students.length) throw Error();
       return {
         students: students.map(({ id, first_name, last_name }) => ({ id, first_name, last_name })),
         loadFailed: false,
@@ -86,6 +144,7 @@ export const listStudentAuditPage = createServerFn({ method: "POST" })
   .validator((i: unknown) =>
     z
       .object({
+        expected_viewer_id: z.string().min(1),
         student_id: z.string().uuid(),
         limit: z.number().int().min(1).max(200).optional(),
         organization: auditOrganizationSchema.optional(),
@@ -94,6 +153,8 @@ export const listStudentAuditPage = createServerFn({ method: "POST" })
       .parse(i),
   )
   .handler(async ({ data, context }) => {
+    assertPrivateViewer(data, context.userId);
+    await assertPrivateStudent(context, data.student_id);
     const sameOrganization =
       data.cursor?.organization?.scope === data.organization?.scope &&
       data.cursor?.organization?.id === data.organization?.id;
@@ -106,7 +167,7 @@ export const listStudentAuditPage = createServerFn({ method: "POST" })
     const limit = data.limit ?? 200;
     let query = context.supabase
       .from("audit_log")
-      .select("id, action, entity_type, entity_id, actor_id, actor_email, metadata, created_at", {
+      .select("id, action, entity_type, entity_id, actor_id, actor_email, student_id, created_at", {
         count: "exact",
       })
       .eq("student_id", data.student_id)
@@ -118,10 +179,31 @@ export const listStudentAuditPage = createServerFn({ method: "POST" })
         `created_at.lt.${data.cursor.created_at},and(created_at.eq.${data.cursor.created_at},id.lt.${data.cursor.id})`,
       );
     }
-    const { data: rows, error, count } = await query.limit(limit + 1);
-    if (error || !rows || count == null || rows.length < Math.min(count, limit + 1))
+    const {
+      data: rows,
+      error,
+      count,
+    } = await query.limit(limit + 1).then(
+      (value) => value,
+      () => {
+        throw new Error("History could not be loaded. Please try again.");
+      },
+    );
+    if (
+      error ||
+      !Array.isArray(rows) ||
+      !Number.isSafeInteger(count) ||
+      count! < 0 ||
+      rows.length > limit + 1 ||
+      rows.length < Math.min(count!, limit + 1)
+    )
       throw new Error("History could not be fully loaded. Please try again.");
-    const entries = rows.slice(0, limit) as AuditEntry[];
+    const entries = checkedAuditRows(rows, data.student_id).slice(0, limit);
+    await assertPrivateStudent(context, data.student_id);
+    if (data.organization) {
+      const { assertHistoryStudent } = await import("./organization-history.server");
+      await assertHistoryStudent(context, data.organization, data.student_id);
+    }
     const last = entries.at(-1);
     const next_cursor: AuditCursor | null =
       rows.length > limit && last
@@ -146,6 +228,7 @@ export const exportStudentAuditRecords = createServerFn({ method: "POST" })
   .validator((i: unknown) =>
     z
       .object({
+        expected_viewer_id: z.string().min(1),
         student_id: z.string().uuid(),
         organization: auditOrganizationSchema.optional(),
         filter: z.enum(["all", "documents", "sharing", "meetings", "plan"]).default("all"),
@@ -158,18 +241,27 @@ export const exportStudentAuditRecords = createServerFn({ method: "POST" })
       .parse(i),
   )
   .handler(async ({ data, context }): Promise<HistoryExportRecords> => {
+    assertPrivateViewer(data, context.userId);
     const failure = () => new Error("Activity could not be exported. Please try again.");
     try {
+      await assertPrivateStudent(context, data.student_id);
       if (data.organization) {
         const { assertHistoryStudent } = await import("./organization-history.server");
         await assertHistoryStudent(context, data.organization, data.student_id);
       }
       const { data: student, error } = await context.supabase
         .from("students")
-        .select("first_name, last_name")
+        .select("id, first_name, last_name")
         .eq("id", data.student_id)
         .maybeSingle();
-      if (error || !student) throw failure();
+      if (
+        error ||
+        !student ||
+        student.id !== data.student_id ||
+        typeof student.first_name !== "string" ||
+        !(student.last_name === null || typeof student.last_name === "string")
+      )
+        throw failure();
       const { readReportBatches } = await import("./report-query-pages");
       type Row = Pick<
         AuditEntry,
@@ -178,12 +270,20 @@ export const exportStudentAuditRecords = createServerFn({ method: "POST" })
       const rows = await readReportBatches<Row>(data.entry_ids, (ids, from, to) =>
         context.supabase
           .from("audit_log")
-          .select("id, created_at, action, entity_type, actor_email, actor_id", { count: "exact" })
+          .select("id, student_id, created_at, action, entity_type, actor_email, actor_id", {
+            count: "exact",
+          })
           .eq("student_id", data.student_id)
           .in("id", ids)
           .order("id")
           .range(from, to),
       );
+      checkedAuditRows(rows, data.student_id);
+      await assertPrivateStudent(context, data.student_id);
+      if (data.organization) {
+        const { assertHistoryStudent } = await import("./organization-history.server");
+        await assertHistoryStudent(context, data.organization, data.student_id);
+      }
       const { classifyEntry } = await import("./history-display");
       if (data.filter !== "all" && rows.some((row) => classifyEntry(row) !== data.filter))
         throw failure();

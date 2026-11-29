@@ -5,6 +5,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 const api = vi.hoisted(() => ({ audit: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/audit.functions", () => ({ listStudentAuditTrail: api.audit }));
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ user: { id: "caller" }, loading: false }),
+}));
 import { AuditTrailPanel } from "@/components/students/AuditTrailPanel";
 const A = "10000000-0000-4000-8000-000000000001";
 const B = "10000000-0000-4000-8000-000000000002";
@@ -43,7 +46,9 @@ it("loads lazily with the existing recent-50 contract and accessible toggle", as
   expect(document.getElementById(button.getAttribute("aria-controls")!)?.hidden).toBe(true);
   toggle();
   await screen.findByText("Document Access Link Created");
-  expect(api.audit).toHaveBeenCalledWith({ data: { student_id: A, limit: 50 } });
+  expect(api.audit).toHaveBeenCalledWith({
+    data: { expected_viewer_id: "caller", student_id: A, limit: 50 },
+  });
   expect(button.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText(/Up to 50 records/)).toBeTruthy();
   expect(screen.getByText("Recorded by Team member")).toBeTruthy();
@@ -62,7 +67,9 @@ it("clears loaded rows and resets expansion immediately when the student changes
   expect(api.audit).toHaveBeenCalledTimes(1);
   toggle();
   await waitFor(() =>
-    expect(api.audit).toHaveBeenLastCalledWith({ data: { student_id: B, limit: 50 } }),
+    expect(api.audit).toHaveBeenLastCalledWith({
+      data: { expected_viewer_id: "caller", student_id: B, limit: 50 },
+    }),
   );
 });
 it.each([false, true])(
@@ -96,7 +103,9 @@ it("distinguishes failure from an empty result and retries the current student",
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   await screen.findByText("No recent activity is available in this view.");
   expect(api.audit).toHaveBeenCalledTimes(2);
-  expect(api.audit).toHaveBeenLastCalledWith({ data: { student_id: A, limit: 50 } });
+  expect(api.audit).toHaveBeenLastCalledWith({
+    data: { expected_viewer_id: "caller", student_id: A, limit: 50 },
+  });
   toggle();
   toggle();
   await waitFor(() => expect(api.audit).toHaveBeenCalledTimes(3));

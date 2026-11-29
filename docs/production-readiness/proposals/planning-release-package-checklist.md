@@ -15,6 +15,10 @@ The selected review covers **54 endpoints in 12 named modules**. Sixteen have sc
 
 Known findings are attached to their source families in [the machine-readable inventory](student-planning-endpoint-inventory.json). Entries requiring review do not all represent newly confirmed vulnerabilities. Existing document/storage/worker/rights/report/PPT, organization, directory, channel, licensing/billing and provider work remains in the full roadmap and its own evidence; this selected inventory does not silently close those scopes.
 
+## P2 Confidential Notes and History — November 29
+
+Six-endpoint source/UI batch is locally verified; the whole P2 bundle remains open on draft 18 native/full-chain proof. [Completed work and exact remaining checks](private-notes-history-review.md). The verified seventeen-draft order below remains unchanged; draft 18 is proposed after those 17, not a canonical migration or a verified full-chain addition.
+
 ## P1 Student Lifecycle and Remaining Saves — November 21 Components
 
 - [x] Route recommendation action creation and legacy action status through the existing receipt-checked planning transactions.

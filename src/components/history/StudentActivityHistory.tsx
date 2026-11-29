@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -130,6 +131,11 @@ export function RoutedStudentActivityHistory(props: StudentActivityHistoryProps)
 }
 
 export function StudentActivityHistory(props: StudentActivityHistoryProps) {
+  const { user, loading } = useAuth();
+  if (loading || !user?.id) return null;
+  return <HistorySession key={user.id} {...props} actor={user.id} />;
+}
+function HistorySession(props: StudentActivityHistoryProps & { actor: string }) {
   const loadStudents = useServerFn(listHistoryStudents);
   const [students, setStudents] = useState<HistoryStudent[]>([]);
   const [studentId, setStudentId] = useState("");
@@ -150,7 +156,7 @@ export function StudentActivityHistory(props: StudentActivityHistoryProps) {
           setStudentId(props.roster[0]?.id ?? "");
           return;
         }
-        const result = await loadStudents();
+        const result = await loadStudents({ data: { expected_viewer_id: props.actor } });
         if (cancelled) return;
         if (result.loadFailed) throw new Error("Student records could not be loaded.");
         setStudents(result.students);
@@ -231,6 +237,7 @@ export function StudentActivityHistory(props: StudentActivityHistoryProps) {
 
 function StudentHistoryReader({
   students,
+  actor,
   studentId,
   onStudentChange,
   organization,
@@ -239,6 +246,7 @@ function StudentHistoryReader({
   footer,
 }: StudentActivityHistoryProps & {
   students: HistoryStudent[];
+  actor: string;
   studentId: string;
   onStudentChange: (id: string) => void;
 }) {
@@ -279,7 +287,12 @@ function StudentHistoryReader({
     void (async () => {
       try {
         const result = await loadAudit({
-          data: { student_id: studentId, limit: 200, ...(organization ? { organization } : {}) },
+          data: {
+            student_id: studentId,
+            expected_viewer_id: actor,
+            limit: 200,
+            ...(organization ? { organization } : {}),
+          },
         });
         if (!cancelled) {
           setEntries(result.entries);
@@ -305,6 +318,7 @@ function StudentHistoryReader({
       const result = await loadAudit({
         data: {
           student_id: studentId,
+          expected_viewer_id: actor,
           limit: 200,
           ...(organization ? { organization } : {}),
           cursor: nextCursor,
@@ -368,6 +382,7 @@ function StudentHistoryReader({
       const result = await exportRecords({
         data: {
           student_id: studentId,
+          expected_viewer_id: actor,
           filter: requestedFilter,
           entry_ids: filtered.map((entry) => entry.id),
           ...(organization ? { organization } : {}),

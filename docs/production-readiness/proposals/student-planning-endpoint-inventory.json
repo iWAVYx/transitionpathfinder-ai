@@ -1,6 +1,6 @@
 {
   "schema": "student-planning-endpoint-inventory-v1",
-  "date": "2026-11-21",
+  "date": "2026-11-29",
   "source_parent": "700afcaa4ed91d149de6d81da86d0a342e6b1ab6",
   "scope": "Curated literal createServerFn exports in twelve named student-planning modules; source fingerprint/classification gate, not a global call graph or whole-platform security certificate.",
   "modules": [
@@ -200,21 +200,25 @@
       "id": "src/lib/counselor-notes.functions.ts#listCounselorNotes",
       "path": "src/lib/counselor-notes.functions.ts",
       "name": "listCounselorNotes",
-      "source_sha256": "c48365bec705fa5d9ba1f4df7704181f5c962ae6a6dead0d4ed3c426af5777b4",
+      "source_sha256": "ae6299d32c0cd9de89ca1fd92e08001c640dc973b6a6a1960587d622f9ca97d8",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/counselor-notes.functions.ts#createCounselorNote",
       "path": "src/lib/counselor-notes.functions.ts",
       "name": "createCounselorNote",
-      "source_sha256": "c48365bec705fa5d9ba1f4df7704181f5c962ae6a6dead0d4ed3c426af5777b4",
+      "source_sha256": "ae6299d32c0cd9de89ca1fd92e08001c640dc973b6a6a1960587d622f9ca97d8",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#getBridgeforwardProfile",
@@ -370,41 +374,49 @@
       "id": "src/lib/audit.functions.ts#listStudentAuditTrail",
       "path": "src/lib/audit.functions.ts",
       "name": "listStudentAuditTrail",
-      "source_sha256": "8b99a4126cdc1644aa54ae169dcccbefe3a27709963503f6ffa7785d8c89d762",
+      "source_sha256": "567fd7797621d71094ffd748a4d0121b07400ea7eea74d274c2e272d25fa76f0",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/audit.functions.ts#listHistoryStudents",
       "path": "src/lib/audit.functions.ts",
       "name": "listHistoryStudents",
-      "source_sha256": "8b99a4126cdc1644aa54ae169dcccbefe3a27709963503f6ffa7785d8c89d762",
+      "source_sha256": "567fd7797621d71094ffd748a4d0121b07400ea7eea74d274c2e272d25fa76f0",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/audit.functions.ts#listStudentAuditPage",
       "path": "src/lib/audit.functions.ts",
       "name": "listStudentAuditPage",
-      "source_sha256": "8b99a4126cdc1644aa54ae169dcccbefe3a27709963503f6ffa7785d8c89d762",
+      "source_sha256": "567fd7797621d71094ffd748a4d0121b07400ea7eea74d274c2e272d25fa76f0",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/audit.functions.ts#exportStudentAuditRecords",
       "path": "src/lib/audit.functions.ts",
       "name": "exportStudentAuditRecords",
-      "source_sha256": "8b99a4126cdc1644aa54ae169dcccbefe3a27709963503f6ffa7785d8c89d762",
+      "source_sha256": "567fd7797621d71094ffd748a4d0121b07400ea7eea74d274c2e272d25fa76f0",
       "status": "review-required",
       "bundle": "P2",
-      "finding": "Counselor notes expose raw database errors and contributor/admin semantics; UI cached notes and private author scope need current account/student verification. History has existing keyset/export guards but remaining current-scope/privacy applicability needs review.",
-      "next_action": "Retain the contributor-specific note rule while reviewing explicit student proof, account/student changes, safe errors, confirmed note identity and history/export scope. Do not broaden note visibility."
+      "finding": "Six-endpoint source/UI batch implemented: current viewer/student checks, complete confidential-note reads, exact request/save receipts, uncertain-write fences, account-keyed readers and minimal history/export data. Direct database privacy bypass is reproduced; draft 18 is prepared but native/full-chain verification remains open.",
+      "next_action": "Verify draft 18 with real authority helpers, native removal/role races and complete schema replay, then record final P2 disposition. Exact-release hosted acceptance remains R5.",
+      "component_progress": "196 focused application/UI/history cases and 19 local database component cases pass. Source pre/post access checks are not transaction-held DB proof.",
+      "component_evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json"
     },
     {
       "id": "src/lib/student-workflow/drafts.functions.ts#getStudentWorkflowDraft",

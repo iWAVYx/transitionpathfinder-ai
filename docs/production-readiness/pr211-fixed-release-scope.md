@@ -65,6 +65,10 @@ The full [TF-01–TF-26 ledger](../READINESS_ROADMAP.md) and its detailed notes 
 
 Explicitly retained outside this release: **report-length/pamphlet perfection and further cosmetic revisions**, and **Parent Pilot / Pathway Report Snapshot**, as requested. Existing document Title Case, readable sections, aligned margins and top-right logo watermark remain regression requirements, not a new redesign. Preserve Lovable edits such as “Your Dashboard Widgets” during synchronization. Carry applicable fixes to all roles and matching demos; do not introduce broader layouts outside the requested scope.
 
+## Current R1 Component Progress
+
+P4 is complete for source/local preparation. P2's six-endpoint source/UI batch and local SQL component checks are complete; its reproduced raw database bypass still blocks P2 closure pending draft 18 native authority/full-chain verification. [P2 checklist](proposals/private-notes-history-review.md). R1 remains open, and the seven fixed gates and all deferred items remain unchanged.
+
 ## Scope Control and Progress Reporting
 
 Every subsequent update names R1–R7, the concrete checklist item closed, remaining evidence and whether it is source-only or hosted acceptance. Do not call component completion a whole gate completion. Stop repeating unchanged cosmetic audits or reopening verified work without a changed dependency or reproducible failure.

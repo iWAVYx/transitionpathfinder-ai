@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback } from "react";
 import { Loader2 } from "lucide-react";
@@ -13,7 +14,14 @@ import {
   type StudentActivityHistoryProps,
 } from "./StudentActivityHistory";
 const selectedId = (data: OrganizationHistoryRoster) => data.organization_id;
-export function OrganizationActivityHistory({
+export function OrganizationActivityHistory(
+  props: StudentActivityHistoryProps & { scope: HistoryOrganization["scope"] },
+) {
+  const { user, loading } = useAuth();
+  if (loading || !user?.id) return null;
+  return <OrganizationHistorySession key={user.id} {...props} />;
+}
+function OrganizationHistorySession({
   scope,
   ...props
 }: StudentActivityHistoryProps & { scope: HistoryOrganization["scope"] }) {

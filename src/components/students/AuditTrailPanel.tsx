@@ -1,3 +1,4 @@
+import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useId, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ShieldCheck, ChevronDown } from "lucide-react";
@@ -9,10 +10,12 @@ type Props = { studentId: string };
 
 /** Recent caller-visible activity on the existing student profile. */
 export function AuditTrailPanel({ studentId }: Props) {
-  return <AuditTrailReader key={studentId} studentId={studentId} />;
+  const { user, loading } = useAuth();
+  if (loading || !user?.id) return null;
+  return <AuditTrailReader key={`${user.id}:${studentId}`} studentId={studentId} actor={user.id} />;
 }
 
-function AuditTrailReader({ studentId }: Props) {
+function AuditTrailReader({ studentId, actor }: Props & { actor: string }) {
   const fetchTrail = useServerFn(listStudentAuditTrail);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -30,7 +33,9 @@ function AuditTrailReader({ studentId }: Props) {
     setLoading(true);
     void (async () => {
       try {
-        const result = await fetchTrail({ data: { student_id: studentId, limit: 50 } });
+        const result = await fetchTrail({
+          data: { student_id: studentId, expected_viewer_id: actor, limit: 50 },
+        });
         if (!cancelled) setEntries(result.entries);
       } catch {
         if (!cancelled) setFailed(true);

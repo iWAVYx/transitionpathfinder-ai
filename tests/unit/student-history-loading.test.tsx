@@ -3,13 +3,19 @@ import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 const api = vi.hoisted(() => ({
+  viewer: "caller" as string | null,
   students: vi.fn(),
   audit: vi.fn(),
   organizationRoster: vi.fn(),
   roles: vi.fn(),
   export: vi.fn(),
 }));
-vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: { id: "caller", email: "caller@example.test" }, loading: false }) }));
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({
+    user: api.viewer ? { id: api.viewer, email: "caller@example.test" } : null,
+    loading: false,
+  }),
+}));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<any>()),
@@ -122,7 +128,9 @@ it.each([false, true])(
     expect(screen.getByRole("tab", { name: /Recent Activity/ }).textContent).toContain("0");
     await act(async () => current.resolve({ entries: [record("current_history")] }));
     expect(screen.getByText("Current history — document")).toBeTruthy();
-    expect(api.audit.mock.calls[1][0]).toEqual({ data: { student_id: B, limit: 200 } });
+    expect(api.audit.mock.calls[1][0]).toEqual({
+      data: { expected_viewer_id: "caller", student_id: B, limit: 200 },
+    });
   },
 );
 it("switching immediately clears loaded rows, counts and the previous filter", async () => {
@@ -158,7 +166,9 @@ it("a current history failure is generic, retryable and distinct from empty hist
   expect(screen.queryByText("No Recent Activity Available")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Retry", exact: true }));
   await screen.findByText("Retried history — document");
-  expect(api.audit.mock.calls[1][0]).toEqual({ data: { student_id: A, limit: 200 } });
+  expect(api.audit.mock.calls[1][0]).toEqual({
+    data: { expected_viewer_id: "caller", student_id: A, limit: 200 },
+  });
 });
 it.each(["rejected", "loadFailed"])(
   "student-list %s failure cannot masquerade as no records",
@@ -243,7 +253,12 @@ for (const [role, route] of historyRoutes) {
     if (role === "School" || role === "District") {
       expect(api.students).not.toHaveBeenCalled();
       expect(api.audit).toHaveBeenCalledWith({
-        data: { student_id: A, limit: 200, organization: { scope: role.toLowerCase(), id: A } },
+        data: {
+          expected_viewer_id: "caller",
+          student_id: A,
+          limit: 200,
+          organization: { scope: role.toLowerCase(), id: A },
+        },
       });
     }
   });
@@ -311,7 +326,12 @@ it.each(["school", "district"] as const)(
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByText("First Student")).toBeNull();
     expect(api.audit).toHaveBeenLastCalledWith({
-      data: { student_id: B, limit: 200, organization: { scope, id: B } },
+      data: {
+        expected_viewer_id: "caller",
+        student_id: B,
+        limit: 200,
+        organization: { scope, id: B },
+      },
     });
     expect(api.students).not.toHaveBeenCalled();
   },
@@ -464,7 +484,7 @@ it("older activity appends distinct rows, updates loaded counts and keeps the cu
   expect(screen.getByText(/Counts and filters apply to the 2 loaded records/)).toBeTruthy();
   expect(screen.getByRole("tab", { name: /Documents/ }).getAttribute("aria-selected")).toBe("true");
   expect(api.audit).toHaveBeenLastCalledWith({
-    data: { student_id: A, limit: 200, cursor: olderCursor },
+    data: { expected_viewer_id: "caller", student_id: A, limit: 200, cursor: olderCursor },
   });
   expect(screen.queryByRole("button", { name: "Load Older Activity" })).toBeNull();
   expect(screen.getByText("No older recorded activity is available in this view.")).toBeTruthy();
@@ -541,7 +561,13 @@ for (const [role, route] of historyRoutes) {
     fireEvent.click(screen.getByRole("button", { name: "Load Older Activity" }));
     await screen.findByText("Older history — document");
     expect(api.audit).toHaveBeenLastCalledWith({
-      data: { student_id: B, limit: 200, ...(organization ? { organization } : {}), cursor },
+      data: {
+        expected_viewer_id: "caller",
+        student_id: B,
+        limit: 200,
+        ...(organization ? { organization } : {}),
+        cursor,
+      },
     });
     expect(screen.getByText(/Counts and filters apply to the 2 loaded records/)).toBeTruthy();
   });
@@ -699,6 +725,7 @@ for (const [role, route] of historyRoutes) {
       role === "School" || role === "District" ? { scope: role.toLowerCase(), id: A } : undefined;
     expect(api.export).toHaveBeenCalledExactlyOnceWith({
       data: {
+        expected_viewer_id: "caller",
         student_id: B,
         filter: "all",
         entry_ids: ["loaded_history"],
@@ -726,7 +753,12 @@ it("loaded export requests only the active category and guards rapid clicks", as
   fireEvent.click(button);
   fireEvent.click(button);
   expect(api.export).toHaveBeenCalledExactlyOnceWith({
-    data: { student_id: A, filter: "documents", entry_ids: ["document_event"] },
+    data: {
+      expected_viewer_id: "caller",
+      student_id: A,
+      filter: "documents",
+      entry_ids: ["document_event"],
+    },
   });
   await act(() => pending.resolve(exportResult));
   expect(download.click).toHaveBeenCalledOnce();
@@ -862,4 +894,17 @@ it("a missing print asset shows a generic error and never prints an incomplete d
   await screen.findByText("Activity could not be prepared. Please try again.");
   expect(print).not.toHaveBeenCalled();
   expect(screen.queryByText("Private asset detail")).toBeNull();
+});
+
+it("account departure clears prepared exports, student names and loaded history", async () => {
+  api.viewer = "caller";
+  api.students.mockResolvedValue(roster);
+  api.audit.mockResolvedValue({ entries: [record("private_history")] });
+  const view = render(<StudentActivityHistory />);
+  await screen.findByText("Private history — document");
+  api.viewer = null;
+  view.rerender(<StudentActivityHistory />);
+  expect(screen.queryByText("Private history — document")).toBeNull();
+  expect(screen.queryByRole("button", { name: /export/i })).toBeNull();
+  api.viewer = "caller";
 });

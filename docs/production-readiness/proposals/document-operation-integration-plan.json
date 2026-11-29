@@ -583,11 +583,11 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "1a47489c2b08af4d1bab261b022165630dfec2e011eb51553d39c407e1543d88"
+      "sha256": "b03ec4f1a4cf2071574c3cc20b0e18381cb534905b91bd6e69fe0a78b9ad385a"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
-      "sha256": "6a4a3b74a04c8b4ed54325952bb44f57e53f85fc1f86b5b978b03f84e842c360"
+      "sha256": "d6c8ab74b8830c288fc023a804075d51f9c5edf29da24e3e3dfb8a51a15b7cb2"
     },
     {
       "path": "tests/helpers/planning-endpoint-inventory.mjs",
@@ -1072,6 +1072,18 @@
     {
       "path": "docs/production-readiness/proposals/student-request-resolution-review.md",
       "sha256": "00698603027c0c86caa2efbea6c7803f6ebd8adf51f48f15f3a0370973bf0175"
+    },
+    {
+      "path": "src/lib/private-history-access.server.ts",
+      "sha256": "b9f9cbc44c8dcd552b3bbdbe84f577a388c6431cd1f60e32f37c6a4d86d4d41b"
+    },
+    {
+      "path": "docs/database-proposals/private-notes-history/restrict-private-history.review.sql",
+      "sha256": "7fa11af8f7ca1a956c777c91a9f06a2216b772979ffad57eb95bdac2a84ce0da"
+    },
+    {
+      "path": "docs/production-readiness/proposals/private-notes-history-review.md",
+      "sha256": "5dba86891c91eba98455d9fa11955810b0329dc26921fd441414b1f1755bc713"
     }
   ],
   "adapter_contract": {
@@ -1977,16 +1989,17 @@
     "verified_evidence": "docs/production-readiness/evidence/document-completion-marker-fence-verified-2026-11-13.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-11-16",
-    "checked_against_source": "606a78e9b2488c03f40f7dbba6e95b96aee311d4",
-    "evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "declared_entries_checked": 267,
-    "corrected_entries": 0,
-    "added_entries": 6,
+    "date": "2026-11-29",
+    "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
+    "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
+    "declared_entries_checked": 270,
+    "corrected_entries": 2,
+    "added_entries": 3,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
-    "prior_evidence": "docs/production-readiness/evidence/document-summary-scope-verified-2026-11-15.json"
+    "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
+    "scope": "Current declared source hashes only; P2 source/component checks are not native/full-chain acceptance. Historical catalogue proof is retained under prior_evidence."
   },
   "manual_review_save_preparation": {
     "evidence": "docs/production-readiness/evidence/document-manual-review-save-local-2026-11-12.json",

@@ -25,8 +25,11 @@ it("recent audit reads keep the caller student filter, limit and deterministic t
   const from = vi.fn(() => q);
   const student = "10000000-0000-4000-8000-000000000001";
   await (listStudentAuditTrail as any)({
-    data: { student_id: student, limit: 200 },
-    context: { supabase: { from } },
+    data: { expected_viewer_id: "caller", student_id: student, limit: 200 },
+    context: {
+      userId: "caller",
+      supabase: { from, rpc: vi.fn(async () => ({ data: true, error: null })) },
+    },
   });
   expect(from).toHaveBeenCalledExactlyOnceWith("audit_log");
   expect(q.eq).toHaveBeenCalledExactlyOnceWith("student_id", student);
@@ -40,8 +43,15 @@ it("invalid or excessive audit windows fail validation before queries", async ()
   const from = vi.fn();
   await expect(
     (listStudentAuditTrail as any)({
-      data: { student_id: "10000000-0000-4000-8000-000000000001", limit: 201 },
-      context: { supabase: { from } },
+      data: {
+        expected_viewer_id: "caller",
+        student_id: "10000000-0000-4000-8000-000000000001",
+        limit: 201,
+      },
+      context: {
+        userId: "caller",
+        supabase: { from, rpc: vi.fn(async () => ({ data: true, error: null })) },
+      },
     }),
   ).rejects.toThrow();
   expect(from).not.toHaveBeenCalled();
