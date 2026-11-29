@@ -1,5 +1,7 @@
 # Production release checklist
 
+**Current release scope — November 21:** [Fixed PR #211 production checklist](pr211-fixed-release-scope.md). Seven release gates distinguish mandatory safety/release work, conditional restrictions and deferred improvements. All TF-01–TF-26 notes and historical evidence remain retained; older counts are not additional release tasks.
+
 Current actionable status is maintained in the [November4 eight-workstream checklist](../READINESS_ROADMAP.md#actionable-release-checklist--november-4). Historical entries below retain their original verification status; they are not a fresh release authorization. The stage15 native/full-schema gate is verified in [November4 evidence](evidence/document-automatic-summary-settlement-verified-2026-11-04.json).
 
 ## October 28 — Durable Review Hold and Reserved Storage Insert (Proposal Only)

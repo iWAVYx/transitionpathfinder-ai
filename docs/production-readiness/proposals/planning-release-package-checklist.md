@@ -1,15 +1,17 @@
 # Remaining Planning Access and Release Package
 
+**Current release scope — November 21:** [Fixed PR #211 production checklist](../pr211-fixed-release-scope.md). Seven release gates distinguish mandatory safety/release work, conditional restrictions and deferred improvements. All TF-01–TF-26 notes and historical evidence remain retained; older counts are not additional release tasks.
+
 This is the bounded source-review checklist under existing Workstreams 4.1, 5.2 and 5.3. It does not authorize a migration, staging publication, main merge or production access.
 
-The selected review covers **52 endpoints in 12 named modules**. Ten have scoped existing verification. The other 42 are grouped into the four batches below; **42 is a review scope, not 42 confirmed bugs or 42 new features**. The inventory records source hashes and rejects new/removed handlers, changed source or missing classifications until re-reviewed. It is not a global call graph or a whole-platform security certificate.
+The selected review covers **54 endpoints in 12 named modules**. Sixteen have scoped verification. The other 38 are grouped into P1–P3 below; **38 is a review scope, not 38 confirmed bugs or 38 new features**. P4 is complete for source/local review; hosted acceptance remains R5. The inventory records source hashes and rejects new/removed handlers, changed source or missing classifications until re-reviewed. It is not a global call graph or a whole-platform security certificate.
 
 | Batch | Endpoints | Concrete Remaining Work |
 | --- | ---: | --- |
 | P1 — Student Records and Planning | 24 | Check profile/student access, goal/action creation and mutation, BridgeForward profile/options/fit/snapshot reads and writes, complete loads, exact returned identities, loaded versions and linked-report side effects. Remove false empty/success results and preserve account/student context in consumers. |
 | P2 — Confidential Notes and History | 6 | Preserve the existing contributor-specific note restriction; review explicit student proof, account/student changes, safe errors and confirmed note identity. Verify existing history keyset/export guards against current source and retain intentional author/admin semantics for separate privacy review. |
 | P3 — Membership and Sharing | 8 | Verify exact loaded member/student/actor identities and confirmed side effects. Retain the chosen chat-history access option and permanently retired report links after removal/re-addition. Recheck cached clients under the final package. |
-| P4 — Personal Drafts | 4 | Distinguish unavailable data from no draft, validate saved/removed receipts and loaded revisions, restrict return destinations to safe internal paths, and fence departed accounts. |
+| P4 — Personal Drafts | 4 completed locally | [Completed source/local checklist](personal-draft-safety-review.md): truthful reads, loaded snapshot/receipt checks, safe task destinations and account-lifetime handling. Exact-release hosted acceptance remains R5. |
 
 Known findings are attached to their source families in [the machine-readable inventory](student-planning-endpoint-inventory.json). Entries requiring review do not all represent newly confirmed vulnerabilities. Existing document/storage/worker/rights/report/PPT, organization, directory, channel, licensing/billing and provider work remains in the full roadmap and its own evidence; this selected inventory does not silently close those scopes.
 
@@ -63,7 +65,7 @@ The eight goal/action endpoint entries remain **review-required** until those da
 
 ## Verified Review-Draft Order
 
-The 225 canonical migrations and 41 prior control drafts remain separate from these fifteen source/disposable-verified drafts. The pre-existing 15-migration rollout batch remains separately tracked; it must not be double-counted as new canonical files. No new canonical filename, ledger entry or target installation is introduced here.
+The 225 canonical migrations and 41 prior control drafts remain separate from these seventeen source/disposable-verified drafts (drafts16–17 are detailed below). The pre-existing 15-migration rollout batch remains separately tracked; it must not be double-counted as new canonical files. No new canonical filename, ledger entry or target installation is introduced here.
 
 1. Retire the legacy admin document override — `document-admin-grant-retirement/retire-admin-document-grants.review.sql`.
 2. Bind document grants to their actual parent — `document-permission-parent/bind-document-permission-parent.review.sql`.

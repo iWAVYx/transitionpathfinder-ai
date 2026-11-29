@@ -583,11 +583,11 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "dfb3b74f21b308702cb62c23ef0aca74dab3dc9ad2b9fc1dab63182e5151ea48"
+      "sha256": "1a47489c2b08af4d1bab261b022165630dfec2e011eb51553d39c407e1543d88"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
-      "sha256": "5127bec2e6e4677da94ef273e4c6bd9f8c27b0b184180372350209a826a54ae7"
+      "sha256": "6a4a3b74a04c8b4ed54325952bb44f57e53f85fc1f86b5b978b03f84e842c360"
     },
     {
       "path": "tests/helpers/planning-endpoint-inventory.mjs",
@@ -595,7 +595,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "ea2ddc9a76444ffbeb046a424e749284f1c87f074aa9530bcbbb19a7882517d6"
+      "sha256": "62fc9098f1718a0d0965d6232faa13580a3449be8f35edeed8a79b61ee3e5944"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
