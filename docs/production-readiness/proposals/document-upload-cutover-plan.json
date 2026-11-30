@@ -1104,7 +1104,7 @@
     },
     {
       "path": "docs/database-proposals/private-notes-history/restrict-private-history.review.sql",
-      "sha256": "7fa11af8f7ca1a956c777c91a9f06a2216b772979ffad57eb95bdac2a84ce0da"
+      "sha256": "6374b15a8dfbef8c06f528a117b851c984bef2bf70c84023fe13ab3ce9f45ff6"
     },
     {
       "path": "docs/production-readiness/proposals/private-notes-history-review.md",
