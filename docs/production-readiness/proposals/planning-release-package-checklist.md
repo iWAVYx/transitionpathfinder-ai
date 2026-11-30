@@ -17,7 +17,7 @@ Known findings are attached to their source families in [the machine-readable in
 
 ## P2 Confidential Notes and History — November 29
 
-Six-endpoint source/UI batch is locally verified; the whole P2 bundle remains open on draft 18 native/full-chain proof. [Completed work and exact remaining checks](private-notes-history-review.md). The verified seventeen-draft order below remains unchanged; draft 18 is proposed after those 17, not a canonical migration or a verified full-chain addition.
+The six-endpoint P2 bundle is source/disposable verified, including 36 native races and the complete draft 18 replay. [Completed work and exact remaining checks](private-notes-history-review.md). The verified seventeen-draft order below remains unchanged; draft 18 is verified after those 17, but remains review SQL pending canonical/ledger promotion and authorization.
 
 ## P1 Student Lifecycle and Remaining Saves — November 21 Components
 

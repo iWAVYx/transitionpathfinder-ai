@@ -67,7 +67,7 @@ Explicitly retained outside this release: **report-length/pamphlet perfection an
 
 ## Current R1 Component Progress
 
-P4 is complete for source/local preparation. P2's six-endpoint source/UI batch and local SQL component checks are complete; its reproduced raw database bypass still blocks P2 closure pending draft 18 native authority/full-chain verification. [P2 checklist](proposals/private-notes-history-review.md). R1 remains open, and the seven fixed gates and all deferred items remain unchanged.
+P4 is complete for source/local preparation. P2 is complete for source/disposable verification: six endpoints, 36 native access-removal/save cases and complete migration replay. [P2 checklist](proposals/private-notes-history-review.md). P1 and P3 remain under R1; packaging and hosted acceptance remain R3–R5. The seven fixed gates and all deferred items are unchanged.
 
 ## Scope Control and Progress Reporting
 

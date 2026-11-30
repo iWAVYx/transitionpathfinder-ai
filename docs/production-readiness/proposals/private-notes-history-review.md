@@ -14,18 +14,21 @@
 
 Final application verification: **7,065 tests across 417 files**, **196 focused notes/history checks**, **44 readiness/inventory contracts**, TypeScript and the environment-file-free staging/service-worker build all pass. The database component suite has **19 passing cases**. These results do not substitute for the two database integration checks below.
 
-## Remaining P2 Closure Checklist — Fixed Scope
+## P2 Closure — Source and Disposable Database Complete
 
-- [ ] Run the draft against the exact existing authority helpers and full 225 + 41 + 17 baseline, verify the resulting complete 225 + 41 + 18 chain and final catalogue/grants. Keep the prior separate 15-migration rollout batch separate; do not infer a production pending-migration count.
-- [ ] Verify native private-note writes versus access removal/role changes, both transaction orders and commit/rollback; check retained author privacy, explicit-access admin behavior, cached/raw clients and unchanged unrelated routines/policies. The existing helper's prior race proof is useful but does not alone prove this new trigger integration.
-- [ ] Record the final P2 disposition after those checks. All six P2 endpoints remain review-required until then. Inventory remains 54 endpoints: 16 scoped verified, 38 review-required (P1=24, P2=6, P3=8); P4 remains locally complete.
+- [x] Complete 225 canonical + 41 prior control + 18 separate review-draft installation passed with the real authority helpers. Existing unrelated routines, policies and triggers were preserved; new restrictive policies and private helper grants were checked.
+- [x] All 28 cross-role insert/access-removal races passed in both transaction orders with commit and rollback, observing actual database lock waits.
+- [x] All eight administrator update/delete races passed in both orders with commit and rollback. Changes to another author's private note now hold the separate administrator permission as well as explicit student editing access.
+- [x] Final disposition: all six P2 endpoints are source/disposable verified. Inventory is 54 endpoints: 22 scoped verified and 32 review-required (P1=24, P3=8). P4 remains complete for its recorded local scope.
 
-Target legacy-note/consent impact and canonical/ledger promotion belong to existing R3. Exact authorized staging and hosted role/access/export acceptance remain R4/R5. No new gate or roadmap feature is added. Report polish and the Parent Pilot/Snapshot remain deferred.
+[Native proof](../evidence/private-notes-history-native-2026-11-29.json) · [36 passing cases](../evidence/private-notes-history-native-2026-11-29.tap) · [Successful verification run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/46355108475).
+
+The previous local evidence remains a historical component snapshot. Target legacy-note impact and canonical/ledger promotion remain R3; authorized staging rollout and hosted acceptance remain R4/R5. The seven fixed gates and full roadmap are unchanged.
 
 ## Packaging and Operational Limits
 
 Draft 18 is unapplied review SQL with a fixed-path private trigger and no new client RPC/grant. It changes current-student SELECT requirements and private-note insert/update/delete behavior, including raw/service paths: a service write without an authenticated actor is rejected for private notes. Legacy counselor-scope records with different kind/subject fields need target preflight before rollout. A student cascade may stop at retained private notes; this preserves the existing safe-deletion restriction and is not an erasure implementation.
 
-Do not deploy this source as fully accepted private-note protection without the database packet. The current source pre/post checks improve behavior, but are not transaction-held authority by themselves. No hosted migration, deployment, publication, AI/provider call, account change or production action was performed.
+Source and disposable database verification are complete; do not deploy without the reviewed database packet and release authorization. The current source pre/post checks improve behavior, but are not transaction-held authority by themselves. No hosted migration, deployment, publication, AI/provider call, account change or production action was performed.
 
 [Local evidence](../evidence/private-notes-history-local-2026-11-29.json) · [Database component output](../evidence/private-notes-history-local-2026-11-29.tap)

@@ -608,11 +608,11 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "b03ec4f1a4cf2071574c3cc20b0e18381cb534905b91bd6e69fe0a78b9ad385a"
+      "sha256": "170f822fdc6c7b882549f7b631b016cce1628f63238f0db31da651ca5f9d9b7f"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
-      "sha256": "d6c8ab74b8830c288fc023a804075d51f9c5edf29da24e3e3dfb8a51a15b7cb2"
+      "sha256": "b4ab160cedd94b291ac10e598fc5308ac7a49dee7d889f2a5ebd36a376e55573"
     },
     {
       "path": "tests/helpers/planning-endpoint-inventory.mjs",
@@ -620,7 +620,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "62fc9098f1718a0d0965d6232faa13580a3449be8f35edeed8a79b61ee3e5944"
+      "sha256": "f249d166a2b667003892b35b1aef5bcea5f47e47ae259fbebd1ae1a5cff91748"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
@@ -1108,7 +1108,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/private-notes-history-review.md",
-      "sha256": "5dba86891c91eba98455d9fa11955810b0329dc26921fd441414b1f1755bc713"
+      "sha256": "a4e59511422ceb02bcfedf66e8a62a8bff6ab508b2816a927dc079634e27c620"
     }
   ],
   "batch": {
