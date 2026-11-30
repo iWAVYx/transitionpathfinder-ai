@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "170f822fdc6c7b882549f7b631b016cce1628f63238f0db31da651ca5f9d9b7f"
+      "sha256": "80a634dc61db2a6b8e1268a419dc6f33bafd8e5178571f946bba96dd379b9ca5"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -667,7 +667,7 @@
     },
     {
       "path": "src/lib/students.functions.ts",
-      "sha256": "9112c4d6cf794f80d525da1a6fa98bb77419aff11630afb48efab76da5e57a8b"
+      "sha256": "beaca11f049cd8de608587c279223f89d7f1fc0e8294663cec7d940be237935c"
     },
     {
       "path": "src/routes/_authenticated/action-items.tsx",
@@ -1084,6 +1084,18 @@
     {
       "path": "docs/production-readiness/proposals/private-notes-history-review.md",
       "sha256": "a4e59511422ceb02bcfedf66e8a62a8bff6ab508b2816a927dc079634e27c620"
+    },
+    {
+      "path": "src/lib/student-membership-read.server.ts",
+      "sha256": "6c8d1d07215c1f4fd0ec17891382acaec360dc8ea340da2245321febaf245c80"
+    },
+    {
+      "path": "src/lib/report-share-read.server.ts",
+      "sha256": "141c674f39480cf84c2064e241f8a87c5af5c259a80e633f59901d273fd5e203"
+    },
+    {
+      "path": "docs/production-readiness/proposals/membership-sharing-review.md",
+      "sha256": "c02e76fbc2962408647f81db26e1146390f34481c957d5e3915542088b567fb4"
     }
   ],
   "adapter_contract": {
@@ -1992,14 +2004,15 @@
     "date": "2026-11-29",
     "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
     "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
-    "declared_entries_checked": 270,
+    "declared_entries_checked": 273,
     "corrected_entries": 2,
     "added_entries": 3,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Current declared source hashes only; P2 source/component checks are not native/full-chain acceptance. Historical catalogue proof is retained under prior_evidence."
+    "scope": "Current declared source hashes only; P2 source/component checks are not native/full-chain acceptance. Historical catalogue proof is retained under prior_evidence.",
+    "latest_component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json"
   },
   "manual_review_save_preparation": {
     "evidence": "docs/production-readiness/evidence/document-manual-review-save-local-2026-11-12.json",

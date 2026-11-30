@@ -100,6 +100,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
         lastUpdated: string | null;
       }
   >({ kind: "loading" });
+  const [shareReadError,setShareReadError]=useState(false);
   const [tokens, setTokens] = useState<ShareTokenRow[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [busy, setBusy] = useState(false);
@@ -125,7 +126,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
   useEffect(() => {
     let cancelled = false;
     setState({ kind: "loading" });
-    setTokens([]);
+    setTokens([]);setShareReadError(false);
     setStudents([]);
     fetchReport({ data: { id: reportId } })
       .then((r) => {
@@ -147,7 +148,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
       });
     listTokens({ data: { report_id: reportId } })
       .then((r) => { if (!cancelled) setTokens(r.tokens); })
-      .catch(() => {});
+      .catch(() => {if(!cancelled)setShareReadError(true);});
     fetchStudents()
       .then((r) => { if (!cancelled) setStudents(r.students); })
       .catch(() => { if (!cancelled) setStudents([]); });
@@ -224,7 +225,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
       await action();
       if (!active.current) return;
       const r = await listTokens({ data: { report_id: reportId } });
-      if (active.current) setTokens(r.tokens);
+      if (active.current) {setTokens(r.tokens);setShareReadError(false);}
     } catch (error) {
       if (active.current) toast.error(error instanceof Error ? error.message : failure);
     } finally {
@@ -497,6 +498,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
             </div>
           </div>
 
+          {shareReadError && <div role="alert"><p>Share links could not be loaded. Check them before creating another link.</p><Button variant="outline" disabled={busy} onClick={()=>updateSharing(async()=>{},"Share links could not be loaded. Please try again.")}>Try Again</Button></div>}
           {activeTokens.length > 0 && (
             <ul className="mt-6 divide-y divide-border/60 rounded-2xl border bg-background">
               {activeTokens.map((t) => {

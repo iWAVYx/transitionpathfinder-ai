@@ -1,3 +1,6 @@
+import {readReportBatches} from "./report-query-pages";
+import {assertPrivateStudent} from "./private-history-access.server";
+import { readMembershipRows } from "./student-membership-read.server";
 import { memberRemovalSchema, chatHistoryAccessSchema } from "@/lib/chat-history-access";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -32,21 +35,7 @@ export const listStudentMembership = createServerFn({ method: "POST" })
   .validator((i: unknown) => z.object({ student_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const [{ data: gRows }, { data: tRows }] = await Promise.all([
-      supabase
-        .from("student_guardians")
-        .select("*")
-        .eq("student_id", data.student_id)
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("student_team_members")
-        .select("*")
-        .eq("student_id", data.student_id)
-        .order("created_at", { ascending: true }),
-    ]);
-
-    const guardians = (gRows ?? []) as Guardian[];
-    const team = (tRows ?? []) as TeamMember[];
+    const {guardians,team}=await readMembershipRows(context,data.student_id);
 
     const userIds = Array.from(
       new Set(
@@ -58,10 +47,7 @@ export const listStudentMembership = createServerFn({ method: "POST" })
     );
 
     if (userIds.length) {
-      const { data: profs } = await supabase
-        .from("profiles")
-        .select("id, full_name, first_name, last_name")
-        .in("id", userIds);
+      const profs=await readReportBatches<{id:string;full_name:string|null;first_name:string|null;last_name:string|null}>(userIds,(ids,from,to)=>supabase.from("profiles").select("id, full_name, first_name, last_name",{count:"exact"}).in("id",ids).order("id").range(from,to)).catch(()=>{throw new Error("Membership could not be loaded. Please try again.");});
       const byId = new Map(
         (profs ?? []).map((p) => [
           p.id,
@@ -78,6 +64,7 @@ export const listStudentMembership = createServerFn({ method: "POST" })
       });
     }
 
+    await assertPrivateStudent(context,data.student_id);
     return { guardians, team };
   });
 

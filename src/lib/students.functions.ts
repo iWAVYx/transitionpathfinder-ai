@@ -1,3 +1,4 @@
+import {readReportShareRows} from "./report-share-read.server";
 import {closeCreationRequest,readCreationOutcome,ensureSelfProfile,createStudentWithReceipt,deleteStudentWithReceipt} from "./student-lifecycle.server";
 import {readStudentProfile,studentCapability,CASELOAD_UNAVAILABLE} from "./caseload-records.server";
 import{deletePlanningRecordAtomically}from"./planning-record-delete.server";
@@ -217,14 +218,8 @@ export const listShareTokens = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) => z.object({ report_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { data: rows, error } = await supabase
-      .from("share_tokens")
-      .select("*")
-      .eq("report_id", data.report_id)
-      .order("created_at", { ascending: false });
-    if (error) return { tokens: [] as ShareTokenRow[] };
-    return { tokens: (rows ?? []) as ShareTokenRow[] };
+    const rows=await readReportShareRows(context,data.report_id);
+    return {tokens:rows as ShareTokenRow[]};
   });
 
 export const revokeShareToken = createServerFn({ method: "POST" })

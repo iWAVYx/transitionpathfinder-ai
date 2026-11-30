@@ -1,6 +1,7 @@
+import {useAuth} from "@/hooks/use-auth";
 import { RemoveMemberDialog } from "./RemoveMemberDialog";
 import type { ChatHistoryAccess } from "@/lib/chat-history-access";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Users, GraduationCap, ShieldCheck, Mail, Pencil, Trash2, Check, X } from "lucide-react";
@@ -40,6 +41,14 @@ function titleCase(s: string) {
 }
 
 export function MembershipPanel({ studentId }: { studentId: string }) {
+  const {user,loading}=useAuth();
+  if(loading||!user?.id)return null;
+  return <MembershipSession key={`${user.id}:${studentId}`} studentId={studentId}/>;
+}
+function MembershipSession({studentId}:{studentId:string}) {
+  const alive=useRef(false),read=useRef(0);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;read.current++;};},[]);
+  const [failed,setFailed]=useState(false);
   const fetchMembership = useServerFn(listStudentMembership);
   const saveGuardian = useServerFn(updateGuardian);
   const removeGuardian = useServerFn(deleteGuardian);
@@ -55,15 +64,17 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
   const [draft, setDraft] = useState<Record<string, unknown>>({});
 
   const reload = useCallback(async () => {
-    setLoading(true);
+    const ticket=++read.current;
+    setLoading(true);setFailed(false);setGuardians([]);setTeam([]);
     try {
       const res = await fetchMembership({ data: { student_id: studentId } });
+      if(!alive.current||ticket!==read.current)return;
       setGuardians(res.guardians);
       setTeam(res.team);
     } catch {
-      // ignore
+      if(alive.current&&ticket===read.current)setFailed(true);
     } finally {
-      setLoading(false);
+      if(alive.current&&ticket===read.current)setLoading(false);
     }
   }, [fetchMembership, studentId]);
 
@@ -99,13 +110,15 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
           verified: draft.verified as boolean,
         },
       });
+      if(!alive.current)return;
       toast.success("Guardian updated.");
       cancelEdit();
       await reload();
     } catch (e) {
+      if(!alive.current)return;
       toast.error(e instanceof Error ? e.message : "Update failed.");
     } finally {
-      setSavingId(null);
+      if(alive.current)setSavingId(null);
     }
   }
 
@@ -125,14 +138,16 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
           chat_history_access: choice,
         },
       });
+      if(!alive.current)return;
       toast.success("Team member updated.");
       cancelEdit();
       await reload();
     } catch (e) {
+      if(!alive.current)return;
       toast.error(e instanceof Error ? e.message : "Update failed.");
       if (choice) throw e;
     } finally {
-      setSavingId(null);
+      if(alive.current)setSavingId(null);
     }
   }
 
@@ -147,6 +162,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
           }
           const remove = removing.kind === "guardian" ? removeGuardian : removeTeam;
           await remove({ data: { id: removing.id, chat_history_access: choice } });
+          if(!alive.current)return;
           toast.success("Member removed.");
           await reload();
         }} /> }
@@ -158,7 +174,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
         </p>
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
+      {failed ? <div role="alert" className="mt-6"><p>Membership could not be loaded. Please try again.</p><Button onClick={reload}>Try Again</Button></div> : <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section>
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
             <Users className="h-4 w-4 text-primary" />
@@ -378,7 +394,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
             </ul>
           )}
         </section>
-      </div>
+      </div>}
     </div>
   );
 }
