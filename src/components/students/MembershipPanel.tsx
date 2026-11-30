@@ -1,3 +1,5 @@
+import {beginP3,pendingP3,confirmP3} from "@/lib/membership-sharing-pending";
+import {membershipSnapshot} from "@/lib/membership-sharing-intent";
 import {useAuth} from "@/hooks/use-auth";
 import { RemoveMemberDialog } from "./RemoveMemberDialog";
 import type { ChatHistoryAccess } from "@/lib/chat-history-access";
@@ -43,10 +45,15 @@ function titleCase(s: string) {
 export function MembershipPanel({ studentId }: { studentId: string }) {
   const {user,loading}=useAuth();
   if(loading||!user?.id)return null;
-  return <MembershipSession key={`${user.id}:${studentId}`} studentId={studentId}/>;
+  return <MembershipSession key={`${user.id}:${studentId}`} studentId={studentId} actor={user.id}/>;
 }
-function MembershipSession({studentId}:{studentId:string}) {
+function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
+  const pendingKey=`tf:p3:membership:${actor}:${studentId}`;
+  const [uncertain,setUncertain]=useState(false);
   const alive=useRef(false),read=useRef(0);
+  function intent(id:string,kind:'guardian'|'team') {const row=(kind==='guardian'?guardians:team).find(r=>r.id===id);if(!row)throw Error('Reload the member before continuing.');const request_id=beginP3(pendingKey);setUncertain(true);return{request_id,expected_viewer_id:actor,student_id:studentId,expected:membershipSnapshot(row as unknown as Record<string,unknown>,kind)};}
+  function confirmed(result:{receipt:{request_id:string}}){const id=result.receipt.request_id;confirmP3(pendingKey,id,id);setUncertain(false);}
+
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;read.current++;};},[]);
   const [failed,setFailed]=useState(false);
   const fetchMembership = useServerFn(listStudentMembership);
@@ -67,8 +74,10 @@ function MembershipSession({studentId}:{studentId:string}) {
     const ticket=++read.current;
     setLoading(true);setFailed(false);setGuardians([]);setTeam([]);
     try {
-      const res = await fetchMembership({ data: { student_id: studentId } });
+      const pending=pendingP3(pendingKey);setUncertain(!!pending);
+      const res = await fetchMembership({ data: { student_id: studentId,pending_request_id:pending??undefined } });
       if(!alive.current||ticket!==read.current)return;
+      confirmP3(pendingKey,pending,res.confirmed_request_id);setUncertain(!!pendingP3(pendingKey));
       setGuardians(res.guardians);
       setTeam(res.team);
     } catch {
@@ -76,13 +85,14 @@ function MembershipSession({studentId}:{studentId:string}) {
     } finally {
       if(alive.current&&ticket===read.current)setLoading(false);
     }
-  }, [fetchMembership, studentId]);
+  }, [fetchMembership, studentId,pendingKey]);
 
   useEffect(() => {
     reload();
   }, [reload]);
 
   function startEditGuardian(g: Guardian) {
+    if(uncertain)return;
     setEditingId(g.id);
     setDraft({
       relationship: g.relationship ?? "",
@@ -91,6 +101,7 @@ function MembershipSession({studentId}:{studentId:string}) {
     });
   }
   function startEditTeam(t: TeamMember) {
+    if(uncertain)return;
     setEditingId(t.id);
     setDraft({ role_on_team: t.role_on_team, status: t.status });
   }
@@ -100,17 +111,20 @@ function MembershipSession({studentId}:{studentId:string}) {
   }
 
   async function commitGuardian(id: string) {
+    if(uncertain||savingId)return;
     setSavingId(id);
     try {
-      await saveGuardian({
+      const result=await saveGuardian({
         data: {
           id,
+          ...intent(id,"guardian"),
           relationship: (draft.relationship as string) || undefined,
           is_primary: draft.is_primary as boolean,
           verified: draft.verified as boolean,
         },
       });
       if(!alive.current)return;
+      confirmed(result);
       toast.success("Guardian updated.");
       cancelEdit();
       await reload();
@@ -128,17 +142,20 @@ function MembershipSession({studentId}:{studentId:string}) {
       setRemoving({ id, name: member?.full_name || member?.member_email || "team member", kind: "status" });
       return;
     }
+    if(uncertain||savingId)return;
     setSavingId(id);
     try {
-      await saveTeam({
+      const result=await saveTeam({
         data: {
           id,
+          ...intent(id,"team"),
           role_on_team: draft.role_on_team as never,
           status: draft.status as never,
           chat_history_access: choice,
         },
       });
       if(!alive.current)return;
+      confirmed(result);
       toast.success("Team member updated.");
       cancelEdit();
       await reload();
@@ -154,6 +171,7 @@ function MembershipSession({studentId}:{studentId:string}) {
 
   return (
     <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      {uncertain && <div role="alert"><p>A previous membership change needs confirmation. Check current records before making another change.</p><Button onClick={reload} disabled={loading}>Check Current Records</Button></div>}
       {removing && <RemoveMemberDialog name={removing.name} updateStatus={removing.kind === "status"} onCancel={() => setRemoving(null)}
         onConfirm={async (choice) => {
           if (removing.kind === "status") {
@@ -161,8 +179,9 @@ function MembershipSession({studentId}:{studentId:string}) {
             return;
           }
           const remove = removing.kind === "guardian" ? removeGuardian : removeTeam;
-          await remove({ data: { id: removing.id, chat_history_access: choice } });
+          const result=await remove({ data: { id: removing.id,...intent(removing.id,removing.kind), chat_history_access: choice } });
           if(!alive.current)return;
+          confirmed(result);
           toast.success("Member removed.");
           await reload();
         }} /> }

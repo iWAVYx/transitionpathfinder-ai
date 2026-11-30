@@ -1,3 +1,5 @@
+import {membershipSharingIntent} from "./membership-sharing-intent";
+import {applyMembershipSharingChange,readMembershipSharingReceipt} from "./membership-sharing-write.server";
 import {readReportShareRows} from "./report-share-read.server";
 import {closeCreationRequest,readCreationOutcome,ensureSelfProfile,createStudentWithReceipt,deleteStudentWithReceipt} from "./student-lifecycle.server";
 import {readStudentProfile,studentCapability,CASELOAD_UNAVAILABLE} from "./caseload-records.server";
@@ -159,73 +161,18 @@ export type ShareTokenRow = {
   created_at: string;
 };
 
-export const createShareToken = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({
-      report_id: z.string().uuid(),
-      audience: z.enum(["family", "educator"]).default("family"),
-      expires_in_days: z.number().int().min(1).max(365).optional(),
-    }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    await requireFeatureEntitlement(supabase, userId, "family");
-
-    // Verify the caller owns or can access the referenced report before minting
-    // a share token. RLS also enforces this, but we surface a clear error.
-    const { data: report, error: reportErr } = await supabase
-      .from("pathway_reports")
-      .select("id, user_id, student_id")
-      .eq("id", data.report_id)
-      .maybeSingle();
-    if (reportErr || !report) throw new Error("Report not found.");
-    if (report.user_id !== userId) {
-      let allowed = false;
-      if (report.student_id) {
-        const { data: canAccess } = await supabase.rpc("can_access_student", {
-          _user_id: userId,
-          _student_id: report.student_id,
-        });
-        allowed = !!canAccess;
-      }
-      if (!allowed) throw new Error("You do not have access to this report.");
-    }
-
-    const token = randomToken();
-    const expires_at = data.expires_in_days
-      ? new Date(Date.now() + data.expires_in_days * 86_400_000).toISOString()
-      : null;
-    const { data: row, error } = await supabase
-      .from("share_tokens")
-      .insert({
-        token,
-        report_id: data.report_id,
-        created_by: userId,
-        audience: data.audience,
-        expires_at,
-      })
-      .select("*")
-      .single();
-    if (error || !row) {
-      console.error("createShareToken failed", error);
-      throw new Error("Could not create share link.");
-    }
-    return row as ShareTokenRow;
-  });
+export const createShareToken=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>membershipSharingIntent.extend({report_id:z.string().uuid(),audience:z.enum(["family","educator"]).default("family"),expires_in_days:z.number().int().min(1).max(365).default(30)}).parse(i))
+ .handler(async({data,context})=>{if(data.expected_viewer_id!==context.userId)throw new Error("Your account changed. Reload before continuing.");await requireFeatureEntitlement(context.supabase,context.userId,"family");return applyMembershipSharingChange(context,data,"share_create",data.report_id,{audience:data.audience,expires_in_days:data.expires_in_days});});
 
 export const listShareTokens = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: unknown) => z.object({ report_id: z.string().uuid() }).parse(i))
+  .validator((i: unknown) => z.object({ report_id: z.string().uuid(),pending_request_id:z.string().uuid().optional() }).parse(i))
   .handler(async ({ data, context }) => {
     const rows=await readReportShareRows(context,data.report_id);
-    return {tokens:rows as ShareTokenRow[]};
+    return {tokens:rows as ShareTokenRow[],confirmed_request_id:await readMembershipSharingReceipt(context,data.pending_request_id,{report:data.report_id})};
   });
 
-export const revokeShareToken = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data, context }) => {
-    await revokeOwnedShareToken(context.supabase, context.userId, data.id);
-    return { ok: true };
-  });
+export const revokeShareToken=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>membershipSharingIntent.extend({id:z.string().uuid(),report_id:z.string().uuid()}).parse(i))
+ .handler(async({data,context})=>{if(data.expected.id!==data.id)throw new Error("Reload the link before closing it.");return applyMembershipSharingChange(context,data,"share_revoke",data.report_id,{});});

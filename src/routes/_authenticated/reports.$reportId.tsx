@@ -1,3 +1,5 @@
+import {useAuth} from "@/hooks/use-auth";
+import {beginP3,pendingP3,confirmP3} from "@/lib/membership-sharing-pending";
 import { ContextualBackLink } from "@/components/navigation/NavigationOriginProvider";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { withRoleGuard } from "@/components/withRoleGuard";
@@ -65,6 +67,11 @@ function ReportDetailPage() {
 }
 
 function ReportDetailReader({ reportId }: { reportId: string }) {
+  const {user}=useAuth();
+  const pendingKey=`tf:p3:report:${user?.id}:${reportId}`;
+  const [shareUncertain,setShareUncertain]=useState(false);
+  function shareIntent(){if(!user?.id||state.kind!=="ok")throw Error("Reload this report before sharing.");const request_id=beginP3(pendingKey);setShareUncertain(true);return{request_id,expected_viewer_id:user.id,student_id:state.studentId};}
+
   const active = useRef(false);
   const sharingBusy = useRef(false);
   useEffect(() => {
@@ -146,9 +153,11 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
       .catch((e) => {
         if (!cancelled) setState({ kind: "error", message: e instanceof Error ? e.message : "Not found" });
       });
-    listTokens({ data: { report_id: reportId } })
-      .then((r) => { if (!cancelled) setTokens(r.tokens); })
-      .catch(() => {if(!cancelled)setShareReadError(true);});
+    Promise.resolve().then(() => {
+    const pending=pendingP3(pendingKey);setShareUncertain(!!pending);
+    return listTokens({ data: { report_id: reportId,pending_request_id:pending??undefined } })
+      .then((r) => { if (!cancelled) {setTokens(r.tokens);confirmP3(pendingKey,pending,r.confirmed_request_id);setShareUncertain(!!pendingP3(pendingKey));} })
+    }).catch(() => {if(!cancelled)setShareReadError(true);});
     fetchStudents()
       .then((r) => { if (!cancelled) setStudents(r.students); })
       .catch(() => { if (!cancelled) setStudents([]); });
@@ -224,8 +233,9 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
     try {
       await action();
       if (!active.current) return;
-      const r = await listTokens({ data: { report_id: reportId } });
-      if (active.current) {setTokens(r.tokens);setShareReadError(false);}
+      const pending=pendingP3(pendingKey);
+      const r = await listTokens({ data: { report_id: reportId,pending_request_id:pending??undefined } });
+      if (active.current) {setTokens(r.tokens);setShareReadError(false);confirmP3(pendingKey,pending,r.confirmed_request_id);setShareUncertain(!!pendingP3(pendingKey));}
     } catch (error) {
       if (active.current) toast.error(error instanceof Error ? error.message : failure);
     } finally {
@@ -235,11 +245,11 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
   }
 
   async function generate(audience: "family" | "educator") {
-    await updateSharing(() => create({ data: { report_id: reportId, audience, expires_in_days: 30 } }), "Could not create the share link. Please try again.");
+    await updateSharing(() => create({ data: { ...shareIntent(),expected:{},report_id: reportId, audience, expires_in_days: 30 } }), "Could not create the share link. Please try again.");
   }
 
   async function handleRevoke(id: string) {
-    await updateSharing(() => revoke({ data: { id } }), "Could not revoke the share link. Please try again.");
+    await updateSharing(() => revoke({ data: { ...shareIntent(),expected:{id,revoked:tokens.find(t=>t.id===id)?.revoked??false},report_id:reportId,id } }), "Could not revoke the share link. Please try again.");
   }
 
   async function copyShareUrl(token: string) {
@@ -489,16 +499,16 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => generate("family")} disabled={busy}>
+              <Button variant="outline" size="sm" onClick={() => generate("family")} disabled={busy||shareUncertain||shareReadError}>
                 <Share2 className="h-4 w-4" /> Family link
               </Button>
-              <Button size="sm" onClick={() => generate("educator")} disabled={busy}>
+              <Button size="sm" onClick={() => generate("educator")} disabled={busy||shareUncertain||shareReadError}>
                 <Share2 className="h-4 w-4" /> Educator link
               </Button>
             </div>
           </div>
 
-          {shareReadError && <div role="alert"><p>Share links could not be loaded. Check them before creating another link.</p><Button variant="outline" disabled={busy} onClick={()=>updateSharing(async()=>{},"Share links could not be loaded. Please try again.")}>Try Again</Button></div>}
+          {(shareReadError||shareUncertain) && <div role="alert"><p>Share links could not be loaded. Check them before creating another link.</p><Button variant="outline" disabled={busy} onClick={()=>updateSharing(async()=>{},"Share links could not be loaded. Please try again.")}>Try Again</Button></div>}
           {activeTokens.length > 0 && (
             <ul className="mt-6 divide-y divide-border/60 rounded-2xl border bg-background">
               {activeTokens.map((t) => {
