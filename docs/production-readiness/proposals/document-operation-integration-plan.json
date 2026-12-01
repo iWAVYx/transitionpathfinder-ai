@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "974aaee2951ee7b2de8d0899120dd2d364396cc7df77b890359bde8149aad5d1"
+      "sha256": "2313aa26b9bac6d9b14ff0e2d2e132b0bb41f25ea2b6c62f0d160082d8282d4c"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -595,7 +595,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "f249d166a2b667003892b35b1aef5bcea5f47e47ae259fbebd1ae1a5cff91748"
+      "sha256": "37eb5e98869d224d538a4e6946b26e9f98f28adada1b405d461e0b803250b299"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
@@ -1095,7 +1095,47 @@
     },
     {
       "path": "docs/production-readiness/proposals/membership-sharing-review.md",
-      "sha256": "c02e76fbc2962408647f81db26e1146390f34481c957d5e3915542088b567fb4"
+      "sha256": "7de8ad6c46dc8ef4c20010d7e7d8b6451d185d6104fbe5cbbcb19b6b718f15c1"
+    },
+    {
+      "path": "docs/database-proposals/membership-sharing/atomic-membership-sharing.review.sql",
+      "sha256": "92bcf46525c8904e28b3f5f1a330b6abb6ab25da0b9d3b297cb9e429de20474a"
+    },
+    {
+      "path": "tests/database/membership-sharing-native.test.mjs",
+      "sha256": "b237a7adf0402445cf5f43cc561c1fa6c2626b4093087f66033208e4a672f4fe"
+    },
+    {
+      "path": "tests/database/run-membership-sharing-schema.mjs",
+      "sha256": "1ae5f41ddf906a45b1605e0c646596000ed811fa127faf5912ed225065320b9a"
+    },
+    {
+      "path": "src/lib/membership-sharing-write.server.ts",
+      "sha256": "a6e8b7c281a8d2de1ee3143c36d0f0b774d4277d0374f38a2466fe227e4f6e1e"
+    },
+    {
+      "path": "src/lib/membership-sharing-intent.ts",
+      "sha256": "f87a9081f56e6dfc9446394ffaa1aa3cc41eb3dd1f2de232058d33e30b0f7572"
+    },
+    {
+      "path": "src/lib/membership-sharing-pending.ts",
+      "sha256": "50a0d845ab54a85e0df3744084ce4e99a9eda444ff3021aa956c24192f8f3de6"
+    },
+    {
+      "path": "src/lib/student-membership.functions.ts",
+      "sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf"
+    },
+    {
+      "path": "src/components/students/MembershipPanel.tsx",
+      "sha256": "3ea2d3b9d6a8f28ec303bb0610185610360f934edc9c1cc1fe55743be43cdcc6"
+    },
+    {
+      "path": "src/routes/_authenticated/reports.$reportId.tsx",
+      "sha256": "dab6cb09dced09e65f40179479e52adfef9bfc462f18c60a70a9d3932fe70e56"
+    },
+    {
+      "path": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json",
+      "sha256": "6740fe07d132a6fd92c8bfc38d5e7838ef2436cf85028c23356c0c6c73569129"
     }
   ],
   "adapter_contract": {
@@ -2004,7 +2044,7 @@
     "date": "2026-11-29",
     "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
     "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
-    "declared_entries_checked": 273,
+    "declared_entries_checked": 283,
     "corrected_entries": 2,
     "added_entries": 3,
     "complete_release_manifest": false,
@@ -2342,5 +2382,14 @@
     "authenticated_only_new_rpcs": 9,
     "private_new_helpers": 14,
     "routine_approval_granted": false
+  },
+  "membership_sharing_review": {
+    "date": "2026-12-01",
+    "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json",
+    "source_disposable_complete": true,
+    "hosted_verified": false,
+    "draft_number": 19,
+    "canonical_promotion_pending": true,
+    "ready_for_cutover": false
   }
 }

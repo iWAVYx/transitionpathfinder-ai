@@ -275,7 +275,7 @@ function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
                           <Button
                             size="sm"
                             onClick={() => commitGuardian(g.id)}
-                            disabled={savingId === g.id}
+                            disabled={uncertain || savingId === g.id}
                           >
                             <Check className="h-3.5 w-3.5" />
                             {savingId === g.id ? "Saving…" : "Save"}
@@ -284,12 +284,13 @@ function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
                       </div>
                     ) : (
                       <div className="mt-2 flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => startEditGuardian(g)}>
+                        <Button size="sm" variant="ghost" disabled={uncertain||!!savingId} onClick={() => startEditGuardian(g)}>
                           <Pencil className="h-3.5 w-3.5" /> Edit
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={uncertain||!!savingId}
                           aria-label={`Remove ${g.full_name || g.guardian_email}`}
                           onClick={() => setRemoving({ id: g.id, name: g.full_name || g.guardian_email, kind: "guardian" })}
                         >
@@ -385,7 +386,7 @@ function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
                           <Button
                             size="sm"
                             onClick={() => commitTeam(t.id)}
-                            disabled={savingId === t.id}
+                            disabled={uncertain || savingId === t.id}
                           >
                             <Check className="h-3.5 w-3.5" />
                             {savingId === t.id ? "Saving…" : "Save"}
@@ -394,12 +395,13 @@ function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
                       </div>
                     ) : (
                       <div className="mt-2 flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => startEditTeam(t)}>
+                        <Button size="sm" variant="ghost" disabled={uncertain||!!savingId} onClick={() => startEditTeam(t)}>
                           <Pencil className="h-3.5 w-3.5" /> Edit
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={uncertain||!!savingId}
                           aria-label={`Remove ${t.full_name || t.member_email}`}
                           onClick={() => setRemoving({ id: t.id, name: t.full_name || t.member_email, kind: "team" })}
                         >

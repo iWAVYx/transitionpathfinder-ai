@@ -47,6 +47,7 @@ export async function readMembershipSharingReceipt(
   scope: { student?: string; report?: string },
 ) {
   if (!request) return null;
+  try {
   const { data, error } = await context.supabase.rpc("read_membership_sharing_receipt", {
     _request: request,
     _actor: context.userId,
@@ -64,4 +65,5 @@ export async function readMembershipSharingReceipt(
   )
     throw new Error("The previous change could not be checked.");
   return request;
+  } catch { throw new Error("The previous change could not be checked. Please try again."); }
 }

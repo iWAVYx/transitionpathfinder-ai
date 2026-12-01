@@ -110,3 +110,5 @@ describe("membership and report change confirmation", () => {
     ).toBeNull();
   });
 });
+
+it("receipt recovery hides transport details without retrying",async()=>{const c=context();c.supabase.rpc.mockRejectedValue(Error("private transport payload"));await expect(readMembershipSharingReceipt(c,"request",{student:"student"})).rejects.toThrow("The previous change could not be checked. Please try again.");expect(c.supabase.rpc).toHaveBeenCalledTimes(1);});

@@ -127,36 +127,39 @@
       "path": "src/lib/students.functions.ts",
       "name": "createShareToken",
       "source_sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/students.functions.ts#listShareTokens",
       "path": "src/lib/students.functions.ts",
       "name": "listShareTokens",
       "source_sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/students.functions.ts#revokeShareToken",
       "path": "src/lib/students.functions.ts",
       "name": "revokeShareToken",
       "source_sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/action-items.functions.ts#listStudentActionItems",
@@ -333,60 +336,65 @@
       "path": "src/lib/student-membership.functions.ts",
       "name": "listStudentMembership",
       "source_sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/student-membership.functions.ts#updateGuardian",
       "path": "src/lib/student-membership.functions.ts",
       "name": "updateGuardian",
       "source_sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/student-membership.functions.ts#deleteGuardian",
       "path": "src/lib/student-membership.functions.ts",
       "name": "deleteGuardian",
       "source_sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/student-membership.functions.ts#updateTeamMember",
       "path": "src/lib/student-membership.functions.ts",
       "name": "updateTeamMember",
       "source_sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/student-membership.functions.ts#deleteTeamMember",
       "path": "src/lib/student-membership.functions.ts",
       "name": "deleteTeamMember",
       "source_sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P3",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
+      "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
+      "next_action": "Package draft 19 and callers together under R3; exact authorized staging acceptance remains R4/R5.",
       "component_evidence": "docs/production-readiness/evidence/p3-readers-local-2026-11-30.json",
-      "component_progress": "Two complete/current-scope readers and membership session/error handling locally verified in 60 focused tests. Six write paths and their database protocol remain open; P3 is not closed."
+      "component_progress": "Source/disposable complete; not hosted acceptance.",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json"
     },
     {
       "id": "src/lib/audit.functions.ts#listStudentAuditTrail",
@@ -625,21 +633,13 @@
       "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records.",
       "endpoint_count": 24,
       "status": "review-required"
-    },
-    {
-      "id": "P3",
-      "name": "Membership changes and report sharing",
-      "finding": "These functions have existing sharing/removal behavior that must retain chosen chat-history retention and permanent report-link retirement. Current loaded member/grant identities, failure handling and private reads still require final coordinated review.",
-      "next_action": "Audit exact member/student/actor identities and side effects; preserve the recorded chat-history choice and permanently retired links after re-addition; recheck access changes and cached clients under the final package.",
-      "endpoint_count": 8,
-      "status": "review-required"
     }
   ],
   "counts": {
     "endpoints": 54,
     "modules": 12,
-    "verified_source_components": 22,
-    "review_required": 32
+    "verified_source_components": 30,
+    "review_required": 24
   },
   "out_of_scope_but_retained": [
     "Document/storage/worker/rights/report/PPT provider and generated-output paths retain their separate evidence and Workstreams2/3/4/5/7 gates.",
@@ -665,6 +665,14 @@
       "endpoint_count": 6,
       "status": "verified-source-disposable",
       "evidence": "docs/production-readiness/evidence/private-notes-history-native-2026-11-29.json",
+      "hosted_verified": false
+    },
+    {
+      "id": "P3",
+      "name": "Membership and report sharing",
+      "endpoint_count": 8,
+      "status": "verified-source-disposable",
+      "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json",
       "hosted_verified": false
     }
   ]
