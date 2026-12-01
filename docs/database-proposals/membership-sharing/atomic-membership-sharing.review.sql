@@ -9,6 +9,8 @@ BEGIN
  NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.can_access_student(uuid,uuid)') AND md5(prosrc)='c2dcc71ecab9bc4b982d7f81793da2aa' AND prosecdef AND proowner=current_user::regrole::oid) OR
  NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.can_edit_student(uuid,uuid)') AND md5(prosrc)='79b05b69377dd61a33938fe5ebb06fc7' AND prosecdef AND proowner=current_user::regrole::oid) THEN
  RAISE EXCEPTION 'Reviewed explicit-access baseline required.' USING ERRCODE='55000';END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.remove_student_member(text,uuid,text)') AND md5(prosrc)='907e2d07cfc29ca76f7aa74396e9c0e8' AND prosecdef AND proowner=current_user::regrole::oid)
+ OR NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.change_student_team_status(uuid,text,text,text)') AND md5(prosrc)='3799e0a4d3f5f067c305395cdd2bcb57' AND prosecdef AND proowner=current_user::regrole::oid) THEN RAISE EXCEPTION 'Reviewed chat removal implementation required.' USING ERRCODE='55000';END IF;
  IF to_regprocedure('public.guard_private_counselor_note()')IS NULL THEN RAISE EXCEPTION 'Preceding P2 draft required.' USING ERRCODE='55000';END IF;
 END;$preflight$;
 CREATE TABLE public.membership_sharing_receipts(

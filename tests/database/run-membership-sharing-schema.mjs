@@ -8,6 +8,9 @@ const pg=await import(pathToFileURL(process.env.P2_NATIVE_PG_MODULE)),Client=(pg
 const snapshot=async()=>({routines:(await db.query("SELECT oid,proname,prosrc,proacl::text,proconfig,proowner,prosecdef FROM pg_proc WHERE pronamespace='public'::regnamespace ORDER BY oid")).rows,policies:(await db.query('SELECT oid,polname,polpermissive,polqual::text,polwithcheck::text,polroles FROM pg_policy ORDER BY oid')).rows,triggers:(await db.query('SELECT oid,tgname,tgfoid,tgenabled,tgtype FROM pg_trigger ORDER BY oid')).rows});
 try{
  const before=await snapshot(),path='docs/database-proposals/membership-sharing/atomic-membership-sharing.review.sql',sql=readFileSync(path,'utf8');await db.query(sql);const after=await snapshot();
+ for(const name of ['apply_membership_sharing_change','read_membership_sharing_receipt','remove_student_member']){
+ const r=(await db.query("SELECT proowner::regrole::text owner,prosecdef,proconfig,oid FROM pg_proc WHERE pronamespace='public'::regnamespace AND proname=$1",[name])).rows;assert.equal(r.length,1);assert.equal(r[0].owner,'postgres');assert.equal(r[0].prosecdef,true);assert.deepEqual(r[0].proconfig,['search_path=pg_catalog']);for(const role of ['anon','authenticated','service_role'])assert.equal((await db.query("SELECT has_function_privilege($1,$2::oid,'EXECUTE') ok",[role,r[0].oid])).rows[0].ok,role==='authenticated');
+ }
  const originalNames=['remove_student_member','change_student_team_status'],newNames=['internal_p3_remove_student_member','internal_p3_change_student_team_status','apply_membership_sharing_change','read_membership_sharing_receipt','remove_student_member'];
  assert.deepEqual(after.routines.filter(r=>!newNames.includes(r.proname)),before.routines.filter(r=>!originalNames.includes(r.proname)));
  assert.deepEqual(after.policies,before.policies);assert.deepEqual(after.triggers,before.triggers);
