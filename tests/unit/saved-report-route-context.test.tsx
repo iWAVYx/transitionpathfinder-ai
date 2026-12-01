@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-const state = vi.hoisted(() => ({ id: "report-a", audience: "family", print: undefined as number | undefined,
+const state = vi.hoisted(() => ({ actor:"test-actor", id: "report-a", audience: "family", print: undefined as number | undefined,
   get: vi.fn(), tokens: vi.fn(), students: vi.fn(), navigate: vi.fn(), create: vi.fn(), revoke: vi.fn(), link: vi.fn(), regenerate: vi.fn(), error: vi.fn(), success: vi.fn(), deniedWrite: vi.fn(() => { throw new Error("No record writes during reader checks"); }) }));
+vi.mock("@/hooks/use-auth",()=>({useAuth:()=>({user:{id:state.actor},loading:false})}));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => ({ options, useParams: () => ({ reportId: state.id }), useSearch: () => ({ audience: state.audience, print: state.print }) }), useNavigate: () => state.navigate, Link: ({ to, children }: any) => <a href={to}>{children}</a> }));
 vi.mock("@/components/withRoleGuard", () => ({ withRoleGuard: (_roles: unknown, component: unknown) => component }));
@@ -21,7 +22,7 @@ import { Route } from "@/routes/_authenticated/reports.$reportId";
 const Component = Route.options.component!;
 const record = (id: string) => ({ id, content_revision: "a".repeat(64), is_report_owner: true, student_first_name: `Student ${id}`, student_id: `student-${id}`, created_at: "2026-10-11T12:00:00Z", report: { summary: `Notes for ${id}` } });
 const share = (token: string) => ({ id: token, token, audience: "family", view_count: 0, revoked: false, expires_at: null });
-beforeEach(() => { state.id = "report-a"; state.audience = "family"; state.print = undefined; state.tokens.mockResolvedValue({ tokens: [] }); state.students.mockResolvedValue({ students: [] }); });
+beforeEach(() => { sessionStorage.clear();state.actor="test-actor";state.id = "report-a"; state.audience = "family"; state.print = undefined; state.tokens.mockResolvedValue({ tokens: [] }); state.students.mockResolvedValue({ students: [] }); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.restoreAllMocks(); vi.useRealTimers(); });
 for (const audience of ["student", "family", "educator"]) {
   it.each([false, true])(`${audience} reader ignores the previous report's late response (failure=%s)`, async failure => {
@@ -74,16 +75,20 @@ it("cancels a scheduled auto-print when leaving the report", async () => {
 });
 
 for (const kind of ["create", "revoke"] as const) {
-  it(`${kind} failure is visible and sharing controls become usable again`, async () => {
+  it(`${kind} uncertain failure requires confirmation before controls become usable again`, async () => {
     state.get.mockResolvedValue(record("report-a")); state.tokens.mockResolvedValue({ tokens: [share("current-token")] });
     state[kind].mockRejectedValue(new Error(`Could not ${kind} this link`));
     render(<Component />); await screen.findByText(/share\/current-token/);
     fireEvent.click(screen.getByRole("button", { name: kind === "create" ? "Family link" : "Revoke" }));
     await act(async () => {});
     expect(state.error).toHaveBeenCalledWith(`Could not ${kind} this link`);
-    expect((screen.getByRole("button", { name: "Family link" }) as HTMLButtonElement).disabled).toBe(false);
-    expect((screen.getByRole("button", { name: "Revoke" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "Family link" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Revoke" }) as HTMLButtonElement).disabled).toBe(true);
     expect(state.tokens).toHaveBeenCalledTimes(1);
+    state.tokens.mockImplementation(({data}:any)=>Promise.resolve({tokens:[share("current-token")],confirmed_request_id:data.pending_request_id}));
+    fireEvent.click(screen.getByRole("button",{name:"Try Again"}));await act(async()=>{});
+    expect((screen.getByRole("button", { name: "Family link" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(state[kind]).toHaveBeenCalledTimes(1);
   });
   it.each([false, true])(`${kind} completion after departure has no follow-up load or notification (failure=%s)`, async failure => {
     let finish!: (value: unknown) => void; let fail!: (error: Error) => void;
@@ -106,7 +111,8 @@ it("does not overlap link creation and revocation and refreshes the selected rep
   for (const name of ["Family link", "Educator link", "Revoke"]) expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Educator link" })); fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
   expect(state.create).toHaveBeenCalledTimes(1); expect(state.revoke).not.toHaveBeenCalled();
-  expect(state.create).toHaveBeenCalledWith({ data: { report_id: "report-a", audience: "family", expires_in_days: 30 } });
+  expect(state.create).toHaveBeenCalledWith({ data: { report_id: "report-a", audience: "family", expires_in_days: 30,expected_viewer_id:"test-actor",student_id:"student-report-a",expected:{},request_id:expect.any(String) } });
+  state.tokens.mockImplementation(({data}:any)=>Promise.resolve({tokens:[share("current-token")],confirmed_request_id:data.pending_request_id}));
   await act(async () => { finish({ ok: true }); });
   expect(state.tokens).toHaveBeenCalledTimes(2); expect((screen.getByRole("button", { name: "Family link" }) as HTMLButtonElement).disabled).toBe(false);
 });
@@ -148,8 +154,8 @@ it("successful revocation reloads links for the same report and removes the revo
   state.revoke.mockResolvedValue({ ok: true });
   render(<Component />); await screen.findByText(/share\/current-token/);
   fireEvent.click(screen.getByRole("button", { name: "Revoke" })); await act(async () => {});
-  expect(state.revoke).toHaveBeenCalledExactlyOnceWith({ data: { id: "current-token" } });
-  expect(state.tokens).toHaveBeenLastCalledWith({ data: { report_id: "report-a" } });
+  expect(state.revoke).toHaveBeenCalledExactlyOnceWith({ data: { id: "current-token",report_id:"report-a",expected_viewer_id:"test-actor",student_id:"student-report-a",expected:{id:"current-token",revoked:false},request_id:expect.any(String) } });
+  expect(state.tokens).toHaveBeenLastCalledWith({ data: { report_id: "report-a",pending_request_id:expect.any(String) } });
   expect(screen.queryByText(/share\/current-token/)).toBeNull(); expect(state.error).not.toHaveBeenCalled();
 });
 

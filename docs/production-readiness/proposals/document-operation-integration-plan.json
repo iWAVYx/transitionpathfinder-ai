@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "80a634dc61db2a6b8e1268a419dc6f33bafd8e5178571f946bba96dd379b9ca5"
+      "sha256": "974aaee2951ee7b2de8d0899120dd2d364396cc7df77b890359bde8149aad5d1"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -667,7 +667,7 @@
     },
     {
       "path": "src/lib/students.functions.ts",
-      "sha256": "beaca11f049cd8de608587c279223f89d7f1fc0e8294663cec7d940be237935c"
+      "sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101"
     },
     {
       "path": "src/routes/_authenticated/action-items.tsx",

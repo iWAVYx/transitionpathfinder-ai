@@ -117,8 +117,18 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE r public.membership_sharing_receipts%ROWTYPE;
 BEGIN
  IF auth.uid() IS NULL OR auth.uid() IS DISTINCT FROM _actor THEN RAISE EXCEPTION 'Account changed.' USING ERRCODE='42501';END IF;
- SELECT * INTO r FROM public.membership_sharing_receipts WHERE request_id=_request AND actor_id=_actor;
- IF NOT FOUND THEN RETURN NULL;END IF;
+ IF _request IS NULL THEN RAISE EXCEPTION 'Request identity required.' USING ERRCODE='22023';END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('tf.p3.request:'||_request::text,0));
+ SELECT * INTO r FROM public.membership_sharing_receipts WHERE request_id=_request;
+ IF FOUND AND r.actor_id IS DISTINCT FROM _actor THEN RETURN NULL;END IF;
+ IF NOT FOUND THEN
+  -- Close the unused identity while holding the same lock as the write. A late
+  -- original request must fail rather than execute after the UI permits a new one.
+  INSERT INTO public.membership_sharing_receipts(request_id,actor_id,target_id,operation,input_sha256)
+   VALUES(_request,_actor,_request,'cancelled','cancelled') RETURNING * INTO r;
+  IF r.request_id IS DISTINCT FROM _request THEN RAISE EXCEPTION 'Resolution not confirmed.' USING ERRCODE='40001';END IF;
+ END IF;
+ IF r.operation='cancelled' THEN RETURN jsonb_build_object('request_id',r.request_id,'actor_id',r.actor_id,'cancelled',true);END IF;
  RETURN jsonb_build_object('request_id',r.request_id,'actor_id',r.actor_id,'student_id',r.student_id,'target_id',r.target_id,'operation',r.operation,'confirmed',true);
 END;$$;
 REVOKE ALL ON FUNCTION public.read_membership_sharing_receipt(uuid,uuid) FROM PUBLIC,anon,service_role;

@@ -62,8 +62,9 @@ export const Route = createFileRoute("/_authenticated/reports/$reportId")({
 
 function ReportDetailPage() {
   const { reportId } = Route.useParams();
+  const {user}=useAuth();
   // Selection, sharing controls and print timers belong to one saved report.
-  return <ReportDetailReader key={reportId} reportId={reportId} />;
+  return <ReportDetailReader key={`${user?.id}:${reportId}`} reportId={reportId} />;
 }
 
 function ReportDetailReader({ reportId }: { reportId: string }) {
@@ -531,7 +532,7 @@ function ReportDetailReader({ reportId }: { reportId: string }) {
                       {copiedId === t.token ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       {copiedId === t.token ? "Copied" : "Copy"}
                     </Button>
-                    <Button variant="ghost" size="sm" disabled={busy} onClick={() => handleRevoke(t.id)}>
+                    <Button variant="ghost" size="sm" disabled={busy||shareUncertain||shareReadError} onClick={() => handleRevoke(t.id)}>
                       <Trash2 className="h-4 w-4" /> Revoke
                     </Button>
                   </li>
