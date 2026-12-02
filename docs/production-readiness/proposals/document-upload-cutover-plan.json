@@ -540,7 +540,7 @@
     },
     {
       "path": "src/lib/bridgeforward.functions.ts",
-      "sha256": "576510b53e84426c98e96837741020469969e0d1fd88be13a1b9aa62b7a593f0"
+      "sha256": "6546f0c47930f851228937a9a6c2577484ccd3cd4512c18b75806654320aba06"
     },
     {
       "path": "src/hooks/use-student-voice-answers.ts",
@@ -552,7 +552,7 @@
     },
     {
       "path": "src/components/students/StudentVoiceWorkspace.tsx",
-      "sha256": "66a0b438dbea91829dbd0fb7cf754352063af48ac16cbbb65a2d221c146e0689"
+      "sha256": "5fffc47fafdb2d10b2193337434f2a2f8035c1a53f3ef0f1d90ad439d89ceb57"
     },
     {
       "path": "src/components/students/StudentVoicePanel.tsx",
@@ -608,7 +608,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "2313aa26b9bac6d9b14ff0e2d2e132b0bb41f25ea2b6c62f0d160082d8282d4c"
+      "sha256": "1725e0e43b23e9fecf0e9f8f2e118ebf28608890584f604f262b6a204ca12020"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -620,7 +620,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "37eb5e98869d224d538a4e6946b26e9f98f28adada1b405d461e0b803250b299"
+      "sha256": "5e181ea3804dfe11139bd76bd6ef8bdf14f4c9d0d78c80bdfd8a683a4049ecb6"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
@@ -1161,6 +1161,38 @@
     {
       "path": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json",
       "sha256": "6740fe07d132a6fd92c8bfc38d5e7838ef2436cf85028c23356c0c6c73569129"
+    },
+    {
+      "path": "src/lib/bridgeforward-read.server.ts",
+      "sha256": "b9cb195770e6b32f3a2e79e2fb0d5d68a6c8de59206e8c904d9de0dee1e5b848"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.intake.tsx",
+      "sha256": "9a682992c2fb28dd687743852b8728eb189d40d9233e98ef559dc0f6a361aa94"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.fit-finder.tsx",
+      "sha256": "7c6f36f45ced4b9858f6ef0b78fe9901467da840f61954597da1c3e91a627809"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.snapshot.tsx",
+      "sha256": "1dd5c32d428bf56dc41c5317f5e061687397592aa84ecdb491898aa3d85d1eb3"
+    },
+    {
+      "path": "tests/unit/bridgeforward-read-safety.test.ts",
+      "sha256": "da3192d175a024d749a789d6c91a423615bf423baf9d010953aab728b01b4b8a"
+    },
+    {
+      "path": "tests/unit/bridgeforward-session-safety.test.tsx",
+      "sha256": "c0dca8953cefa75c92ccd67325ef81677872a68971a217a57d04d2884edb3338"
+    },
+    {
+      "path": "docs/production-readiness/evidence/p1-bridge-readers-local-2026-12-02.json",
+      "sha256": "2a9d92cefe69d60a09e93ca277f318a61ea4731667cd818a87a55eecaea3e0b9"
+    },
+    {
+      "path": "docs/production-readiness/proposals/p1-access-save-review.md",
+      "sha256": "470fb67cc23fecf96e59dcc2b9878c5540f5aa1335364606dad3db3eb3d2c2ac"
     }
   ],
   "batch": {
@@ -1765,7 +1797,7 @@
     "date": "2026-11-29",
     "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
     "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
-    "declared_entries_checked": 289,
+    "declared_entries_checked": 297,
     "corrected_entries": 2,
     "added_entries": 3,
     "complete_release_manifest": false,
@@ -2382,6 +2414,14 @@
     "hosted_verified": false,
     "draft_number": 19,
     "canonical_promotion_pending": true,
+    "ready_for_cutover": false
+  },
+  "p1_bridge_reader_review": {
+    "date": "2026-12-02",
+    "evidence": "docs/production-readiness/evidence/p1-bridge-readers-local-2026-12-02.json",
+    "completed_local_endpoints": 4,
+    "remaining_p1_endpoints": 20,
+    "hosted_verified": false,
     "ready_for_cutover": false
   }
 }

@@ -1,5 +1,6 @@
+import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -83,31 +84,39 @@ const FIELDS: Array<{
   { key: "transportation_considerations", label: "Transportation considerations" },
 ];
 
-function IntakePage() {
+function IntakePage() {const {user,loading}=useAuth();if(loading||!user)return <SiteShell><p>Loading BridgeForward…</p></SiteShell>;return <IntakePageSession key={user.id} viewerId={user.id}/>;}
+function IntakePageSession({viewerId}:{viewerId:string}) {
   const loadStudents = useServerFn(listStudents);
   const loadProfile = useServerFn(getBridgeforwardProfile);
   const saveProfile = useServerFn(upsertBridgeforwardProfile);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
+  const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+
   const [grade, setGrade] = useState<string>("");
   const [form, setForm] = useState<Form>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    loadStudents().then(({ students }) => {
-      setStudents(students);
-      if (students[0]) setStudentId(students[0].id);
-      else setLoading(false);
-    });
-  }, [loadStudents]);
+    let cancelled=false;setLoading(true);setFailed(false);
+    loadStudents({data:{expected_viewer_id:viewerId}}).then(result=>{
+      if(cancelled)return;if(result.loadFailed)throw Error();setStudents(result.students);
+      setStudentId(previous=>result.students.some(s=>s.id===previous)?previous:result.students[0]?.id??'');
+      if(!result.students.length)setLoading(false);
+    }).catch(()=>{if(!cancelled){setFailed(true);setLoading(false);}});
+    return()=>{cancelled=true;};
+  }, [loadStudents,viewerId,retry]);
 
   useEffect(() => {
     if (!studentId) return;
-    setLoading(true);
-    loadProfile({ data: { studentId } })
+    let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setSaving(false);
+    loadProfile({ data: { studentId,expected_viewer_id:viewerId } })
       .then(({ profile }) => {
+        if(cancelled)return;
         if (profile) {
           setGrade(profile.grade ? String(profile.grade) : "");
           const next: Form = {};
@@ -121,10 +130,15 @@ function IntakePage() {
           setGrade("");
         }
       })
-      .finally(() => setLoading(false));
-  }, [studentId, loadProfile]);
+      .then(()=>{if(!cancelled)setLoadedStudent(studentId);})
+      .catch(()=>{if(!cancelled)setFailed(true);})
+      .finally(() => {if(!cancelled)setLoading(false);});
+    return()=>{cancelled=true;};
+  }, [studentId,viewerId,retry, loadProfile]);
 
   async function handleSave() {
+    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+
     if (!studentId) return;
     setSaving(true);
     try {
@@ -137,14 +151,18 @@ function IntakePage() {
         payload[f.key] = typeof v === "string" && v.trim() ? v.trim() : null;
       }
       await saveProfile({ data: payload as never });
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.success("BridgeForward profile saved");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
-      setSaving(false);
+      if(alive.current&&scopeRef.current===operationScope)setSaving(false);
     }
   }
 
+  if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
+  if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
     return (
       <SiteShell>

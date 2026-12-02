@@ -33,15 +33,16 @@ function WorkspaceSession({viewerId,middleSchool,initialStudentId}:{viewerId:str
 export function StudentVoiceAnswersEditor({studentId,viewerId,middleSchool=false,ageBand}:{studentId:string;viewerId:string;middleSchool?:boolean;ageBand:AgeBand}){
  const saved=useStudentVoiceAnswers(studentId),save=useServerFn(upsertStudentVoiceResponse);
  const [rows,setRows]=useState<StudentVoiceResponse[]>([]),[drafts,setDrafts]=useState<Record<string,string>>({}),[saving,setSaving]=useState<string|null>(null),[needsRefresh,setNeedsRefresh]=useState(false);
+ const [initializedRevision,setInitializedRevision]=useState(0);
  const session=useRef({alive:true,saving:false});useEffect(()=>{const current=session.current;current.alive=true;return()=>{current.alive=false;};},[]);
- useEffect(()=>{if(saved.loading||saved.error||!saved.revision)return;setRows(saved.responses);setDrafts(Object.fromEntries(saved.responses.map(row=>[row.prompt_key,row.response_text])));setNeedsRefresh(false);},[saved.revision,saved.loading,saved.error]);
+ useEffect(()=>{if(saved.loading||saved.error||!saved.revision)return;setRows(saved.responses);setDrafts(Object.fromEntries(saved.responses.map(row=>[row.prompt_key,row.response_text])));setNeedsRefresh(false);setInitializedRevision(saved.revision);},[saved.revision,saved.loading,saved.error]);
  const prompts=middleSchool?MIDDLE_SCHOOL_VOICE_PROMPTS:STUDENT_VOICE_PROMPTS.filter(prompt=>prompt.ageBands.includes(ageBand));
- async function persist(key:string){const current=session.current;if(current.saving||saved.loading||saved.error||!saved.canEdit||needsRefresh)return;current.saving=true;setSaving(key);const existing=rows.find(row=>row.prompt_key===key),submitted=drafts[key]??'';
+ async function persist(key:string){const current=session.current;if(current.saving||initializedRevision!==saved.revision||saved.loading||saved.error||!saved.canEdit||needsRefresh)return;current.saving=true;setSaving(key);const existing=rows.find(row=>row.prompt_key===key),submitted=drafts[key]??'';
   try{const result=await save({data:{studentId,expected_viewer_id:viewerId,promptKey:key,responseText:submitted,ageBand,expected:existing?{id:existing.id,updated_at:existing.updated_at}:null}});if(!current.alive)return;setRows(previous=>[...previous.filter(row=>row.prompt_key!==key),result.row]);setDrafts(previous=>previous[key]===submitted?{...previous,[key]:result.row.response_text}:previous);toast.success('Answer saved.');}
   catch{if(current.alive){setNeedsRefresh(true);toast.error(VOICE_SAVE_UNCONFIRMED);}}
   finally{if(current.alive){current.saving=false;setSaving(null);}}
  }
- if(saved.loading)return <p className="mt-6 text-sm">Loading saved answers…</p>;
+ if(saved.loading||(!saved.error&&initializedRevision!==saved.revision))return <p className="mt-6 text-sm">Loading saved answers…</p>;
  if(saved.error)return <div role="alert" className="mt-6 text-sm">{saved.error} <Button size="sm" variant="outline" onClick={saved.refresh}>Refresh Saved Answers</Button></div>;
  const disabled=!!saving||needsRefresh||!saved.canEdit;
  return <div className="mt-6 space-y-4">

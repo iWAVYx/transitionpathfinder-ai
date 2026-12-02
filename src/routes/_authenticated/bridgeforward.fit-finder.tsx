@@ -1,5 +1,6 @@
+import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -68,7 +69,8 @@ const OPTION_TYPES = [
   { v: "district_program", l: "District Program" },
 ];
 
-function FitFinderPage() {
+function FitFinderPage() {const {user,loading}=useAuth();if(loading||!user)return <SiteShell><p>Loading BridgeForward…</p></SiteShell>;return <FitFinderPageSession key={user.id} viewerId={user.id}/>;}
+function FitFinderPageSession({viewerId}:{viewerId:string}) {
   const loadStudents = useServerFn(listStudents);
   const loadOptions = useServerFn(listHighSchoolOptions);
   const saveOption = useServerFn(upsertHighSchoolOption);
@@ -78,6 +80,10 @@ function FitFinderPage() {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
+  const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+
   const [options, setOptions] = useState<Option[]>([]);
   const [review, setReview] = useState({
     family_priorities: "",
@@ -88,21 +94,24 @@ function FitFinderPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    loadStudents().then(({ students }) => {
-      setStudents(students);
-      if (students[0]) setStudentId(students[0].id);
-      else setLoading(false);
-    });
-  }, [loadStudents]);
+    let cancelled=false;setLoading(true);setFailed(false);
+    loadStudents({data:{expected_viewer_id:viewerId}}).then(result=>{
+      if(cancelled)return;if(result.loadFailed)throw Error();setStudents(result.students);
+      setStudentId(previous=>result.students.some(s=>s.id===previous)?previous:result.students[0]?.id??'');
+      if(!result.students.length)setLoading(false);
+    }).catch(()=>{if(!cancelled){setFailed(true);setLoading(false);}});
+    return()=>{cancelled=true;};
+  }, [loadStudents,viewerId,retry]);
 
   useEffect(() => {
     if (!studentId) return;
-    setLoading(true);
+    let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setBusy(false);
     Promise.all([
-      loadOptions({ data: { studentId } }),
-      loadReview({ data: { studentId } }),
+      loadOptions({ data: { studentId,expected_viewer_id:viewerId } }),
+      loadReview({ data: { studentId,expected_viewer_id:viewerId } }),
     ])
       .then(([{ options }, { review }]) => {
+        if(cancelled)return;
         setOptions((options ?? []) as Option[]);
         setReview({
           family_priorities: review?.family_priorities ?? "",
@@ -110,8 +119,11 @@ function FitFinderPage() {
           questions_for_team: review?.questions_for_team ?? "",
         });
       })
-      .finally(() => setLoading(false));
-  }, [studentId, loadOptions, loadReview]);
+      .then(()=>{if(!cancelled)setLoadedStudent(studentId);})
+      .catch(()=>{if(!cancelled)setFailed(true);})
+      .finally(() => {if(!cancelled)setLoading(false);});
+    return()=>{cancelled=true;};
+  }, [studentId,viewerId,retry, loadOptions, loadReview]);
 
   function addBlankOption() {
     setOptions((p) => [
@@ -121,6 +133,8 @@ function FitFinderPage() {
   }
 
   async function persistOption(idx: number) {
+    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+
     const o = options[idx];
     if (!o.school_name.trim()) {
       toast.error("Add a school name first");
@@ -136,24 +150,31 @@ function FitFinderPage() {
           option_type: o.option_type as never,
         },
       });
+      if(!alive.current||scopeRef.current!==operationScope)return;
       setOptions((p) => p.map((x, i) => (i === idx ? { ...x, id } : x)));
       toast.success("School option saved");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
-      setBusy(false);
+      if(alive.current&&scopeRef.current===operationScope)setBusy(false);
     }
   }
 
   async function deleteOption(idx: number) {
+    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+
     const o = options[idx];
     if (o.id) {
       await removeOption({ data: { id: o.id } });
     }
+    if(!alive.current||scopeRef.current!==operationScope)return;
     setOptions((p) => p.filter((_, i) => i !== idx));
   }
 
   async function saveReviewNow() {
+    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+
     setBusy(true);
     try {
       await saveReview({
@@ -164,14 +185,18 @@ function FitFinderPage() {
           questions_for_team: review.questions_for_team || null,
         },
       });
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.success("Fit review saved");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
-      setBusy(false);
+      if(alive.current&&scopeRef.current===operationScope)setBusy(false);
     }
   }
 
+  if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
+  if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
     return (
       <SiteShell>

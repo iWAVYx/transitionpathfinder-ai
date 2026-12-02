@@ -1,3 +1,4 @@
+import {readBridgeRecords} from "./bridgeforward-read.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -36,23 +37,9 @@ export type BridgeforwardProfile = z.infer<typeof ProfileInput> & {
   updated_at: string;
 };
 
-export const getBridgeforwardProfile = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ studentId: z.string().uuid() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { data: row, error } = await context.supabase
-      .from("bridgeforward_profiles")
-      .select("*")
-      .eq("student_id", data.studentId)
-      .maybeSingle();
-    if (error) {
-      console.error("getBridgeforwardProfile failed", error);
-      return { profile: null };
-    }
-    return { profile: row };
-  });
+export const getBridgeforwardProfile=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((input:unknown)=>z.object({studentId:z.string().uuid(),expected_viewer_id:z.string().uuid().optional()}).parse(input))
+ .handler(async({data,context})=>{const rows=await readBridgeRecords(context,data,"bridgeforward_profiles");return{profile:rows[0]??null};});
 
 export const upsertBridgeforwardProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -102,24 +89,9 @@ const OptionInput = z.object({
   notes: z.string().trim().max(2000).optional().nullable(),
 });
 
-export const listHighSchoolOptions = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ studentId: z.string().uuid() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { data: rows, error } = await context.supabase
-      .from("high_school_options")
-      .select("*")
-      .eq("student_id", data.studentId)
-      .order("rank", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: true });
-    if (error) {
-      console.error("listHighSchoolOptions failed", error);
-      return { options: [] };
-    }
-    return { options: rows ?? [] };
-  });
+export const listHighSchoolOptions=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((input:unknown)=>z.object({studentId:z.string().uuid(),expected_viewer_id:z.string().uuid().optional()}).parse(input))
+ .handler(async({data,context})=>{const rows=await readBridgeRecords(context,data,"high_school_options");return{options:rows};});
 
 export const upsertHighSchoolOption = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -162,19 +134,9 @@ const FitReviewInput = z.object({
   comparison_priorities: z.record(z.string(), z.unknown()).optional(),
 });
 
-export const getFitReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ studentId: z.string().uuid() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase
-      .from("high_school_fit_reviews")
-      .select("*")
-      .eq("student_id", data.studentId)
-      .maybeSingle();
-    return { review: row };
-  });
+export const getFitReview=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((input:unknown)=>z.object({studentId:z.string().uuid(),expected_viewer_id:z.string().uuid().optional()}).parse(input))
+ .handler(async({data,context})=>{const rows=await readBridgeRecords(context,data,"high_school_fit_reviews");return{review:rows[0]??null};});
 
 export const upsertFitReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -198,19 +160,9 @@ export const upsertFitReview = createServerFn({ method: "POST" })
 
 // -------- Readiness Snapshot (versioned) --------
 
-export const listReadinessSnapshots = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ studentId: z.string().uuid() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { data: rows } = await context.supabase
-      .from("bridgeforward_readiness_snapshots")
-      .select("*")
-      .eq("student_id", data.studentId)
-      .order("version", { ascending: false });
-    return { snapshots: rows ?? [] };
-  });
+export const listReadinessSnapshots=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
+ .validator((input:unknown)=>z.object({studentId:z.string().uuid(),expected_viewer_id:z.string().uuid().optional()}).parse(input))
+ .handler(async({data,context})=>{const rows=await readBridgeRecords(context,data,"bridgeforward_readiness_snapshots");return{snapshots:rows};});
 
 export const generateReadinessSnapshot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

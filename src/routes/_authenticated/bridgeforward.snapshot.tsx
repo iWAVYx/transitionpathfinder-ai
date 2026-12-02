@@ -1,5 +1,6 @@
+import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Sparkles } from "lucide-react";
@@ -55,49 +56,66 @@ type Snap = {
   thirty_day_plan: unknown;
 };
 
-function SnapshotPage() {
+function SnapshotPage() {const {user,loading}=useAuth();if(loading||!user)return <SiteShell><p>Loading BridgeForward…</p></SiteShell>;return <SnapshotPageSession key={user.id} viewerId={user.id}/>;}
+function SnapshotPageSession({viewerId}:{viewerId:string}) {
   const loadStudents = useServerFn(listStudents);
   const loadSnaps = useServerFn(listReadinessSnapshots);
   const genSnap = useServerFn(generateReadinessSnapshot);
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
+  const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+
   const [snaps, setSnaps] = useState<Snap[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    loadStudents().then(({ students }) => {
-      setStudents(students);
-      if (students[0]) setStudentId(students[0].id);
-      else setLoading(false);
-    });
-  }, [loadStudents]);
+    let cancelled=false;setLoading(true);setFailed(false);
+    loadStudents({data:{expected_viewer_id:viewerId}}).then(result=>{
+      if(cancelled)return;if(result.loadFailed)throw Error();setStudents(result.students);
+      setStudentId(previous=>result.students.some(s=>s.id===previous)?previous:result.students[0]?.id??'');
+      if(!result.students.length)setLoading(false);
+    }).catch(()=>{if(!cancelled){setFailed(true);setLoading(false);}});
+    return()=>{cancelled=true;};
+  }, [loadStudents,viewerId,retry]);
 
   useEffect(() => {
     if (!studentId) return;
-    setLoading(true);
-    loadSnaps({ data: { studentId } })
-      .then(({ snapshots }) => setSnaps((snapshots ?? []) as Snap[]))
-      .finally(() => setLoading(false));
-  }, [studentId, loadSnaps]);
+    let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setGenerating(false);
+    loadSnaps({ data: { studentId,expected_viewer_id:viewerId } })
+      .then(({ snapshots }) => {if(!cancelled)setSnaps((snapshots ?? []) as Snap[]);})
+      .then(()=>{if(!cancelled)setLoadedStudent(studentId);})
+      .catch(()=>{if(!cancelled)setFailed(true);})
+      .finally(() => {if(!cancelled)setLoading(false);});
+    return()=>{cancelled=true;};
+  }, [studentId,viewerId,retry, loadSnaps]);
 
   async function handleGenerate() {
+    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+
     if (!studentId) return;
     setGenerating(true);
     try {
       const { snapshot } = await genSnap({ data: { studentId } });
+      if(!alive.current||scopeRef.current!==operationScope)return;
       setSnaps((p) => [snapshot as Snap, ...p]);
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.success("Snapshot generated");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not generate");
     } finally {
-      setGenerating(false);
+      if(alive.current&&scopeRef.current===operationScope)setGenerating(false);
     }
   }
 
   const latest = snaps[0];
 
+  if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
+  if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
     return (
       <SiteShell>
