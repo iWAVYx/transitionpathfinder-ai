@@ -515,7 +515,7 @@
     },
     {
       "path": "src/lib/bridgeforward.functions.ts",
-      "sha256": "6546f0c47930f851228937a9a6c2577484ccd3cd4512c18b75806654320aba06"
+      "sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd"
     },
     {
       "path": "src/hooks/use-student-voice-answers.ts",
@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "1725e0e43b23e9fecf0e9f8f2e118ebf28608890584f604f262b6a204ca12020"
+      "sha256": "1f6894da68f6be3075bc8234d6c7cdc2f69d243ab009905bca195211d0ea34d6"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -1143,15 +1143,15 @@
     },
     {
       "path": "src/routes/_authenticated/bridgeforward.intake.tsx",
-      "sha256": "9a682992c2fb28dd687743852b8728eb189d40d9233e98ef559dc0f6a361aa94"
+      "sha256": "f47c50c28b7f6c0b3604f276168567735a97077827e5c5a1bec921996dc0a1d2"
     },
     {
       "path": "src/routes/_authenticated/bridgeforward.fit-finder.tsx",
-      "sha256": "7c6f36f45ced4b9858f6ef0b78fe9901467da840f61954597da1c3e91a627809"
+      "sha256": "09360b590e57313c78508ade4c027b126092ed841b6035e9f1529bcc441e772f"
     },
     {
       "path": "src/routes/_authenticated/bridgeforward.snapshot.tsx",
-      "sha256": "1dd5c32d428bf56dc41c5317f5e061687397592aa84ecdb491898aa3d85d1eb3"
+      "sha256": "59fb42a0d21174c6a91a74acc29bb4f7caecc73cac5411e28a6a0df01d33c6f6"
     },
     {
       "path": "tests/unit/bridgeforward-read-safety.test.ts",
@@ -1159,7 +1159,7 @@
     },
     {
       "path": "tests/unit/bridgeforward-session-safety.test.tsx",
-      "sha256": "c0dca8953cefa75c92ccd67325ef81677872a68971a217a57d04d2884edb3338"
+      "sha256": "5914e0945b9a4f7d4caec499098edfa875fc5d6816a79e7750227ac780ba0776"
     },
     {
       "path": "docs/production-readiness/evidence/p1-bridge-readers-local-2026-12-02.json",

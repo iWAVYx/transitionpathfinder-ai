@@ -1,7 +1,10 @@
 -- Review draft 20. No hosted authority; package with BridgeForward callers.
 BEGIN;
 SET LOCAL search_path=pg_catalog;SET LOCAL lock_timeout='5s';SET LOCAL statement_timeout='30s';
-DO $$ BEGIN
+DO $$ DECLARE item record;caller text;BEGIN
+ FOR item IN SELECT * FROM(VALUES ('public.can_access_student(uuid,uuid)','c2dcc71ecab9bc4b982d7f81793da2aa'),('public.can_edit_student(uuid,uuid)','79b05b69377dd61a33938fe5ebb06fc7'),('public.is_partner_only(uuid)','47797991e8c4f44c7e8aa1bbcbc86b91'))expected(signature,body_hash)LOOP
+ IF NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure(item.signature)AND md5(prosrc)=item.body_hash AND prosecdef AND proowner=current_user::regrole::oid)THEN RAISE EXCEPTION 'Exact explicit-access baseline required.' USING ERRCODE='55000';END IF;END LOOP;
+ FOREACH caller IN ARRAY ARRAY['anon','authenticated','service_role']LOOP IF has_function_privilege(caller,'public.lock_internal_document_producer_authority(uuid,uuid)','EXECUTE')THEN RAISE EXCEPTION 'Authority helper must remain private.' USING ERRCODE='55000';END IF;END LOOP;
  IF NOT EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.lock_internal_document_producer_authority(uuid,uuid)') AND md5(prosrc)='e690e7381ac2fc648aad398aac81d8c6' AND NOT prosecdef AND proowner=current_user::regrole::oid AND proconfig=ARRAY['search_path=pg_catalog'])
  OR to_regprocedure('public.apply_membership_sharing_change(uuid,uuid,text,uuid,uuid,jsonb,jsonb,text)') IS NULL THEN RAISE EXCEPTION 'Reviewed authority and preceding drafts required.' USING ERRCODE='55000';END IF;
 END;$$;

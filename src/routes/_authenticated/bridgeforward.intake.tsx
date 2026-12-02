@@ -1,3 +1,4 @@
+import {beginBridgeWrite,bridgeReadIntent,confirmBridgeRequest} from "@/lib/bridgeforward-write-intent";
 import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -92,10 +93,14 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [uncertain,setUncertain]=useState(false);
+  function intent(row:{id:string;updated_at:string}|null){const result=beginBridgeWrite(viewerId,studentId,row);setUncertain(true);return result;}
+  function confirmed(id:string|null|undefined){setUncertain(confirmBridgeRequest(viewerId,studentId,id));}
   const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
   const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
 
+  const [loadedProfile,setLoadedProfile]=useState<{id:string;updated_at:string}|null>(null);
   const [grade, setGrade] = useState<string>("");
   const [form, setForm] = useState<Form>({});
   const [loading, setLoading] = useState(true);
@@ -114,9 +119,9 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
   useEffect(() => {
     if (!studentId) return;
     let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setSaving(false);
-    loadProfile({ data: { studentId,expected_viewer_id:viewerId } })
-      .then(({ profile }) => {
-        if(cancelled)return;
+    Promise.resolve().then(()=>loadProfile({ data: bridgeReadIntent(viewerId,studentId) }))
+      .then(({ profile,confirmed_request_id }) => {
+        if(cancelled)return;confirmed(confirmed_request_id);setLoadedProfile(profile);
         if (profile) {
           setGrade(profile.grade ? String(profile.grade) : "");
           const next: Form = {};
@@ -137,7 +142,7 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
   }, [studentId,viewerId,retry, loadProfile]);
 
   async function handleSave() {
-    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+    if(loading||failed||uncertain||loadedStudent!==studentId)return;const operationScope=scope;
 
     if (!studentId) return;
     setSaving(true);
@@ -150,8 +155,9 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
         const v = form[f.key];
         payload[f.key] = typeof v === "string" && v.trim() ? v.trim() : null;
       }
-      await saveProfile({ data: payload as never });
+      const result=await saveProfile({ data: {...payload,...intent(loadedProfile)} as never });
       if(!alive.current||scopeRef.current!==operationScope)return;
+      confirmed(result.receipt.request_id);setRetry(value=>value+1);
       toast.success("BridgeForward profile saved");
     } catch (err) {
       if(!alive.current||scopeRef.current!==operationScope)return;
@@ -161,6 +167,7 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
     }
   }
 
+  if(uncertain&&!loading)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>The previous change needs confirmation before another save.</p><Button onClick={()=>setRetry(value=>value+1)}>Check Current Records</Button></div></SiteShell>;
   if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
   if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
@@ -291,7 +298,7 @@ function IntakePageSession({viewerId}:{viewerId:string}) {
               ) : (
                 <span />
               )}
-              <Button onClick={handleSave} disabled={saving}>
+              <Button onClick={handleSave} disabled={saving||uncertain}>
                 {saving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving…

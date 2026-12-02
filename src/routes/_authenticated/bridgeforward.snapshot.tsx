@@ -1,3 +1,4 @@
+import {beginBridgeWrite,bridgeReadIntent,confirmBridgeRequest} from "@/lib/bridgeforward-write-intent";
 import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useRef, useMemo } from "react";
@@ -64,6 +65,9 @@ function SnapshotPageSession({viewerId}:{viewerId:string}) {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [uncertain,setUncertain]=useState(false);
+  function intent(row:{id:string;updated_at:string}|null){const result=beginBridgeWrite(viewerId,studentId,row);setUncertain(true);return result;}
+  function confirmed(id:string|null|undefined){setUncertain(confirmBridgeRequest(viewerId,studentId,id));}
   const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
   const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -85,8 +89,8 @@ function SnapshotPageSession({viewerId}:{viewerId:string}) {
   useEffect(() => {
     if (!studentId) return;
     let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setGenerating(false);
-    loadSnaps({ data: { studentId,expected_viewer_id:viewerId } })
-      .then(({ snapshots }) => {if(!cancelled)setSnaps((snapshots ?? []) as Snap[]);})
+    Promise.resolve().then(()=>loadSnaps({ data: bridgeReadIntent(viewerId,studentId) }))
+      .then(({ snapshots,confirmed_request_id }) => {if(!cancelled){confirmed(confirmed_request_id);setSnaps((snapshots ?? []) as Snap[]);}})
       .then(()=>{if(!cancelled)setLoadedStudent(studentId);})
       .catch(()=>{if(!cancelled)setFailed(true);})
       .finally(() => {if(!cancelled)setLoading(false);});
@@ -94,14 +98,14 @@ function SnapshotPageSession({viewerId}:{viewerId:string}) {
   }, [studentId,viewerId,retry, loadSnaps]);
 
   async function handleGenerate() {
-    if(loading||failed||loadedStudent!==studentId)return;const operationScope=scope;
+    if(loading||failed||uncertain||loadedStudent!==studentId)return;const operationScope=scope;
 
     if (!studentId) return;
     setGenerating(true);
     try {
-      const { snapshot } = await genSnap({ data: { studentId } });
+      const result = await genSnap({ data: { student_id:studentId,...intent(null),expected:null } });
       if(!alive.current||scopeRef.current!==operationScope)return;
-      setSnaps((p) => [snapshot as Snap, ...p]);
+      confirmed(result.receipt.request_id);setRetry(value=>value+1);
       if(!alive.current||scopeRef.current!==operationScope)return;
       toast.success("Snapshot generated");
     } catch (err) {
@@ -114,6 +118,7 @@ function SnapshotPageSession({viewerId}:{viewerId:string}) {
 
   const latest = snaps[0];
 
+  if(uncertain&&!loading)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>The previous change needs confirmation before another save.</p><Button onClick={()=>setRetry(value=>value+1)}>Check Current Records</Button></div></SiteShell>;
   if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
   if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
@@ -175,7 +180,7 @@ function SnapshotPageSession({viewerId}:{viewerId:string}) {
               </Select>
             </div>
           )}
-          <Button onClick={handleGenerate} disabled={generating}>
+          <Button onClick={handleGenerate} disabled={generating||uncertain}>
             {generating ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating…
