@@ -10,6 +10,12 @@ ALTER TABLE public.bridgeforward_write_receipts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.bridgeforward_write_receipts FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION public.guard_bridgeforward_revision()RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 BEGIN
+ -- Student deletion can null a preferred option immediately before the fit row
+ -- itself cascades. Only that exact referential action may outlive its parent.
+ IF TG_OP='UPDATE' AND TG_TABLE_NAME='high_school_fit_reviews' AND pg_trigger_depth()>1
+ AND NOT EXISTS(SELECT 1 FROM public.students WHERE id=NEW.student_id)
+ AND to_jsonb(NEW)->>'preferred_option_id' IS NULL AND to_jsonb(OLD)->>'preferred_option_id' IS NOT NULL
+ AND(to_jsonb(NEW)-ARRAY['preferred_option_id','updated_at'])=(to_jsonb(OLD)-ARRAY['preferred_option_id','updated_at']) THEN RETURN NEW;END IF;
  PERFORM public.lock_internal_document_producer_authority(auth.uid(),NEW.student_id);
  IF TG_OP='INSERT' AND NEW.created_by IS DISTINCT FROM auth.uid() THEN RAISE EXCEPTION 'Current creator required.' USING ERRCODE='42501';END IF;
  IF TG_OP='UPDATE' AND(NEW.id IS DISTINCT FROM OLD.id OR NEW.student_id IS DISTINCT FROM OLD.student_id OR NEW.created_by IS DISTINCT FROM OLD.created_by OR NEW.created_at IS DISTINCT FROM OLD.created_at) THEN RAISE EXCEPTION 'Record identity changed.' USING ERRCODE='42501';END IF;
@@ -82,7 +88,7 @@ BEGIN
   FOR field IN SELECT key,value FROM jsonb_each(_patch) LOOP
    IF field.key='comparison_priorities' THEN IF jsonb_typeof(field.value) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid comparison priorities.' USING ERRCODE='22023';END IF;
    ELSIF field.key IN('grade','rank') THEN IF field.value<>'null'::jsonb AND(jsonb_typeof(field.value)IS DISTINCT FROM 'number' OR field.value::text !~ '^[0-9]+$') THEN RAISE EXCEPTION 'Invalid number.' USING ERRCODE='22023';END IF;
-   ELSE IF field.value<>'null'::jsonb AND(jsonb_typeof(field.value)IS DISTINCT FROM 'string' OR length(field.value#>>'{}')>4000)THEN RAISE EXCEPTION 'Invalid text.' USING ERRCODE='22023';END IF;END IF;
+   ELSE IF field.value<>'null'::jsonb AND(jsonb_typeof(field.value)IS DISTINCT FROM 'string' OR length(field.value#>>'{}')>(CASE field.key WHEN 'current_school' THEN 160 WHEN 'district' THEN 160 WHEN 'interests' THEN 2000 WHEN 'favorite_subjects' THEN 1000 WHEN 'subjects_needing_support' THEN 1000 WHEN 'learning_strengths' THEN 2000 WHEN 'learning_challenges' THEN 2000 WHEN 'executive_functioning_needs' THEN 2000 WHEN 'social_emotional_support_needs' THEN 2000 WHEN 'current_supports' THEN 2000 WHEN 'extracurricular_interests' THEN 2000 WHEN 'preferred_school_environment' THEN 1000 WHEN 'high_school_options_considered' THEN 2000 WHEN 'student_hopes_for_high_school' THEN 2000 WHEN 'family_concerns' THEN 2000 WHEN 'transportation_considerations' THEN 1000 WHEN 'school_name' THEN 160 WHEN 'school_size_environment' THEN 500 WHEN 'academic_fit_notes' THEN 2000 WHEN 'support_services_notes' THEN 2000 WHEN 'career_technical_notes' THEN 2000 WHEN 'extracurricular_notes' THEN 2000 WHEN 'accessibility_notes' THEN 2000 WHEN 'transportation_notes' THEN 1000 WHEN 'contact_info' THEN 500 WHEN 'pros' THEN 2000 WHEN 'cons' THEN 2000 WHEN 'notes' THEN 2000 WHEN 'family_priorities' THEN 4000 WHEN 'student_voice' THEN 4000 WHEN 'questions_for_team' THEN 4000 ELSE 4000 END))THEN RAISE EXCEPTION 'Invalid text.' USING ERRCODE='22023';END IF;END IF;
   END LOOP;
   IF _patch?'grade' AND (_patch->>'grade')::int NOT BETWEEN 6 AND 8 OR _patch?'rank' AND (_patch->>'rank')::int NOT BETWEEN 0 AND 20 THEN RAISE EXCEPTION 'Invalid grade or rank.' USING ERRCODE='22023';END IF;
   IF _operation='option' AND(_patch?'school_name' AND coalesce(length(btrim(_patch->>'school_name')),0)=0 OR _patch?'option_type' AND coalesce(_patch->>'option_type','') NOT IN('neighborhood','magnet','technical','charter','specialized','alternative','private_ood','district_program')) THEN RAISE EXCEPTION 'Invalid school option.' USING ERRCODE='22023';END IF;
