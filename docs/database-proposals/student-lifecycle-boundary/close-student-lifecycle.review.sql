@@ -9,8 +9,12 @@ END;$baseline$;
 ALTER FUNCTION public.create_student_with_setup(uuid,uuid,jsonb) RENAME TO internal_create_student_with_setup;
 ALTER FUNCTION public.ensure_student_self_profile() RENAME TO internal_ensure_student_self_profile;
 REVOKE ALL ON FUNCTION public.internal_create_student_with_setup(uuid,uuid,jsonb),public.internal_ensure_student_self_profile() FROM PUBLIC,anon,authenticated,service_role;
-REVOKE INSERT,TRUNCATE ON public.students FROM PUBLIC,anon,authenticated,service_role;
-REVOKE ALL ON FUNCTION public.diag_insert_student(uuid),public.debug_try_insert_student() FROM PUBLIC,anon,authenticated,service_role;
+REVOKE INSERT,DELETE,TRUNCATE ON public.students FROM PUBLIC,anon,authenticated,service_role;
+DO $legacy$ DECLARE name text; BEGIN
+ FOREACH name IN ARRAY ARRAY['public.diag_insert_student(uuid)','public.debug_try_insert_student()'] LOOP
+  IF to_regprocedure(name) IS NOT NULL THEN EXECUTE 'REVOKE ALL ON FUNCTION '||name||' FROM PUBLIC,anon,authenticated,service_role';END IF;
+ END LOOP;
+END;$legacy$;
 
 CREATE TABLE public.student_self_setup_receipts(
  actor_id uuid PRIMARY KEY, student_id uuid NOT NULL, retired boolean NOT NULL DEFAULT false
@@ -113,4 +117,19 @@ BEGIN
   IF dependency.convalidated THEN EXECUTE format('ALTER TABLE public.%I VALIDATE CONSTRAINT %I',relation,dependency.conname);END IF;
  END LOOP;
 END;$retention$;
+CREATE FUNCTION public.delete_student_profile(_expected_viewer_id uuid,_student_id uuid,_expected_updated_at timestamptz) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $body$
+DECLARE actor uuid:=auth.uid(); saved public.students%ROWTYPE; deleted public.students%ROWTYPE;
+BEGIN
+ IF actor IS NULL OR actor IS DISTINCT FROM _expected_viewer_id OR _student_id IS NULL OR _expected_updated_at IS NULL THEN RAISE EXCEPTION 'Invalid removal request.' USING ERRCODE='42501';END IF;
+ PERFORM pg_advisory_xact_lock_shared(824602,hashtext(actor::text));
+ IF public.is_partner_only(actor) IS DISTINCT FROM false THEN RAISE EXCEPTION 'Student removal unavailable.' USING ERRCODE='42501';END IF;
+ SELECT * INTO saved FROM public.students WHERE id=_student_id AND owner_id=actor FOR UPDATE;
+ IF NOT FOUND OR saved.updated_at IS DISTINCT FROM _expected_updated_at THEN RAISE EXCEPTION 'Reload the current student before removal.' USING ERRCODE='40001';END IF;
+ DELETE FROM public.students WHERE id=saved.id AND owner_id=actor AND updated_at=_expected_updated_at RETURNING * INTO deleted;
+ IF deleted.id IS DISTINCT FROM saved.id THEN RAISE EXCEPTION 'Removal unconfirmed.' USING ERRCODE='40001';END IF;
+ RETURN jsonb_build_object('id',deleted.id,'owner_id',deleted.owner_id,'updated_at',deleted.updated_at);
+END;$body$;
+REVOKE ALL ON FUNCTION public.delete_student_profile(uuid,uuid,timestamptz) FROM PUBLIC,anon,service_role;
+GRANT EXECUTE ON FUNCTION public.delete_student_profile(uuid,uuid,timestamptz) TO authenticated;
 COMMIT;
