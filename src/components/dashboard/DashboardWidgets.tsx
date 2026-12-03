@@ -14,7 +14,7 @@ import {
 
 import { listMyReports } from "@/lib/pathway.functions";
 import { summarizeGoalStatuses } from "@/lib/goal-statuses.functions";
-import { getProgramEligibility } from "@/lib/bridgeforward.functions";
+import { useProgramEligibility } from "@/hooks/use-program-eligibility";
 import { supabase } from "@/integrations/supabase/client";
 import { TransitionChannelTile } from "@/components/dashboard/TransitionChannelTile";
 
@@ -39,7 +39,7 @@ function formatWhen(iso: string) {
 export function DashboardWidgets() {
   const list = useServerFn(listMyReports);
   const summarize = useServerFn(summarizeGoalStatuses);
-  const fetchElig = useServerFn(getProgramEligibility);
+  const {eligibility:elig,error:eligibilityError,retry:retryEligibility}=useProgramEligibility();
   const [reports, setReports] = useState<ReportRow[] | null>(null);
   const [goals, setGoals] = useState<GoalTotals>({ total: 0, inProgress: 0, met: 0 });
   const [updatingGoals, setUpdatingGoals] = useState(false);
@@ -47,7 +47,6 @@ export function DashboardWidgets() {
   // Slice 4: BridgeForward card was previously shown whenever the user had
   // a middle-school student linked, even for partner accounts. Gate on
   // role as well so partner-only users never see family-side program cards.
-  const [elig, setElig] = useState<{ hasMiddleSchoolStudent: boolean; isPartner: boolean } | null>(null);
   const reportIdsRef = useRef<string[]>([]);
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryAttemptRef = useRef(0);
@@ -88,17 +87,10 @@ export function DashboardWidgets() {
       .catch(() => {
         if (!cancelled) setReports([]);
       });
-    fetchElig()
-      .then((res) => {
-        if (!cancelled) setElig(res);
-      })
-      .catch(() => {
-        if (!cancelled) setElig({ hasMiddleSchoolStudent: false, isPartner: false });
-      });
     return () => {
       cancelled = true;
     };
-  }, [list, refreshGoals, fetchElig]);
+  }, [list, refreshGoals]);
 
   // Live updates: refetch the summary whenever this user's goal statuses change.
   useEffect(() => {
@@ -234,6 +226,7 @@ export function DashboardWidgets() {
       </div>
 
       {/* Program pathways — only render when relevant to this user. */}
+      {eligibilityError && <div role="status" className="mt-5 text-sm">We couldn't check your program access. <button type="button" className="underline" onClick={retryEligibility}>Try Again</button></div>}
 
       {elig && ((elig.hasMiddleSchoolStudent && !elig.isPartner) || elig.isPartner) && (
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 auto-rows-fr">

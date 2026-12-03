@@ -356,6 +356,49 @@ export async function readStudentPlanningNotes(
     throw Error(CASELOAD_UNAVAILABLE);
   }
 }
+/** Complete caller-visible records; never return partial or duplicate students. */
+export async function readVisibleStudentList(
+  caller: unknown,
+  actor: string,
+  intent?: { expected_viewer_id?: string },
+) {
+  assertExpectedViewer(intent ?? {}, actor);
+  const client = caller as Client;
+  try {
+    const partner = await client.rpc("is_partner_only", { _user_id: actor });
+    if (partner.error !== null || typeof partner.data !== "boolean") throw Error();
+    if (partner.data) return [];
+    const rows = await readReportPages<unknown>((from, to) =>
+      client
+        .from("students")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    );
+    const students = rows.map((row) =>
+      studentSchema
+        .extend({
+          student_user_id: z.string().uuid().nullable(),
+          date_of_birth: z.string().nullable(),
+          notes: z.string().nullable(),
+          created_at: stamp,
+          updated_at: stamp,
+        })
+        .passthrough()
+        .parse(row),
+    );
+    const ids = students.map((row) => row.id);
+    if (new Set(ids).size !== ids.length) throw Error();
+    await capabilities(client, actor, ids);
+    const finalPartner = await client.rpc("is_partner_only", { _user_id: actor });
+    if (finalPartner.error !== null || finalPartner.data !== false) throw Error();
+    return students;
+  } catch {
+    throw Error(CASELOAD_UNAVAILABLE);
+  }
+}
+
 export async function readStudentProfile(
   caller: unknown,
   actor: string,

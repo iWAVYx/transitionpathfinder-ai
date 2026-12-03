@@ -2,13 +2,12 @@ import {membershipSharingIntent} from "./membership-sharing-intent";
 import {applyMembershipSharingChange,readMembershipSharingReceipt} from "./membership-sharing-write.server";
 import {readReportShareRows} from "./report-share-read.server";
 import {closeCreationRequest,readCreationOutcome,ensureSelfProfile,createStudentWithReceipt,deleteStudentWithReceipt} from "./student-lifecycle.server";
-import {readStudentProfile,studentCapability,CASELOAD_UNAVAILABLE} from "./caseload-records.server";
+import {readVisibleStudentList,readStudentProfile,studentCapability,CASELOAD_UNAVAILABLE} from "./caseload-records.server";
 import{deletePlanningRecordAtomically}from"./planning-record-delete.server";
 import {readPlanningRecords} from "./planning-records.server";
 import {createPlanningRecordAtomically,updateGoalStatusAtomically} from "./planning-record-write.server";
 import {viewerIntentSchema} from "./viewer-intent";
 import { revokeOwnedShareToken } from "./revoke-share-token.server";
-import { readOrganizationPages } from "@/lib/organization-query-pages";
 import { optionalViewerIntent, assertExpectedViewer } from "@/lib/viewer-intent";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -62,10 +61,7 @@ export const listStudents = createServerFn({ method: "GET" })
     assertExpectedViewer(data, context.userId);
     const { supabase } = context;
     try {
-      const students = await readOrganizationPages<Student>((from, to) =>
-        supabase.from("students").select("*", { count: "exact" })
-          .order("created_at", { ascending: false }).order("id").range(from, to),
-      );
+      const students = await readVisibleStudentList(supabase, context.userId, data) as Student[];
       return { students, loadFailed: false };
     } catch {
       return { students: [] as Student[], loadFailed: true };

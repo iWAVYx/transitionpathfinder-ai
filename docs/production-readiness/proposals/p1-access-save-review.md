@@ -28,16 +28,24 @@
 
 Draft 20 remains unapplied review SQL. The five new callers and the database draft must be packaged/deployed together under R3/R4; do not deploy the source alone. R3 must retain receipt retention/preflight, canonical/ledger promotion and trusted legacy-writer restrictions. The sequence counts above are disposable verification, not a production pending-migration count.
 
-## Remaining Fixed P1 Endpoint Checklist — 15
+## Completed Program/Student Review — December 3, Source/Local
 
-### Student Lifecycle and Access — 6
+- [x] `getProgramEligibility`: counted complete reads, validated unique IDs and visible profile parents, explicit current access and stable partner-role checks. Failed/incomplete queries do not become “not eligible.”
+- [x] Dashboard and BridgeForward public-page eligibility: initiating-account requests, immediate hiding of previous-account results, late-response cancellation, clear retryable failures. Signed-out visitors make no private eligibility request; mixed partner roles retain the existing flags.
+- [x] `listStudents`: stable counted pagination plus row validation, duplicate rejection, current access checks and partner-only restriction. Errors return an explicit failed-load result, never a successful partial list.
+- [x] `getStudent` and `canEditStudent`: retained exact identity, explicit canonical permissions, before/after profile access checks and failure handling verified with existing caseload tests. No Owner/admin permission shortcut.
+- [x] Reviewed all six lifecycle/access endpoints together and reused the existing creation, closure, deletion and native race evidence. Three read/capability endpoints close; the three mutation/recovery dispositions below remain open.
+- [x] 192 focused server cases, three eligibility lifetime cases, all 7,239 unit tests across 427 files, TypeScript and the environment-file-free staging build pass. No new SQL or native run.
 
-- [ ] `ensureOwnStudentProfile`
-- [ ] `listStudents`
-- [ ] `getStudent`
-- [ ] `canEditStudent`
-- [ ] `createStudent`
-- [ ] `deleteStudent`
+[Evidence](../evidence/p1-program-student-review-2026-12-03.json).
+
+## Remaining Fixed P1 Endpoint Checklist — 11
+
+### Student Lifecycle — 3 Remaining
+
+- [ ] `ensureOwnStudentProfile`: final server-side recovery/restriction for unresolved self-profile creation; preserve the existing read-only reconciliation and never use ensuring as proof of absence.
+- [ ] `createStudent`: final raw authenticated insert and privileged demo-seed disposition. Existing atomic setup, exact receipts, same-browser recovery and linked-request closure/races are already verified.
+- [ ] `deleteStudent`: finish the release restriction/retention disposition for guarded document, meeting, saved-content and conversation categories plus retained reports/intakes/licenses. Exact owner/version receipts, tombstones, three scoped cleanup categories and protective blockers are already verified. Do not bypass blockers or imply full file/account erasure.
 
 Reuse existing creation/recovery/deletion and caseload proofs. Complete raw/trusted entry-point, full-package and remaining UI dispositions; do not restart passed component work.
 
@@ -54,12 +62,8 @@ Reuse existing creation/recovery/deletion and caseload proofs. Complete raw/trus
 
 Reuse atomic creation/completion/deletion proofs. Remaining work is the already identified raw/trusted/composed writers and final shared access/save disposition, not new planning features.
 
-### Program Eligibility — 1
-
-- [ ] `getProgramEligibility`: complete and error-checked student/profile/role reads with current, consistent visibility.
-
 ## Existing Related Writers — Still Under R1
 
 Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes; privileged seeds. Their final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
 
-Current bounded inventory: **54 endpoints, 39 scoped verified, 15 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.
+Current bounded inventory: **54 endpoints, 43 scoped verified, 11 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.

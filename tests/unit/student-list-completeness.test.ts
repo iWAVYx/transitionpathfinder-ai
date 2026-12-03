@@ -27,9 +27,18 @@ function database(
   } = {},
 ) {
   const rows = Array.from({ length: opts.size ?? 1203 }, (_, i) => ({
-    id: `student-${i}`,
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    owner_id: "00000000-0000-4000-8000-000000009999",
+    student_user_id: null,
+    last_name: null,
+    grade_band: null,
+    school: null,
+    date_of_birth: null,
+    photo_url: null,
+    notes: null,
+    updated_at: "2026-01-01T00:00:00Z",
     first_name: `Student ${i}`,
-    created_at: "2026-01-01",
+    created_at: "2026-01-01T00:00:00Z",
   }));
   const reads: any[] = [];
   const supabase = {
@@ -58,7 +67,7 @@ function database(
       };
       return q;
     }),
-    rpc: vi.fn(),
+    rpc: vi.fn(async (name: string) => ({ data: name !== "is_partner_only", error: null })),
   };
   return { supabase, reads, rows };
 }
@@ -79,7 +88,10 @@ it("reads the complete caller-visible list across short pages in stable order", 
     ]);
   }
   expect(db.reads[1].range[0]).toBe(71);
-  expect(db.supabase.rpc).not.toHaveBeenCalled();
+  expect(db.supabase.rpc).toHaveBeenCalledWith(
+    "can_access_student",
+    expect.objectContaining({ _user_id: "caller" }),
+  );
 });
 it.each([{ failPage: 2 }, { missingCount: true }, { drift: true }, { earlyEmpty: true }])(
   "returns failure without partial students on %j",
@@ -119,8 +131,21 @@ it.each([
 });
 it("matching Student reconnect uses the existing authenticated RPC without an owner argument", async () => {
   const db = database();
-  const actor="00000000-0000-4000-8000-000000000001";
-  const row={id:"00000000-0000-4000-8000-000000000002",owner_id:actor,student_user_id:actor,first_name:"Sample",last_name:null,grade_band:null,school:null,date_of_birth:null,photo_url:null,notes:null,created_at:"2026-11-21T10:00:00Z",updated_at:"2026-11-21T10:00:00Z"};
+  const actor = "00000000-0000-4000-8000-000000000001";
+  const row = {
+    id: "00000000-0000-4000-8000-000000000002",
+    owner_id: actor,
+    student_user_id: actor,
+    first_name: "Sample",
+    last_name: null,
+    grade_band: null,
+    school: null,
+    date_of_birth: null,
+    photo_url: null,
+    notes: null,
+    created_at: "2026-11-21T10:00:00Z",
+    updated_at: "2026-11-21T10:00:00Z",
+  };
   db.supabase.rpc.mockResolvedValue({ data: row, error: null });
   await expect(
     ensureOwnStudentProfile({
@@ -129,4 +154,27 @@ it("matching Student reconnect uses the existing authenticated RPC without an ow
     } as any),
   ).resolves.toEqual(row);
   expect(db.supabase.rpc).toHaveBeenCalledWith("ensure_student_self_profile");
+});
+
+it("rejects duplicate records despite a matching row count", async () => {
+  const db = database({ size: 2 });
+  db.rows[1].id = db.rows[0].id;
+  expect(
+    await listStudents({ context: { userId: "caller", supabase: db.supabase } } as any),
+  ).toEqual({ students: [], loadFailed: true });
+});
+it("discards listed students when current access was removed", async () => {
+  const db = database({ size: 1 });
+  db.supabase.rpc.mockImplementation(async (name: string) => ({ data: false, error: null }));
+  expect(
+    await listStudents({ context: { userId: "caller", supabase: db.supabase } } as any),
+  ).toEqual({ students: [], loadFailed: true });
+});
+it("partner-only sessions do not query private students", async () => {
+  const db = database();
+  db.supabase.rpc.mockResolvedValue({ data: true, error: null });
+  expect(
+    await listStudents({ context: { userId: "caller", supabase: db.supabase } } as any),
+  ).toEqual({ students: [], loadFailed: false });
+  expect(db.supabase.from).not.toHaveBeenCalled();
 });

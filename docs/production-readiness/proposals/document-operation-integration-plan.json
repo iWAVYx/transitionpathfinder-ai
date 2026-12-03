@@ -515,7 +515,7 @@
     },
     {
       "path": "src/lib/bridgeforward.functions.ts",
-      "sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd"
+      "sha256": "07a14ba5d695e0b080d1ce6f9449135321e248fcb9a9bd9bea36c460e44cacb0"
     },
     {
       "path": "src/hooks/use-student-voice-answers.ts",
@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "6e0cb0541a55df7ce3659a4a5ec7373b6d00643e74cc965e984cfc413919cfa7"
+      "sha256": "acf26b01aae06be4aa0dcb56d04555cc8d59b5ca54283aae9d9aa70028c01dd8"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -595,7 +595,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "254a746a41581c6f38c5a267090157f368fb44fb8bf59ca22f00794df70891bd"
+      "sha256": "0b3ec950f24775c3b23c4140d326da497195ed45f92a3b5c1a5fe88bc6b769ed"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
@@ -667,7 +667,7 @@
     },
     {
       "path": "src/lib/students.functions.ts",
-      "sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101"
+      "sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84"
     },
     {
       "path": "src/routes/_authenticated/action-items.tsx",
@@ -859,7 +859,7 @@
     },
     {
       "path": "src/lib/caseload-records.server.ts",
-      "sha256": "2854ac6adeaa586f240ed3ac043bc290572b5e31caa24e0de385d6561056e67c"
+      "sha256": "a754376c2a2807b495c703067fecffa812d6a3aec2a8edd60c92b5f6eb7e8d02"
     },
     {
       "path": "src/hooks/use-caseload-read.ts",
@@ -947,7 +947,7 @@
     },
     {
       "path": "tests/unit/student-list-completeness.test.ts",
-      "sha256": "b6eba84165d45621452204fe1ea1c9366e83ab34a29f5134f716c88337113eed"
+      "sha256": "f0f46bcb093d93537292d882e302c980c04cdedf1997d09b48b99535e90e4f04"
     },
     {
       "path": "docs/database-proposals/student-creation-atomicity/create-student.review.sql",
@@ -1167,7 +1167,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "1b5b5f22def3a7ede9686d895c8f89ad815f54321dacab9a7359a5c587f3c884"
+      "sha256": "fd972c8734051ee6c6f9d4afb2224cd419db909ef46801072ffde2aca8c45b96"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1196,6 +1196,38 @@
     {
       "path": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
       "sha256": "a40940075351877f75db1fb659a36612cff7f7206f54d7aee8e86a97c313aa6c"
+    },
+    {
+      "path": "src/lib/program-eligibility.server.ts",
+      "sha256": "54c3344477e596157a2561072b14747b21220e21ac454b2f4d3563697868cd4b"
+    },
+    {
+      "path": "src/hooks/use-program-eligibility.ts",
+      "sha256": "9d0193cf0418b004db34903dad27c78a1655b8a12dfdf2cd85a7199c73daeaee"
+    },
+    {
+      "path": "src/components/dashboard/DashboardWidgets.tsx",
+      "sha256": "5b42de3c9da04da229edaecb51bd8c0570df34caddf0e1f190b01e704f5f8439"
+    },
+    {
+      "path": "src/routes/bridgeforward.tsx",
+      "sha256": "86dce94e4d37ac0ee38f235157bd15f7311933ad04741a847eadf39b1afefab0"
+    },
+    {
+      "path": "tests/unit/program-eligibility.test.ts",
+      "sha256": "fb4ffcc82ee8fe1c6c9780e30d9ffb8cd94990a748ee1e7fafb4af0bae3346b9"
+    },
+    {
+      "path": "tests/unit/program-eligibility-lifetime.test.tsx",
+      "sha256": "010883199a0bbdb710153466ccfbf7deaa59727b8cb8ae98a99dc7d0998dc761"
+    },
+    {
+      "path": "docs/production-readiness/evidence/p1-program-student-review-2026-12-03.json",
+      "sha256": "59392318c5ac30a750b16d5c87dcead593697c52f95b938b6c1dfa5ffa416111"
+    },
+    {
+      "path": "docs/production-readiness/pr211-fixed-release-scope.md",
+      "sha256": "4c8821154a5e13d782da936f08297a21c114ca200c2a1bef753a5ce8eb1b43b1"
     }
   ],
   "adapter_contract": {
@@ -2104,7 +2136,7 @@
     "date": "2026-11-29",
     "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
     "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
-    "declared_entries_checked": 298,
+    "declared_entries_checked": 306,
     "corrected_entries": 2,
     "added_entries": 3,
     "complete_release_manifest": false,
