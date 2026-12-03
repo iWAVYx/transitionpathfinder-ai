@@ -51,6 +51,10 @@ BEGIN
   SELECT * INTO saved FROM public.students WHERE id=receipt.student_id AND student_user_id=actor FOR UPDATE;
   IF NOT FOUND OR public.can_access_student(actor,saved.id) IS DISTINCT FROM true THEN
    RAISE EXCEPTION 'Earlier student setup needs support review.' USING ERRCODE='55000';END IF;
+  -- Normal ensuring retains current account/license repair behavior. Recovery
+  -- uses the separate read-only resolver and never invokes this repair path.
+  SELECT * INTO saved FROM public.internal_ensure_student_self_profile();
+  IF saved.id IS DISTINCT FROM receipt.student_id OR saved.student_user_id IS DISTINCT FROM actor THEN RAISE EXCEPTION 'Student setup unconfirmed.' USING ERRCODE='40001';END IF;
   RETURN saved;
  END IF;
  SELECT * INTO saved FROM public.internal_ensure_student_self_profile();
