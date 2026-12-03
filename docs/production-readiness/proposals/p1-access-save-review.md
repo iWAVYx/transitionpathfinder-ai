@@ -12,7 +12,23 @@
 
 [Evidence](../evidence/p1-bridge-readers-local-2026-12-02.json).
 
-## Remaining Fixed P1 Endpoint Checklist — 20
+## Completed Five-Write Batch — December 2, Source/Disposable
+
+- [x] `upsertBridgeforwardProfile`: exact viewer/student/request and loaded revision, transaction-held editing proof, immutable creator/parent and confirmed saved row.
+- [x] `upsertHighSchoolOption`: safe request-bound creation, exact existing option/student revision and confirmed edit.
+- [x] `deleteHighSchoolOption`: exact loaded option identity, atomic deletion confirmation and no false zero-row success.
+- [x] `upsertFitReview`: same save protections plus preferred-option parent validation. Student deletion still cleans linked options/reviews correctly.
+- [x] `generateReadinessSnapshot`: reads current profile, options, review and middle-school voice in one transaction; uses `age_band='middle'` and `ms-support`, retains actual meeting voice, and reserves the snapshot version atomically. No model/provider calls.
+- [x] All three pages retain only an opaque pending request across refresh. Uncertain requests are reconciled before reading the current rows; unused identities are permanently cancelled so late requests cannot run after retry is enabled. Departed callbacks cannot refill another student's page.
+- [x] Raw authenticated/service-role table writes cannot bypass the reviewed path. Current permission is held using the previously verified authority helper; Owner/admin still needs explicit student access and partner-only actors remain denied.
+- [x] All 69 native cases pass: five operations, rollback, stale identity, all-role permission behavior, access-removal races, source-write waits, concurrent version allocation, suppressed writes, exact replay/cancellation and student cleanup. Full 225 canonical + 41 prior control + 20 separate review-draft sequence passes. Unrelated routines/policies/triggers are preserved.
+- [x] All 7,207 unit tests across 425 files, TypeScript and environment-file-free staging build pass.
+
+[Evidence](../evidence/bridgeforward-writes-native-2026-12-02.json) · [Native cases](../evidence/bridgeforward-writes-native-2026-12-02.tap) · [Successful run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/46910132164).
+
+Draft 20 remains unapplied review SQL. The five new callers and the database draft must be packaged/deployed together under R3/R4; do not deploy the source alone. R3 must retain receipt retention/preflight, canonical/ledger promotion and trusted legacy-writer restrictions. The sequence counts above are disposable verification, not a production pending-migration count.
+
+## Remaining Fixed P1 Endpoint Checklist — 15
 
 ### Student Lifecycle and Access — 6
 
@@ -23,7 +39,7 @@
 - [ ] `createStudent`
 - [ ] `deleteStudent`
 
-Reuse the existing creation/recovery/deletion and caseload proofs. Complete raw/trusted entry-point, full-package and remaining UI dispositions; do not restart previously passed component work.
+Reuse existing creation/recovery/deletion and caseload proofs. Complete raw/trusted entry-point, full-package and remaining UI dispositions; do not restart passed component work.
 
 ### Goals and Action Items — 8
 
@@ -36,21 +52,14 @@ Reuse the existing creation/recovery/deletion and caseload proofs. Complete raw/
 - [ ] `updateStudentActionItem`
 - [ ] `deleteStudentActionItem`
 
-Reuse the existing atomic creation/completion/deletion proofs. Remaining work is the already identified raw/trusted/composed writers and final shared access/save disposition, not new planning features.
+Reuse atomic creation/completion/deletion proofs. Remaining work is the already identified raw/trusted/composed writers and final shared access/save disposition, not new planning features.
 
-### BridgeForward Writes and Eligibility — 6
+### Program Eligibility — 1
 
-- [ ] `upsertBridgeforwardProfile`: current viewer/student identity, expected loaded revision, transaction-held editing proof, actual saved row and uncertain-result handling.
-- [ ] `upsertHighSchoolOption`: same checks plus exact option parent and safe new-option identity.
-- [ ] `deleteHighSchoolOption`: loaded option/student identity, actual deletion confirmation and retry safety.
-- [ ] `upsertFitReview`: exact student/revision and preferred-option parent, saved confirmation and uncertainty handling.
-- [ ] `generateReadinessSnapshot`: complete error-checked source reads, correct middle-school Student Voice fields/prompt keys, current editing proof, atomic version/source binding and saved confirmation. The existing code queries `grade_band` rather than the current `age_band` voice field and silently ignores those source-query errors; this remains an existing snapshot-path blocker.
 - [ ] `getProgramEligibility`: complete and error-checked student/profile/role reads with current, consistent visibility.
-
-The next coherent implementation batch is the five BridgeForward writes together, reusing the confirmed transaction/request pattern rather than adding more features.
 
 ## Existing Related Writers — Still Under R1
 
 Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes; privileged seeds. Their final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
 
-Current bounded inventory: **54 endpoints, 34 scoped verified, 20 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/local verification is not hosted acceptance, release authorization or a production merge.
+Current bounded inventory: **54 endpoints, 39 scoped verified, 15 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.

@@ -248,10 +248,12 @@
       "path": "src/lib/bridgeforward.functions.ts",
       "name": "upsertBridgeforwardProfile",
       "source_sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records."
+      "finding": "Exact viewer/student/request/revision, held authority, confirmed atomic outcome and recovery. Snapshot creation reads current sources and serializes version allocation. All 69 native cases and full draft-20 chain passed.",
+      "next_action": "Package the five callers with draft 20 under R3; exact authorized staging acceptance remains R4/R5.",
+      "evidence": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
+      "component_progress": "Source/disposable write disposition complete; hosted acceptance not performed."
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#listHighSchoolOptions",
@@ -270,20 +272,24 @@
       "path": "src/lib/bridgeforward.functions.ts",
       "name": "upsertHighSchoolOption",
       "source_sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records."
+      "finding": "Exact viewer/student/request/revision, held authority, confirmed atomic outcome and recovery. Snapshot creation reads current sources and serializes version allocation. All 69 native cases and full draft-20 chain passed.",
+      "next_action": "Package the five callers with draft 20 under R3; exact authorized staging acceptance remains R4/R5.",
+      "evidence": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
+      "component_progress": "Source/disposable write disposition complete; hosted acceptance not performed."
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#deleteHighSchoolOption",
       "path": "src/lib/bridgeforward.functions.ts",
       "name": "deleteHighSchoolOption",
       "source_sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records."
+      "finding": "Exact viewer/student/request/revision, held authority, confirmed atomic outcome and recovery. Snapshot creation reads current sources and serializes version allocation. All 69 native cases and full draft-20 chain passed.",
+      "next_action": "Package the five callers with draft 20 under R3; exact authorized staging acceptance remains R4/R5.",
+      "evidence": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
+      "component_progress": "Source/disposable write disposition complete; hosted acceptance not performed."
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#getFitReview",
@@ -302,10 +308,12 @@
       "path": "src/lib/bridgeforward.functions.ts",
       "name": "upsertFitReview",
       "source_sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records."
+      "finding": "Exact viewer/student/request/revision, held authority, confirmed atomic outcome and recovery. Snapshot creation reads current sources and serializes version allocation. All 69 native cases and full draft-20 chain passed.",
+      "next_action": "Package the five callers with draft 20 under R3; exact authorized staging acceptance remains R4/R5.",
+      "evidence": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
+      "component_progress": "Source/disposable write disposition complete; hosted acceptance not performed."
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#listReadinessSnapshots",
@@ -324,10 +332,12 @@
       "path": "src/lib/bridgeforward.functions.ts",
       "name": "generateReadinessSnapshot",
       "source_sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Review the shared record/reader/writer contract together; verify actual row identity, current student proof, stale/uncertain results, linked report identity and UI failure/session behavior. Preserve intended roles and existing records."
+      "finding": "Exact viewer/student/request/revision, held authority, confirmed atomic outcome and recovery. Snapshot creation reads current sources and serializes version allocation. All 69 native cases and full draft-20 chain passed.",
+      "next_action": "Package the five callers with draft 20 under R3; exact authorized staging acceptance remains R4/R5.",
+      "evidence": "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json",
+      "component_progress": "Source/disposable write disposition complete; hosted acceptance not performed."
     },
     {
       "id": "src/lib/bridgeforward.functions.ts#getProgramEligibility",
@@ -638,16 +648,16 @@
       "id": "P1",
       "name": "Student records, goals, action items and BridgeForward",
       "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Complete the five BridgeForward writes and eligibility, then reconcile the six student lifecycle/access and eight goal/action endpoints with their existing proofs and raw/composed writer dispositions.",
-      "endpoint_count": 20,
+      "next_action": "Finish program eligibility; reconcile six student lifecycle/access and eight goal/action endpoints with existing proofs and remaining raw/composed writer dispositions.",
+      "endpoint_count": 15,
       "status": "review-required"
     }
   ],
   "counts": {
     "endpoints": 54,
     "modules": 12,
-    "verified_source_components": 34,
-    "review_required": 20
+    "verified_source_components": 39,
+    "review_required": 15
   },
   "out_of_scope_but_retained": [
     "Document/storage/worker/rights/report/PPT provider and generated-output paths retain their separate evidence and Workstreams2/3/4/5/7 gates.",
