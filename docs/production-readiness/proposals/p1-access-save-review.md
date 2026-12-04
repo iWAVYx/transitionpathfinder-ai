@@ -51,23 +51,27 @@ Draft 20 remains unapplied review SQL. The five new callers and the database dra
 
 These are verified restrictions, not completed document/storage/provider/account-erasure cleanup. Broader cleanup and cross-device recovery remain retained roadmap work; retired/unknown identities need support review. Draft21 and the new recovery/removal callers must be packaged together under R3 before any authorized rollout. Do not deploy the callers alone. No hosted migration, production access or new release gate.
 
-## Remaining Fixed P1 Endpoint Checklist — 8
+## Completed Goals and Actions — December 4, Source/Disposable
 
-### Goals and Action Items — 8
+### Eight of Eight Normal Endpoints Completed
 
-- [ ] `listGoals`
-- [ ] `createGoal`
-- [ ] `updateGoalStatus`
-- [ ] `deleteGoal`
-- [ ] `listStudentActionItems`
-- [ ] `createStudentActionItem`
-- [ ] `updateStudentActionItem`
-- [ ] `deleteStudentActionItem`
+- [x] `listGoals`
+- [x] `createGoal`
+- [x] `updateGoalStatus`
+- [x] `deleteGoal`
+- [x] `listStudentActionItems`
+- [x] `createStudentActionItem`
+- [x] `updateStudentActionItem`
+- [x] `deleteStudentActionItem`
 
-Reuse atomic creation/completion/deletion proofs. Remaining work is the already identified raw/trusted/composed writers and final shared access/save disposition, not new planning features.
+Retained atomic creation/completion/deletion proofs now include refresh-safe creation recovery. Only an opaque account/student/request identity is stored; current reads wait for the original transaction and confirm commitment or permanently cancel an unused identity. A delayed request cannot revive a cancelled identity. Goal/action editors, caseload quick actions and resource/partner action recommendations use the shared recovery flow. Stale/departed replies cannot clear another scope's pending request.
+
+All **7,289 unit tests / 432 files**, TypeScript and the environment-file-free staging build pass. All **68 native cases** and the complete **225 canonical + 41 prior controls + 22 separate review drafts** pass, including all seven roles, assigned-reader restrictions, removal/role-lock waits, rollback and retired IDs. [Evidence](../evidence/planning-endpoint-final-2026-12-04.json) · [Native cases](../evidence/planning-endpoint-final-2026-12-04.tap).
+
+Draft22 and its callers must be packaged together under R3. Receipt retention/account erasure and target preflight remain package concerns. Raw goal/action table privileges are not retired by this draft; the already identified composed/raw writers remain below. No canonical/hosted migration or release authorization.
 
 ## Existing Related Writers — Still Under R1
 
-Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes; remaining privileged/composed seeds. The identified Owner demo account create/reset paths are now restricted; other final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
+Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes. The identified Owner demo account create/reset paths are already restricted; do not recount that completed disposition. Other final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
 
-Current bounded inventory: **54 endpoints, 46 scoped verified, 8 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.
+Current bounded inventory: **54 endpoints, 54 scoped verified, 0 review-required**. The curated P1 endpoint checklist is complete; R1 remains open for the related writers above. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.

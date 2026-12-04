@@ -1,3 +1,4 @@
+import {resolvePlanningCreation} from "./planning-creation-recovery.server";
 import {membershipSharingIntent} from "./membership-sharing-intent";
 import {applyMembershipSharingChange,readMembershipSharingReceipt} from "./membership-sharing-write.server";
 import {readReportShareRows} from "./report-share-read.server";
@@ -125,8 +126,8 @@ export type Goal = {
 };
 
 export const listGoals=createServerFn({method:"POST"}).middleware([requireSupabaseAuth])
- .validator((input:unknown)=>z.object({student_id:z.string().uuid(),...viewerIntentSchema.shape}).parse(input))
- .handler(async({data,context})=>{const result=await readPlanningRecords(context.supabase,context.userId,'goals',data);return{goals:result.records as unknown as Goal[],canEdit:result.canEdit};});
+ .validator((input:unknown)=>z.object({student_id:z.string().uuid(),pending_request_id:z.string().uuid().optional(),...viewerIntentSchema.shape}).parse(input))
+ .handler(async({data,context})=>{const confirmed_request_id=await resolvePlanningCreation(context.supabase,context.userId,'goals',data);const result=await readPlanningRecords(context.supabase,context.userId,'goals',data);return{goals:result.records as unknown as Goal[],canEdit:result.canEdit,confirmed_request_id};});
 export const createGoal=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).validator((input:unknown)=>GoalInput.parse(input))
  .handler(async({data,context})=>createPlanningRecordAtomically(context.supabase,context.userId,'goals',{...data,description:data.description??null,target_date:data.target_date??null,measurable_criteria:data.measurable_criteria??null}) as unknown as Promise<Goal>);
 const GoalMutation=z.object({id:z.string().uuid(),student_id:z.string().uuid(),expected_updated_at:z.string().datetime({offset:true}),...viewerIntentSchema.shape});

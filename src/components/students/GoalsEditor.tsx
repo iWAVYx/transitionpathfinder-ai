@@ -1,3 +1,4 @@
+import {beginPlanningCreation,confirmPlanningCreation,hasPendingPlanningCreation} from "@/lib/planning-creation-intent";
 import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -60,7 +61,8 @@ export function GoalsEditor({
   onChange: () => void | Promise<void>;
 }) {
   const scope=usePlanningLifetime(studentId);
-  useEffect(()=>{scope.confirmRead();},[goals]);
+  const creationPending=hasPendingPlanningCreation("goals",scope.viewerId,studentId);
+  useEffect(()=>{if(creationPending)scope.markUncertain();else scope.confirmRead();},[goals,creationPending]);
   const create = useServerFn(createGoal);
   const updateStatus = useServerFn(updateGoalStatus);
   const remove = useServerFn(deleteGoal);
@@ -85,11 +87,13 @@ export function GoalsEditor({
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
-    if (!canEdit||!title.trim()||!scope.begin()) return;
+    if (!canEdit||creationPending||!title.trim()||!scope.begin()) return;
     setSaving(true);
     try {
+      const intent=beginPlanningCreation("goals",scope.viewerId!,studentId);
       await create({
         data: {
+          ...intent,
           student_id: studentId,
           expected_viewer_id:scope.viewerId,
           title: title.trim(),
@@ -101,6 +105,7 @@ export function GoalsEditor({
         },
       });
       if(!scope.current())return;
+      confirmPlanningCreation("goals",scope.viewerId!,studentId,intent.request_id);
       toast.success("Goal added.");
       resetForm();
       setOpen(false);
@@ -111,7 +116,7 @@ export function GoalsEditor({
       toast.error(err instanceof Error ? err.message : "Could not save goal.");
     } finally {
       scope.finish();
-      setSaving(false);
+      if(scope.current())setSaving(false);
     }
   }
 
@@ -127,7 +132,7 @@ export function GoalsEditor({
       toast.error(err instanceof Error ? err.message : "Could not update goal.");
     } finally {
       scope.finish();
-      setBusyId(null);
+      if(scope.current())setBusyId(null);
     }
   }
 
@@ -144,7 +149,7 @@ export function GoalsEditor({
       toast.error(err instanceof Error ? err.message : "Could not delete goal.");
     } finally {
       scope.finish();
-      setBusyId(null);
+      if(scope.current())setBusyId(null);
     }
   }
 
@@ -159,7 +164,7 @@ export function GoalsEditor({
         </div>
         <div className="flex items-center gap-2">
           <Target className="h-5 w-5 text-muted-foreground" />
-          <Button disabled={!canEdit||scope.uncertain} size="sm" variant={open ? "ghost" : "default"} onClick={() => setOpen((v) => !v)}>
+          <Button disabled={!canEdit||scope.uncertain||creationPending} size="sm" variant={open ? "ghost" : "default"} onClick={() => setOpen((v) => !v)}>
             {open ? "Cancel" : (<><Plus className="h-4 w-4" /> Add goal</>)}
           </Button>
         </div>
@@ -226,7 +231,7 @@ export function GoalsEditor({
             />
           </div>
           <div className="flex justify-end">
-            <Button type="submit" disabled={saving||scope.uncertain}>
+            <Button type="submit" disabled={saving||scope.uncertain||creationPending}>
               {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : "Save goal"}
             </Button>
           </div>

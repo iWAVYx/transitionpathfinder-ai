@@ -1,3 +1,5 @@
+import {beginPlanningCreation,planningReadIntent,confirmPlanningCreation,hasPendingPlanningCreation} from "@/lib/planning-creation-intent";
+import {listStudentActionItems} from "@/lib/action-items.functions";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { usePlanningLifetime } from "@/hooks/use-planning-lifetime";
@@ -34,6 +36,8 @@ export function CaseloadQuickTools({
   const editable = row.relationship !== "viewer" && notesEditable && !notesError && !notesLoading;
   const addNote = useServerFn(addCaseManagerNote);
   const addAction = useServerFn(quickAssignActionItem);
+  const checkActions=useServerFn(listStudentActionItems);
+  const pendingAction=hasPendingPlanningCreation("action_items",scope.viewerId,row.id);
   const fetchNotes = useServerFn(listStudentNotes);
 
   const [note, setNote] = useState("");
@@ -45,6 +49,13 @@ export function CaseloadQuickTools({
     Array<{ id: string; content: string; created_at: string; note_type: string }>
   >([]);
 
+  async function checkPendingAction(){
+    try {const result=await checkActions({data:planningReadIntent("action_items",scope.viewerId!,row.id)});
+      if(!scope.current())return;
+      if(confirmPlanningCreation("action_items",scope.viewerId!,row.id,result.confirmed_request_id))throw Error();
+      scope.confirmRead();
+    } catch {if(scope.current())toast.error("The earlier action could not be checked. Please try again.");}
+  }
   async function refreshNotes() {
     const sequence = scope.nextRead();
     setNotesLoading(true);
@@ -73,7 +84,7 @@ export function CaseloadQuickTools({
 
   async function handleSaveNote(e: React.FormEvent) {
     e.preventDefault();
-    if (!note.trim() || !editable || !scope.begin()) return;
+    if (!note.trim() || !editable || pendingAction || !scope.begin()) return;
     setSavingNote(true);
     try {
       const requestId = crypto.randomUUID();
@@ -110,10 +121,11 @@ export function CaseloadQuickTools({
 
   async function handleAssignAction(e: React.FormEvent) {
     e.preventDefault();
-    if (!actionTitle.trim() || !editable || !scope.begin()) return;
+    if (!actionTitle.trim() || !editable || pendingAction || !scope.begin()) return;
     setSavingAction(true);
     try {
-      const requestId = crypto.randomUUID();
+      const intent=beginPlanningCreation("action_items",scope.viewerId!,row.id);
+      const requestId = intent.request_id;
       const receipt = await addAction({
         data: {
           student_id: row.id,
@@ -132,6 +144,7 @@ export function CaseloadQuickTools({
         receipt.title !== actionTitle.trim()
       )
         throw Error("We could not confirm the saved action. Refresh saved records.");
+      confirmPlanningCreation("action_items",scope.viewerId!,row.id,requestId);
       setActionTitle("");
       toast.success("Action item created.");
       onChanged();
@@ -147,6 +160,7 @@ export function CaseloadQuickTools({
 
   return (
     <div className="mt-4 grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
+      {pendingAction && <p role="status" className="md:col-span-2 text-sm">Check the earlier action before adding another. <Button variant="outline" onClick={()=>void checkPendingAction()}>Check Saved Action Items</Button></p>}
       {(notesError || scope.uncertain) && (
         <div role="alert" className="md:col-span-2 text-sm">
           Saved records are unavailable or the last change is unconfirmed.{" "}
@@ -174,7 +188,7 @@ export function CaseloadQuickTools({
           <Button
             type="submit"
             size="sm"
-            disabled={!editable || scope.uncertain || savingAction || savingNote || !note.trim()}
+            disabled={!editable || scope.uncertain || pendingAction || savingAction || savingNote || !note.trim()}
           >
             {savingNote ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save Note
           </Button>
@@ -221,7 +235,7 @@ export function CaseloadQuickTools({
               type="submit"
               size="sm"
               disabled={
-                !editable || scope.uncertain || savingNote || savingAction || !actionTitle.trim()
+                !editable || scope.uncertain || pendingAction || savingNote || savingAction || !actionTitle.trim()
               }
             >
               {savingAction ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Assign

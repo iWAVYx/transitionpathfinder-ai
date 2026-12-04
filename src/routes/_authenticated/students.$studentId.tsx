@@ -1,3 +1,4 @@
+import {planningReadIntent,confirmPlanningCreation} from "@/lib/planning-creation-intent";
 import { MyIepSummaryCard } from "@/components/dashboard/MyIepSummaryCard";
 import { useReviewedGoalSave } from "@/hooks/use-reviewed-goal-save";
 import { useAuth } from "@/hooks/use-auth";
@@ -158,7 +159,7 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
     const [s, d, g, e] = await Promise.all([
       fetchStudent({ data: { id: studentId,expected_viewer_id:viewerId } }).catch(() => null),
       fetchDocs({ data: { student_id: studentId } }).catch(() => ({ documents: [] })),
-      fetchGoals({ data: { student_id: studentId,expected_viewer_id:viewerId } }).then(result=>({...result,loadFailed:false})).catch(() => ({goals:[],loadFailed:true})),
+      Promise.resolve().then(()=>fetchGoals({ data: planningReadIntent("goals",viewerId,studentId) })).then(result=>{confirmPlanningCreation("goals",viewerId,studentId,result.confirmed_request_id);return {...result,loadFailed:false};}).catch(() => ({goals:[],loadFailed:true})),
       fetchCanEdit({ data: { student_id: studentId,expected_viewer_id:viewerId } }).catch(() => ({ canEdit: false })),
     ]);
     if (!active.current) return;

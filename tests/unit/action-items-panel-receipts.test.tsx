@@ -41,6 +41,7 @@ function deferred() {
   return { promise, resolve };
 }
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   api.user = { id: "viewer-a" };
   api.loading = false;
@@ -112,3 +113,18 @@ for (const departure of ["student", "account", "signout"])
     await act(async () => pending.resolve({ items: [], canEdit: false }));
     await waitFor(() => expect(screen.queryByText("Current next step")).toBeNull());
   });
+
+it("keeps an unresolved addition blocked across remount until exact confirmation",async()=>{
+ const request="00000000-0000-4000-8000-000000000003";
+ sessionStorage.setItem("tf:planning-create:action_items:viewer-a:student-a",request);
+ const view=render(<ActionItemsPanel studentId="student-a"/>);
+ await screen.findByRole("button",{name:"Refresh Saved Action Items"});
+ expect(api.list).toHaveBeenLastCalledWith({data:{student_id:"student-a",expected_viewer_id:"viewer-a",pending_request_id:request}});
+ expect(screen.getByRole("button",{name:"Add action item"}).matches(":disabled")).toBe(true);
+ view.unmount();render(<ActionItemsPanel studentId="student-a"/>);
+ await screen.findByRole("button",{name:"Refresh Saved Action Items"});
+ api.list.mockResolvedValueOnce({items:[row()],canEdit:true,confirmed_request_id:request});
+ fireEvent.click(screen.getByRole("button",{name:"Refresh Saved Action Items"}));
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Add action item"}).matches(":disabled")).toBe(false));
+ expect(sessionStorage.getItem("tf:planning-create:action_items:viewer-a:student-a")).toBeNull();
+});

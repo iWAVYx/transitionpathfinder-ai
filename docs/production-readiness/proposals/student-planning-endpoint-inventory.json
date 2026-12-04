@@ -1,7 +1,7 @@
 {
   "schema": "student-planning-endpoint-inventory-v1",
-  "date": "2026-11-30",
-  "source_parent": "700afcaa4ed91d149de6d81da86d0a342e6b1ab6",
+  "date": "2026-12-04",
+  "source_parent": "c261dd6ddd00dcbe3dfaff942d6d4b488eb57524",
   "scope": "Curated literal createServerFn exports in twelve named student-planning modules; source fingerprint/classification gate, not a global call graph or whole-platform security certificate.",
   "modules": [
     "src/lib/students.functions.ts",
@@ -22,7 +22,7 @@
       "id": "src/lib/students.functions.ts#ensureOwnStudentProfile",
       "path": "src/lib/students.functions.ts",
       "name": "ensureOwnStudentProfile",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P1",
       "finding": "Account-bound, serialized self setup and durable retirement prevent silent recreation. Read-only resolution waits for in-flight setup; missing/retired identities remain unconfirmed. Current license repair remains supported.",
@@ -34,7 +34,7 @@
       "id": "src/lib/students.functions.ts#listStudents",
       "path": "src/lib/students.functions.ts",
       "name": "listStudents",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-local",
       "bundle": "P1",
       "finding": "Complete counted, stable, validated and unique student list; current access and partner restriction checked, partial or revoked results discarded with loadFailed.",
@@ -46,7 +46,7 @@
       "id": "src/lib/students.functions.ts#getStudent",
       "path": "src/lib/students.functions.ts",
       "name": "getStudent",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-local",
       "bundle": "P1",
       "finding": "Existing exact profile schema/identity plus current canonical access and partner checks before/after read verified by the retained caseload tests.",
@@ -58,7 +58,7 @@
       "id": "src/lib/students.functions.ts#canEditStudent",
       "path": "src/lib/students.functions.ts",
       "name": "canEditStudent",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-local",
       "bundle": "P1",
       "finding": "Existing literal can_access/can_edit/is_partner_only checks with explicit account intent; errors are not permission and Owner/admin has no implicit access.",
@@ -70,7 +70,7 @@
       "id": "src/lib/students.functions.ts#createStudent",
       "path": "src/lib/students.functions.ts",
       "name": "createStudent",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P1",
       "finding": "Only the reviewed creation RPC can insert students. Private implementation, legacy diagnostics and raw authenticated/service-role inserts are inaccessible; actor/role/fields and exact atomic setup receipts are verified. Privileged demo create/reset endpoints are restricted before IO.",
@@ -82,7 +82,7 @@
       "id": "src/lib/students.functions.ts#deleteStudent",
       "path": "src/lib/students.functions.ts",
       "name": "deleteStudent",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P1",
       "finding": "Reviewed owner/revision RPC with raw deletion denied; exact receipt, existing tombstones and cleanup preserved. Reports/intakes/licenses now restrict deletion, alongside the previously guarded private-content categories. No forced cleanup or full-erasure claim.",
@@ -94,51 +94,55 @@
       "id": "src/lib/students.functions.ts#listGoals",
       "path": "src/lib/students.functions.ts",
       "name": "listGoals",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/cached/trusted writer and access-removal/race review, atomic completion-side-effect handling and remaining educator caseload/profile/BridgeForward work are verified. Separate additive action-value draft is not hosted.",
-      "component_progress": "Exact application receipts, current actor/student checks, complete reads, loaded-row comparisons and affected page guards verified. Normal report/partner/resource/PPT action-creation screens now share request-bound receipts and departed/uncertain response fences. No transaction-held authority claim."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/students.functions.ts#createGoal",
       "path": "src/lib/students.functions.ts",
       "name": "createGoal",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/cached/trusted writer and access-removal/race review, atomic completion-side-effect handling and remaining educator caseload/profile/BridgeForward work are verified. Separate additive action-value draft is not hosted.",
-      "component_progress": "Exact application receipts, current actor/student checks, complete reads, loaded-row comparisons and affected page guards verified. Normal report/partner/resource/PPT action-creation screens now share request-bound receipts and departed/uncertain response fences. No transaction-held authority claim."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/students.functions.ts#updateGoalStatus",
       "path": "src/lib/students.functions.ts",
       "name": "updateGoalStatus",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/cached/trusted writer and access-removal/race review, atomic completion-side-effect handling and remaining educator caseload/profile/BridgeForward work are verified. Separate additive action-value draft is not hosted.",
-      "component_progress": "Exact application receipts, current actor/student checks, complete reads, loaded-row comparisons and affected page guards verified. Normal report/partner/resource/PPT action-creation screens now share request-bound receipts and departed/uncertain response fences. No transaction-held authority claim."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/students.functions.ts#deleteGoal",
       "path": "src/lib/students.functions.ts",
       "name": "deleteGoal",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/trusted deletion, other CRUD and broader student-planning/privacy paths are closed. Final catalogue/canonical/ledger review and hosted rollout remain separately gated.",
-      "component_progress": "Normal deletion requires loaded student/revision and uses one authenticated RPC with transaction-held editing proof and exact actor/kind/deleted-row receipts. Forty local/106 native cases,56 observed removal races,eight competing cases,two cached rechecks and full225+41+twelve-draft schema pass. This is normal deletion only; raw/trusted paths remain open."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/students.functions.ts#createShareToken",
       "path": "src/lib/students.functions.ts",
       "name": "createShareToken",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P3",
       "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
@@ -151,7 +155,7 @@
       "id": "src/lib/students.functions.ts#listShareTokens",
       "path": "src/lib/students.functions.ts",
       "name": "listShareTokens",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P3",
       "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
@@ -164,7 +168,7 @@
       "id": "src/lib/students.functions.ts#revokeShareToken",
       "path": "src/lib/students.functions.ts",
       "name": "revokeShareToken",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-disposable",
       "bundle": "P3",
       "finding": "Eight endpoints verified: complete readers, six atomic writes, request resolution, retained chat choice, permanent link retirement; 92 native cases and full draft-19 chain.",
@@ -177,45 +181,49 @@
       "id": "src/lib/action-items.functions.ts#listStudentActionItems",
       "path": "src/lib/action-items.functions.ts",
       "name": "listStudentActionItems",
-      "source_sha256": "a18d0571453053b6a4b4fad66db7bd7928bcac37b77dba5bb3fc43d4611117b0",
-      "status": "review-required",
+      "source_sha256": "1216013a79a4db1e28259c2fe30fefd4712d0ea6c91bff408efab2e574073487",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/cached/trusted writer and access-removal/race review, atomic completion-side-effect handling and remaining educator caseload/profile/BridgeForward work are verified. Separate additive action-value draft is not hosted.",
-      "component_progress": "Exact application receipts, current actor/student checks, complete reads, loaded-row comparisons and affected page guards verified. Normal report/partner/resource/PPT action-creation screens now share request-bound receipts and departed/uncertain response fences. No transaction-held authority claim."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/action-items.functions.ts#createStudentActionItem",
       "path": "src/lib/action-items.functions.ts",
       "name": "createStudentActionItem",
-      "source_sha256": "a18d0571453053b6a4b4fad66db7bd7928bcac37b77dba5bb3fc43d4611117b0",
-      "status": "review-required",
+      "source_sha256": "1216013a79a4db1e28259c2fe30fefd4712d0ea6c91bff408efab2e574073487",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/cached/trusted writer and access-removal/race review, atomic completion-side-effect handling and remaining educator caseload/profile/BridgeForward work are verified. Separate additive action-value draft is not hosted.",
-      "component_progress": "Exact application receipts, current actor/student checks, complete reads, loaded-row comparisons and affected page guards verified. Normal report/partner/resource/PPT action-creation screens now share request-bound receipts and departed/uncertain response fences. No transaction-held authority claim."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/action-items.functions.ts#updateStudentActionItem",
       "path": "src/lib/action-items.functions.ts",
       "name": "updateStudentActionItem",
-      "source_sha256": "a18d0571453053b6a4b4fad66db7bd7928bcac37b77dba5bb3fc43d4611117b0",
-      "status": "review-required",
+      "source_sha256": "1216013a79a4db1e28259c2fe30fefd4712d0ea6c91bff408efab2e574073487",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until separate raw/cached/trusted writers and other action CRUD/privacy paths are closed and the final package is reviewed. Canonical/ledger promotion and hosted rollout remain separately gated.",
-      "component_progress": "Normal update API requires loaded student/revision and uses one authenticated atomic action/activity/report-marker RPC. Exact receipts and transaction-held current proof pass39 local/74 native cases,32 observed removal races,two competing updates,a cached recheck and full225+41+eleven-draft schema. This is the normal-update component only; raw/trusted writers and wider P1 remain open."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/action-items.functions.ts#deleteStudentActionItem",
       "path": "src/lib/action-items.functions.ts",
       "name": "deleteStudentActionItem",
-      "source_sha256": "a18d0571453053b6a4b4fad66db7bd7928bcac37b77dba5bb3fc43d4611117b0",
-      "status": "review-required",
+      "source_sha256": "1216013a79a4db1e28259c2fe30fefd4712d0ea6c91bff408efab2e574073487",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Keep review-required until raw/trusted deletion, other CRUD and broader student-planning/privacy paths are closed. Final catalogue/canonical/ledger review and hosted rollout remain separately gated.",
-      "component_progress": "Normal deletion requires loaded student/revision and uses one authenticated RPC with transaction-held editing proof and exact actor/kind/deleted-row receipts. Forty local/106 native cases,56 observed removal races,eight competing cases,two cached rechecks and full225+41+twelve-draft schema pass. This is normal deletion only; raw/trusted paths remain open."
+      "finding": "Current explicit account/student access and complete validated reads; normal writes retain transaction-held authority, exact loaded identity/version and strict receipts. New creations retain an opaque request across refresh and resolve committed/cancelled outcomes before another attempt.",
+      "next_action": "Package callers with separate draft22 under R3; preserve existing composed/raw writer review under R1 and separately authorized hosted acceptance under R4/R5.",
+      "component_progress": "Eight normal goal/action endpoints complete in source/disposable scope. No hosted or whole-privacy acceptance.",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
     },
     {
       "id": "src/lib/counselor-notes.functions.ts#listCounselorNotes",
@@ -638,7 +646,7 @@
       "id": "src/lib/students.functions.ts#readStudentCreationOutcome",
       "path": "src/lib/students.functions.ts",
       "name": "readStudentCreationOutcome",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-local",
       "bundle": "V",
       "finding": "Strict read-only actor/request outcome plus current caller-RLS owned or self profile; never retries creation. Linked recovery requires separate draft16.",
@@ -649,7 +657,7 @@
       "id": "src/lib/students.functions.ts#closeStudentCreationRequest",
       "path": "src/lib/students.functions.ts",
       "name": "closeStudentCreationRequest",
-      "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
+      "source_sha256": "429771c2ce4f4862174b03e9d14749b34c04ad8a17412ccf9c8679575af4f69f",
       "status": "verified-source-local",
       "bundle": "V",
       "finding": "Explicit linked-request closure changes a minimal lifecycle reservation, not a student; exact actor/request result and current owned profile are checked. Requires separate draft17.",
@@ -657,21 +665,12 @@
       "evidence": "docs/production-readiness/evidence/student-request-resolution-2026-11-21.json"
     }
   ],
-  "remaining_bundles": [
-    {
-      "id": "P1",
-      "name": "Student records, goals, action items and BridgeForward",
-      "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Finish the eight goal/action endpoints and previously identified composed/raw writer dispositions. Student lifecycle and program eligibility are scoped verified; do not reopen unchanged proofs.",
-      "endpoint_count": 8,
-      "status": "review-required"
-    }
-  ],
+  "remaining_bundles": [],
   "counts": {
     "endpoints": 54,
     "modules": 12,
-    "verified_source_components": 46,
-    "review_required": 8
+    "verified_source_components": 54,
+    "review_required": 0
   },
   "out_of_scope_but_retained": [
     "Document/storage/worker/rights/report/PPT provider and generated-output paths retain their separate evidence and Workstreams2/3/4/5/7 gates.",
@@ -706,6 +705,15 @@
       "status": "verified-source-disposable",
       "evidence": "docs/production-readiness/evidence/membership-sharing-native-2026-12-01.json",
       "hosted_verified": false
+    },
+    {
+      "id": "P1",
+      "name": "Student records, goals, action items and BridgeForward",
+      "endpoint_count": 24,
+      "status": "verified-source-disposable",
+      "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json",
+      "hosted_verified": false,
+      "scope": "Aggregate of retained source/local and disposable evidence for the 24 curated endpoints; related composed/raw writers remain under R1."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {resolvePlanningCreation} from "./planning-creation-recovery.server";
 import{deletePlanningRecordAtomically}from"./planning-record-delete.server";
 import{updateActionAtomically}from"./atomic-action-update.server";
 import {readPlanningRecords} from "./planning-records.server";
@@ -30,9 +31,9 @@ const STATUSES = ["not_started", "in_progress", "completed", "blocked"] as const
 
 export const listStudentActionItems = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: unknown) => z.object({ student_id: z.string().uuid(),...viewerIntentSchema.shape }).parse(i))
+  .validator((i: unknown) => z.object({ student_id: z.string().uuid(),pending_request_id:z.string().uuid().optional(),...viewerIntentSchema.shape }).parse(i))
   .handler(async ({ data, context }) => {
-    const result=await readPlanningRecords(context.supabase,context.userId,'action_items',data);return{items:result.records as unknown as StudentActionItem[],canEdit:result.canEdit};
+    const confirmed_request_id=await resolvePlanningCreation(context.supabase,context.userId,'action_items',data);const result=await readPlanningRecords(context.supabase,context.userId,'action_items',data);return{items:result.records as unknown as StudentActionItem[],canEdit:result.canEdit,confirmed_request_id};
   });
 
 export const createStudentActionItem = createServerFn({ method: "POST" })

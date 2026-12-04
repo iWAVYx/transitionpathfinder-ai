@@ -1,3 +1,4 @@
+import {beginPlanningCreation,planningReadIntent,confirmPlanningCreation} from "@/lib/planning-creation-intent";
 import {useAuth} from "@/hooks/use-auth";
 import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
 import { useEffect, useState } from "react";
@@ -68,8 +69,8 @@ function ActionItemsPanelSession({ studentId }: { studentId: string }) {
 
   async function reload() {
     const read=scope.nextRead();
-    const r = await list({ data: { student_id: studentId,expected_viewer_id:scope.viewerId } });
-    if(!scope.currentRead(read))return;setItems(r.items);setCanEdit(r.canEdit);setLoadError(false);scope.confirmRead();
+    const r = await list({ data: planningReadIntent("action_items",scope.viewerId!,studentId) });
+    if(!scope.currentRead(read))return;setItems(r.items);setCanEdit(r.canEdit);setLoadError(false);if(confirmPlanningCreation("action_items",scope.viewerId!,studentId,r.confirmed_request_id))scope.markUncertain();else scope.confirmRead();
   }
 
   useEffect(() => {
@@ -81,9 +82,10 @@ function ActionItemsPanelSession({ studentId }: { studentId: string }) {
     if (!canEdit||!draftTitle.trim()||!scope.begin()) return;
     setSaving(true);
     try {
+      const intent=beginPlanningCreation("action_items",scope.viewerId!,studentId);
       await create({
         data: {
-          student_id: studentId,expected_viewer_id:scope.viewerId,
+          ...intent,student_id: studentId,expected_viewer_id:scope.viewerId,
           title: draftTitle.trim(),
           category: draftCategory as never,
           priority: draftPriority as never,
@@ -91,6 +93,7 @@ function ActionItemsPanelSession({ studentId }: { studentId: string }) {
         },
       });
       if(!scope.current())return;
+      confirmPlanningCreation("action_items",scope.viewerId!,studentId,intent.request_id);
       setDraftTitle("");
       setDraftDue("");
       setAdding(false);
@@ -101,7 +104,7 @@ function ActionItemsPanelSession({ studentId }: { studentId: string }) {
       toast.error(err instanceof Error ? err.message : "Could not save.");
     } finally {
       scope.finish();
-      setSaving(false);
+      if(scope.current())setSaving(false);
     }
   }
 

@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   success: vi.fn(),
   error: vi.fn(),
   changed: vi.fn(),
+  checkActions:vi.fn(),
 }));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: api.user, loading: api.loading }) }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: any) => fn }));
@@ -19,6 +20,7 @@ vi.mock("@/lib/caseload.functions", () => ({
   addCaseManagerNote: api.note,
   quickAssignActionItem: api.action,
 }));
+vi.mock("@/lib/action-items.functions",()=>({listStudentActionItems:api.checkActions}));
 vi.mock("sonner", () => ({ toast: { success: api.success, error: api.error } }));
 import { CaseloadQuickTools } from "../../src/components/students/CaseloadQuickTools";
 const row = { id: "student-a", relationship: "editor" } as any;
@@ -33,6 +35,7 @@ function deferred() {
   return { promise, resolve };
 }
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   api.user = { id: "viewer" };
   api.loading = false;
@@ -137,4 +140,15 @@ it("note saves require an exact returned receipt before clearing the draft", asy
   expect(api.success).not.toHaveBeenCalled();
   expect((note as HTMLTextAreaElement).value).toBe("Observe");
   expect(api.note).toHaveBeenCalledOnce();
+});
+
+it("an unresolved action survives reopening quick tools until its exact check",async()=>{
+ const request="00000000-0000-4000-8000-000000000003";
+ sessionStorage.setItem("tf:planning-create:action_items:viewer:student-a",request);
+ render(<CaseloadQuickTools row={row} onChanged={api.changed}/>);
+ const check=await screen.findByRole("button",{name:"Check Saved Action Items"});
+ api.checkActions.mockResolvedValue({items:[],canEdit:true,confirmed_request_id:request});
+ fireEvent.click(check);
+ await waitFor(()=>expect(sessionStorage.getItem("tf:planning-create:action_items:viewer:student-a")).toBeNull());
+ expect(api.action).not.toHaveBeenCalled();
 });

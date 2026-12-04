@@ -1,3 +1,5 @@
+import {beginPlanningCreation,planningReadIntent,confirmPlanningCreation,hasPendingPlanningCreation} from "@/lib/planning-creation-intent";
+import {listStudentActionItems} from "@/lib/action-items.functions";
 import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -59,6 +61,21 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
   const fetchRecs = useServerFn(recommendResourcesForStudent);
   const save = useServerFn(saveResource);
   const addAction = useServerFn(addRecommendationToActionItems);
+  const checkActions=useServerFn(listStudentActionItems);
+  const pendingAction=hasPendingPlanningCreation("action_items",lifetime.viewerId,studentId);
+  async function createRecommendedAction(input:any){
+    const intent=beginPlanningCreation("action_items",lifetime.viewerId!,studentId);
+    const result=await addAction({data:{...input,...intent}});
+    if(lifetime.current())confirmPlanningCreation("action_items",lifetime.viewerId!,studentId,intent.request_id);
+    return result;
+  }
+  async function checkPendingAction(){
+    try {const result=await checkActions({data:planningReadIntent("action_items",lifetime.viewerId!,studentId)});
+      if(!lifetime.current())return;
+      if(confirmPlanningCreation("action_items",lifetime.viewerId!,studentId,result.confirmed_request_id))throw Error("The earlier action still needs checking.");
+      lifetime.confirmRead();
+    } catch {if(lifetime.current())toast.error("The earlier action could not be checked. Please try again.");}
+  }
   const addCal = useServerFn(addRecommendationToCalendar);
   const addPrep = useServerFn(addRecommendationToNextMeetingPrep);
 
@@ -100,6 +117,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
         priorities, Student Voice, and readiness gaps. Archived and outdated resources are excluded.
       </p>
 
+      {pendingAction && <p role="status" className="mt-4 text-sm">Check the earlier action before adding another. <Button variant="outline" onClick={()=>void checkPendingAction()}>Check Saved Action Items</Button></p>}
       {items === null && (
         <p className="mt-6 text-sm text-muted-foreground">Looking for matches…</p>
       )}
@@ -200,7 +218,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Save to your library"
-                      disabled={busy !== null || lifetime.uncertain || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`save-${r.id}`, "Saved to your library", () =>
                           save({ data: { resource_id: r.id, collection_name: "For this student" } }),
@@ -217,10 +235,10 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Add to action items"
-                      disabled={busy !== null || lifetime.uncertain || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`act-${r.id}`, "Added to action items", () =>
-                          addAction({ data: baseInput }),
+                          createRecommendedAction(baseInput),
                         )
                       }
                     >
@@ -234,7 +252,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Add follow-up to calendar"
-                      disabled={busy !== null || lifetime.uncertain || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`cal-${r.id}`, "Added to calendar", () =>
                           addCal({ data: baseInput }),
@@ -252,7 +270,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                         size="sm"
                         variant="ghost"
                         title="Discuss at next meeting"
-                        disabled={busy !== null || lifetime.uncertain || !lifetime.available}
+                        disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                         onClick={() =>
                           run(`prep-${r.id}`, "Queued for next meeting", () =>
                             addPrep({ data: baseInput }),
