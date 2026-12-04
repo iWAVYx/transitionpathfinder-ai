@@ -39,15 +39,19 @@ Draft 20 remains unapplied review SQL. The five new callers and the database dra
 
 [Evidence](../evidence/p1-program-student-review-2026-12-03.json).
 
-## Remaining Fixed P1 Endpoint Checklist — 11
+## Completed Three Lifecycle Dispositions — December 4, Source/Disposable
 
-### Student Lifecycle — 3 Remaining
+- [x] `ensureOwnStudentProfile`: stable account-bound serialization, durable identity receipt and permanent retirement after deletion/unlinking/ownership change. Recovery waits for the original transaction and reads its outcome without creating or repairing a profile. Missing/retired identities remain unconfirmed. Normal ensuring retains later license attachment.
+- [x] `createStudent`: only the reviewed actor/role/field-checked RPC can insert a student. Raw client/service-role inserts, private implementation calls and any remaining diagnostic entry points are denied. Existing exact relationship/license receipts and closed-request reservations remain intact. Legacy privileged demo create/reset endpoints stop before any account or student mutation; the Owner page presents read-only inventory and a public demo link.
+- [x] `deleteStudent`: exact owner and loaded revision are checked inside a database transaction; raw client/service-role deletion is denied. Linked reports, Pathway Builder responses and license assignments now block removal instead of becoming silently detached. Previous document, meeting, conversation and saved-content guards remain in place, including the user's retained-history choice. Empty owned profiles can still be removed with existing tombstones/cleanup.
+- [x] 28 native cases pass, including six authorized role setups, partner denial, raw/legacy bypass denial, lost-reply recovery, simultaneous self creation, rollback, permanent identity retirement, current-version/owner deletion, linked-data retention and later license attachment. The full **225 canonical + 41 prior controls + 21 separate review drafts** installs successfully; unrelated routines/policies are preserved.
+- [x] All **7,249 unit tests / 428 files**, TypeScript and the environment-file-free staging build pass.
 
-- [ ] `ensureOwnStudentProfile`: final server-side recovery/restriction for unresolved self-profile creation; preserve the existing read-only reconciliation and never use ensuring as proof of absence.
-- [ ] `createStudent`: final raw authenticated insert and privileged demo-seed disposition. Existing atomic setup, exact receipts, same-browser recovery and linked-request closure/races are already verified.
-- [ ] `deleteStudent`: finish the release restriction/retention disposition for guarded document, meeting, saved-content and conversation categories plus retained reports/intakes/licenses. Exact owner/version receipts, tombstones, three scoped cleanup categories and protective blockers are already verified. Do not bypass blockers or imply full file/account erasure.
+[Evidence](../evidence/student-lifecycle-boundary-2026-12-04.json) · [Native cases](../evidence/student-lifecycle-boundary-2026-12-04.tap) · [Successful run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47131584783).
 
-Reuse existing creation/recovery/deletion and caseload proofs. Complete raw/trusted entry-point, full-package and remaining UI dispositions; do not restart passed component work.
+These are verified restrictions, not completed document/storage/provider/account-erasure cleanup. Broader cleanup and cross-device recovery remain retained roadmap work; retired/unknown identities need support review. Draft21 and the new recovery/removal callers must be packaged together under R3 before any authorized rollout. Do not deploy the callers alone. No hosted migration, production access or new release gate.
+
+## Remaining Fixed P1 Endpoint Checklist — 8
 
 ### Goals and Action Items — 8
 
@@ -64,6 +68,6 @@ Reuse atomic creation/completion/deletion proofs. Remaining work is the already 
 
 ## Existing Related Writers — Still Under R1
 
-Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes; privileged seeds. Their final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
+Meeting creation/agenda/status/templates; channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes; remaining privileged/composed seeds. The identified Owner demo account create/reset paths are now restricted; other final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
 
-Current bounded inventory: **54 endpoints, 43 scoped verified, 11 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.
+Current bounded inventory: **54 endpoints, 46 scoped verified, 8 review-required**. P1 remains open. R2–R7, all TF-01–TF-26 roadmap items, deferred report polish and the Parent Pilot/Pathway Report Snapshot follow-up remain unchanged. Source/disposable verification is not hosted acceptance, release authorization or a production merge.

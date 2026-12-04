@@ -81,7 +81,9 @@ function setup(role = "parent") {
     rpc: vi.fn(async (name: string) =>
       name === "ensure_student_self_profile"
         ? { data: { ...row, student_user_id: actor }, error: null }
-        : { data: false, error: null },
+        : name === "delete_student_profile"
+          ? results.students
+          : { data: false, error: null },
     ),
   };
   return { client, results, inserts, predicates };
@@ -236,11 +238,12 @@ describe("student delete receipts", () => {
       ok: true,
       deleted_id: record,
     });
-    expect(s.predicates).toEqual([
-      ["id", record],
-      ["owner_id", actor],
-      ["updated_at", stamp],
-    ]);
+    expect(s.client.rpc).toHaveBeenCalledWith("delete_student_profile", {
+      _expected_viewer_id: actor,
+      _student_id: record,
+      _expected_updated_at: stamp,
+    });
+    expect(s.client.from).not.toHaveBeenCalled();
   });
   for (const defect of ["empty", "error", "id", "owner_id", "updated_at"])
     it(`rejects ${defect} without false success`, async () => {
@@ -249,7 +252,7 @@ describe("student delete receipts", () => {
       else if (defect === "error") s.results.students.error = {};
       else s.results.students.data[defect] = id(8);
       await expect(deleteStudentWithReceipt(s.client, actor, intent)).rejects.toThrow("Refresh");
-      expect(s.client.from).toHaveBeenCalledOnce();
+      expect(s.client.rpc).toHaveBeenCalledOnce();
     });
 });
 for (const fn of [createStudentWithReceipt, ensureSelfProfile, deleteStudentWithReceipt])
@@ -282,7 +285,7 @@ it.each(["23503", "23001"])(
         expected_updated_at: stamp,
       }),
     ).rejects.toThrow("linked records or document work");
-    expect(s.client.from).toHaveBeenCalledOnce();
+    expect(s.client.rpc).toHaveBeenCalledOnce();
   },
 );
 
@@ -355,20 +358,39 @@ it("recovery does not trust present status after row access disappears", async (
 });
 it("self recovery reads existing self identity without calling ensure/create", async () => {
   const s = setup("student");
-  s.results.students.data.student_user_id = actor;
+  s.client.rpc.mockResolvedValue({
+    data: {
+      schema: "student-self-outcome-v1",
+      actor_id: actor,
+      status: "present",
+      student_id: record,
+    },
+    error: null,
+  } as never);
   await expect(
     readCreationOutcome(s.client, actor, { ...recoveryInput, kind: "self" }),
   ).resolves.toEqual({ status: "present", student_id: record });
-  expect(s.client.rpc).not.toHaveBeenCalled();
-  expect(s.predicates).toEqual([["student_user_id", actor]]);
+  expect(s.client.rpc).toHaveBeenCalledWith("read_student_self_setup_outcome", {
+    _expected_viewer_id: actor,
+  });
+  expect(s.client.from).not.toHaveBeenCalled();
 });
 it("missing self identity remains unconfirmed instead of being recreated", async () => {
   const s = setup("student");
-  s.results.students = { data: null, error: null };
+  s.client.rpc.mockResolvedValue({
+    data: {
+      schema: "student-self-outcome-v1",
+      actor_id: actor,
+      status: "unconfirmed",
+      student_id: null,
+    },
+    error: null,
+  } as never);
   await expect(
     readCreationOutcome(s.client, actor, { ...recoveryInput, kind: "self" }),
   ).resolves.toEqual({ status: "unconfirmed" });
-  expect(s.client.rpc).not.toHaveBeenCalled();
+  expect(s.client.rpc).toHaveBeenCalledOnce();
+  expect(s.client.from).not.toHaveBeenCalled();
 });
 it("changed account is rejected before recovery reads", async () => {
   const s = recovery();

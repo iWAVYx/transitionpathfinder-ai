@@ -121,7 +121,7 @@ function StudentsPage() {
   async function handleDelete(student: Student) {
     if (
       !confirm(
-        "Remove this student profile, its activity, notifications and saved partner links? This does not erase every report or file. Unresolved documents, planning content or conversations can block removal. This cannot be undone.",
+        "Remove this student profile, its activity, notifications and saved partner links? This does not erase every report or file. Saved plans, responses, licenses, documents or conversations can block removal until their retention is resolved. This cannot be undone.",
       )
     )
       return;

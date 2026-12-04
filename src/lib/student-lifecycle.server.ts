@@ -168,6 +168,14 @@ function studentRemovalExplanation(error: unknown): string {
       : "";
   const reasons: Array<[string[], string]> = [
     [
+      ["pathway_reports_student_id_fkey", "student_intakes_student_id_fkey"],
+      "This student has saved plans or Pathway Builder responses. Their retention must be resolved before the profile can be removed.",
+    ],
+    [
+      ["license_allocations_student_id_fkey"],
+      "This student has a linked license. Its assignment must be reviewed before the profile can be removed.",
+    ],
+    [
       [
         "message_threads_student_cleanup_fk",
         "channels_student_id_fkey",
@@ -217,14 +225,11 @@ export async function deleteStudentWithReceipt(
 ) {
   assertExpectedViewer(input, actor);
   try {
-    const result = await client
-      .from("students")
-      .delete()
-      .eq("id", input.id)
-      .eq("owner_id", actor)
-      .eq("updated_at", input.expected_updated_at)
-      .select("id, owner_id, updated_at")
-      .single();
+    const result = await client.rpc("delete_student_profile", {
+      _expected_viewer_id: actor,
+      _student_id: input.id,
+      _expected_updated_at: input.expected_updated_at,
+    });
     if (
       result.error &&
       typeof result.error === "object" &&
@@ -235,6 +240,11 @@ export async function deleteStudentWithReceipt(
     if (
       result.error !== null ||
       !result.data ||
+      typeof result.data !== "object" ||
+      !("id" in result.data) ||
+      !("owner_id" in result.data) ||
+      !("updated_at" in result.data) ||
+      typeof result.data.updated_at !== "string" ||
       result.data.id !== input.id ||
       result.data.owner_id !== actor ||
       progressTimestampKey(result.data.updated_at) !==
@@ -259,16 +269,25 @@ export async function readCreationOutcome(
     "We couldn't confirm the earlier student setup. Please check again before adding another student.";
   try {
     if (input.kind === "self") {
-      const result = await client
-        .from("students")
-        .select("*")
-        .eq("student_user_id", actor)
-        .maybeSingle();
+      const result = await client.rpc("read_student_self_setup_outcome", {
+        _expected_viewer_id: actor,
+      });
       if (result.error !== null) throw Error();
-      if (result.data === null) return { status: "unconfirmed" as const };
-      const row = student.parse(result.data);
-      if (row.student_user_id !== actor) throw Error();
-      return { status: "present" as const, student_id: row.id };
+      const receipt = z
+        .object({
+          schema: z.literal("student-self-outcome-v1"),
+          actor_id: z.literal(actor),
+          status: z.enum(["present", "unconfirmed"]),
+          student_id: z.string().uuid().nullable(),
+        })
+        .strict()
+        .parse(result.data);
+      if (receipt.status === "unconfirmed") {
+        if (receipt.student_id !== null) throw Error();
+        return { status: "unconfirmed" as const };
+      }
+      if (!receipt.student_id) throw Error();
+      return { status: "present" as const, student_id: receipt.student_id };
     }
     const result = await client.rpc("read_student_creation_outcome", {
       _expected_viewer_id: actor,

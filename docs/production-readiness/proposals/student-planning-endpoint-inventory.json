@@ -23,10 +23,12 @@
       "path": "src/lib/students.functions.ts",
       "name": "ensureOwnStudentProfile",
       "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Existing atomic self-profile receipt and account-bound read recovery retained. Unknown self-profile outcomes and raw/trusted self-creation entry points still need final server-side recovery/restriction disposition.",
-      "next_action": "Close the named remaining lifecycle restriction/recovery disposition, reusing existing verified components. Do not re-run unchanged proofs or claim hosted acceptance."
+      "finding": "Account-bound, serialized self setup and durable retirement prevent silent recreation. Read-only resolution waits for in-flight setup; missing/retired identities remain unconfirmed. Current license repair remains supported.",
+      "next_action": "Package these callers and draft21 together under R3; retain restrictive behavior and separately authorized staging acceptance under R4/R5.",
+      "evidence": "docs/production-readiness/evidence/student-lifecycle-boundary-2026-12-04.json",
+      "component_progress": "Source/disposable disposition complete, with explicit retained-data and unresolved-self restrictions. Hosted acceptance remains open."
     },
     {
       "id": "src/lib/students.functions.ts#listStudents",
@@ -69,20 +71,24 @@
       "path": "src/lib/students.functions.ts",
       "name": "createStudent",
       "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Existing atomic caller-RLS setup, exact receipt, durable linked-request recovery/closure and race proofs retained. Raw authenticated inserts and privileged demo seed creation/update still need final release restriction or verified writer disposition.",
-      "next_action": "Close the named remaining lifecycle restriction/recovery disposition, reusing existing verified components. Do not re-run unchanged proofs or claim hosted acceptance."
+      "finding": "Only the reviewed creation RPC can insert students. Private implementation, legacy diagnostics and raw authenticated/service-role inserts are inaccessible; actor/role/fields and exact atomic setup receipts are verified. Privileged demo create/reset endpoints are restricted before IO.",
+      "next_action": "Package these callers and draft21 together under R3; retain restrictive behavior and separately authorized staging acceptance under R4/R5.",
+      "evidence": "docs/production-readiness/evidence/student-lifecycle-boundary-2026-12-04.json",
+      "component_progress": "Source/disposable disposition complete, with explicit retained-data and unresolved-self restrictions. Hosted acceptance remains open."
     },
     {
       "id": "src/lib/students.functions.ts#deleteStudent",
       "path": "src/lib/students.functions.ts",
       "name": "deleteStudent",
       "source_sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84",
-      "status": "review-required",
+      "status": "verified-source-disposable",
       "bundle": "P1",
-      "finding": "Exact owner/loaded-version deletion receipt, tombstones and scoped cleanup retained. Restrictive document/meeting/conversation/content guards prevent loss; final enabled-path restriction, retained reports/intakes/licenses and cleanup/retention disposition remain required. No forced deletion or erasure claim.",
-      "next_action": "Close the named remaining lifecycle restriction/recovery disposition, reusing existing verified components. Do not re-run unchanged proofs or claim hosted acceptance."
+      "finding": "Reviewed owner/revision RPC with raw deletion denied; exact receipt, existing tombstones and cleanup preserved. Reports/intakes/licenses now restrict deletion, alongside the previously guarded private-content categories. No forced cleanup or full-erasure claim.",
+      "next_action": "Package these callers and draft21 together under R3; retain restrictive behavior and separately authorized staging acceptance under R4/R5.",
+      "evidence": "docs/production-readiness/evidence/student-lifecycle-boundary-2026-12-04.json",
+      "component_progress": "Source/disposable disposition complete, with explicit retained-data and unresolved-self restrictions. Hosted acceptance remains open."
     },
     {
       "id": "src/lib/students.functions.ts#listGoals",
@@ -656,16 +662,16 @@
       "id": "P1",
       "name": "Student records, goals, action items and BridgeForward",
       "finding": "Known empty-success read fallbacks, unconfirmed zero-row writes, mixed completion side effects and loaded identity/version gaps. Other handlers in the same module need coordinated review; their presence is not a new confirmed bug.",
-      "next_action": "Finish three lifecycle dispositions, eight goal/action endpoints and existing composed/raw writer dispositions. Program eligibility and three student readers/capability paths are complete locally.",
-      "endpoint_count": 11,
+      "next_action": "Finish the eight goal/action endpoints and previously identified composed/raw writer dispositions. Student lifecycle and program eligibility are scoped verified; do not reopen unchanged proofs.",
+      "endpoint_count": 8,
       "status": "review-required"
     }
   ],
   "counts": {
     "endpoints": 54,
     "modules": 12,
-    "verified_source_components": 43,
-    "review_required": 11
+    "verified_source_components": 46,
+    "review_required": 8
   },
   "out_of_scope_but_retained": [
     "Document/storage/worker/rights/report/PPT provider and generated-output paths retain their separate evidence and Workstreams2/3/4/5/7 gates.",

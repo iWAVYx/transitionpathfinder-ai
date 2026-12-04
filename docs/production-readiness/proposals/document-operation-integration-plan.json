@@ -583,7 +583,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "acf26b01aae06be4aa0dcb56d04555cc8d59b5ca54283aae9d9aa70028c01dd8"
+      "sha256": "64f86831c517f11f4a4dce86a516fe9623833c2b4af24018a7be0b88a8f7c89c"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -595,7 +595,7 @@
     },
     {
       "path": "tests/planning-release-inventory.test.mjs",
-      "sha256": "0b3ec950f24775c3b23c4140d326da497195ed45f92a3b5c1a5fe88bc6b769ed"
+      "sha256": "6823b0316a6d081b5046f23b8c239c7156e94671fd9aa09af4d51e4d7ff401a5"
     },
     {
       "path": "tests/database/planning-review-package-catalog.mjs",
@@ -907,11 +907,11 @@
     },
     {
       "path": "src/lib/student-lifecycle.server.ts",
-      "sha256": "4d79260698ce4e83cc8367ca45b0be3c51d2ccd01dba1de39796382dd9190f22"
+      "sha256": "3a23c5ce9eafa566e4dd449b3bf824399c0c9d1bf791f63a59659e41ae2ae369"
     },
     {
       "path": "tests/unit/student-lifecycle-receipts.test.ts",
-      "sha256": "534e0525f4b324221cbdaf31773caf509dd223b13390939bbcd6d240bf91bac1"
+      "sha256": "f898ef5f93edd15aebfad2229414f2ba145eb0e4b65f9416dd118ce8398a0a74"
     },
     {
       "path": "tests/unit/remaining-planning-save-paths.test.ts",
@@ -939,7 +939,7 @@
     },
     {
       "path": "src/routes/_authenticated/students.index.tsx",
-      "sha256": "2e18c974c04d57ff4b3e669659a60b2c921427a216dac77a25166144389d573d"
+      "sha256": "5d538edb3585309586f418489f0ffdf87df0f68ad071cc5ff2dbc17d0892783c"
     },
     {
       "path": "tests/unit/license-activation-contract.test.ts",
@@ -1167,7 +1167,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "fd972c8734051ee6c6f9d4afb2224cd419db909ef46801072ffde2aca8c45b96"
+      "sha256": "918024f19d9beb920787d75683caa19be42f3db0cc5d733457185301ebffd61e"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1227,7 +1227,39 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "4c8821154a5e13d782da936f08297a21c114ca200c2a1bef753a5ce8eb1b43b1"
+      "sha256": "18e91782b9258a10b84d32388e0df63af24455ec14f28e74cc0b565d010176a8"
+    },
+    {
+      "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
+      "sha256": "dc2fda3918b0ea5e0be6400a9ae89ce26de9eca8c558e102e2b6122020c261f9"
+    },
+    {
+      "path": "src/lib/owner/demo-seed.functions.ts",
+      "sha256": "083e6b3e8fb8e388bf6ab67c44391bfbd42263f1c7aeac2b2811117cc2cc75a0"
+    },
+    {
+      "path": "src/routes/_authenticated/owner.demo.tsx",
+      "sha256": "f7f9623c0f551a13d763f2b059b0278cf0156357e151b4f119c59f62cf98f4ca"
+    },
+    {
+      "path": "tests/unit/student-lifecycle-release-boundary.test.ts",
+      "sha256": "632095cb708d14b3fbe1206ec70e2c6d0a6eb42010346390f0578863cce6995e"
+    },
+    {
+      "path": "tests/database/student-lifecycle-boundary-native.test.mjs",
+      "sha256": "fc9941e50918135f0e38e16aec2c056012ac70442e7232eb507418175e8344fb"
+    },
+    {
+      "path": "tests/database/run-student-lifecycle-boundary-schema.mjs",
+      "sha256": "43c674a4bf7c0b67cc39b9c64b9d3e26483cb8f5e60439aa8d92925a846ac4cd"
+    },
+    {
+      "path": "docs/production-readiness/evidence/student-lifecycle-boundary-2026-12-04.json",
+      "sha256": "432427588eaeaae25c6b8c4e94100a62000339b838600f8d2979e0b7322e0a67"
+    },
+    {
+      "path": "docs/production-readiness/evidence/student-lifecycle-boundary-2026-12-04.tap",
+      "sha256": "66c8c289098336128a3bf2f6d274ef993ef1a6e88cd8a46437c5748a0be2aecc"
     }
   ],
   "adapter_contract": {
@@ -2136,7 +2168,7 @@
     "date": "2026-11-29",
     "checked_against_source": "working-tree-after-299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
     "evidence": "docs/production-readiness/evidence/private-notes-history-local-2026-11-29.json",
-    "declared_entries_checked": 306,
+    "declared_entries_checked": 314,
     "corrected_entries": 2,
     "added_entries": 3,
     "complete_release_manifest": false,
