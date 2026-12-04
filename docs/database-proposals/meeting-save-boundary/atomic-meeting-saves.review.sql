@@ -35,7 +35,7 @@ BEGIN
  INSERT INTO public.meetings(id,student_id,created_by,kind,title,location,scheduled_at)VALUES(_request_id,_student_id,actor,expected->>'kind',expected->>'title',expected->>'location',(_patch->>'scheduled_at')::timestamptz)RETURNING * INTO saved;
  IF saved.id IS NULL OR NOT(to_jsonb(saved)@>expected) OR saved.scheduled_at IS DISTINCT FROM (_patch->>'scheduled_at')::timestamptz THEN RAISE EXCEPTION 'Meeting creation unconfirmed.';END IF;
  WITH inserted AS(INSERT INTO public.meeting_agenda_items(meeting_id,position,title)SELECT _request_id,n-1,defaults[n] FROM generate_subscripts(defaults,1)n RETURNING *) SELECT jsonb_agg(to_jsonb(inserted) ORDER BY position)INTO agenda FROM inserted;
- IF jsonb_array_length(agenda)IS DISTINCT FROM 6 OR EXISTS(SELECT FROM jsonb_array_elements(agenda)a WHERE a->>'meeting_id'IS DISTINCT FROM _request_id::text OR a->>'title'IS DISTINCT FROM defaults[(a->>'position')::int+1])THEN RAISE EXCEPTION 'Default agenda unconfirmed.';END IF;
+ IF jsonb_array_length(agenda)IS DISTINCT FROM 6 OR (SELECT count(DISTINCT a->>'position') FROM jsonb_array_elements(agenda)a)<>6 OR EXISTS(SELECT FROM jsonb_array_elements(agenda)a WHERE a->>'meeting_id'IS DISTINCT FROM _request_id::text OR a->>'title'IS DISTINCT FROM defaults[(a->>'position')::int+1])THEN RAISE EXCEPTION 'Default agenda unconfirmed.';END IF;
  expected:=jsonb_build_object('student_id',_student_id,'actor_id',actor,'kind','meeting.scheduled','title','Meeting scheduled: '||saved.title,'body',CASE WHEN _patch->>'scheduled_at'IS NULL THEN NULL ELSE 'Scheduled for '||(_patch->>'scheduled_at')END,'ref_table','meetings','ref_id',_request_id);
  INSERT INTO public.feed_events(student_id,actor_id,kind,title,body,ref_table,ref_id)VALUES(_student_id,actor,'meeting.scheduled',expected->>'title',expected->>'body','meetings',_request_id)RETURNING to_jsonb(feed_events.*)INTO event;
  IF event IS NULL OR NOT(event@>expected)THEN RAISE EXCEPTION 'Meeting activity unconfirmed.';END IF;
@@ -94,6 +94,7 @@ BEGIN
    UPDATE public.meeting_action_items SET status=_patch->>'status' WHERE id=_record_id AND meeting_id=_meeting_id RETURNING to_jsonb(meeting_action_items.*)INTO after_row;
    IF(after_row-'updated_at')IS DISTINCT FROM((before_row||_patch)-'updated_at')THEN RAISE EXCEPTION 'Follow-up change unconfirmed.';END IF;
   END IF;
+  IF (_operation='question_add' AND after_row->>'asker_id' IS DISTINCT FROM actor::text) OR (_operation='action_add' AND (after_row->>'status' IS DISTINCT FROM 'open' OR after_row->>'promoted_action_item_id' IS NOT NULL OR after_row->>'assignee_id' IS NOT NULL)) OR (_operation='agenda_add' AND ((after_row->>'position')::int IS DISTINCT FROM position OR after_row->'completed' IS DISTINCT FROM 'false'::jsonb)) THEN RAISE EXCEPTION 'Created meeting item defaults unconfirmed.';END IF;
   IF after_row IS NULL OR after_row->>'id'IS DISTINCT FROM _record_id::text OR after_row->>'meeting_id'IS DISTINCT FROM _meeting_id::text OR NOT(after_row@>_patch) THEN RAISE EXCEPTION 'Meeting item save unconfirmed.';END IF;
   UPDATE public.meetings SET updated_at=updated_at WHERE id=_meeting_id RETURNING * INTO saved;
   IF saved.id IS NULL OR(to_jsonb(saved)-'updated_at')IS DISTINCT FROM(to_jsonb(prior)-'updated_at')THEN RAISE EXCEPTION 'Parent receipt unconfirmed.';END IF;
