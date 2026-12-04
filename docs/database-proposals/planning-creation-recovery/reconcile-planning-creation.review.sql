@@ -45,6 +45,7 @@ DECLARE actor uuid:=auth.uid();receipt public.planning_creation_receipts%ROWTYPE
 BEGIN
  IF actor IS NULL OR actor IS DISTINCT FROM _expected_viewer_id OR _record_id IS NULL OR _student_id IS NULL OR _kind IS NULL OR _kind NOT IN('goals','action_items') THEN RAISE EXCEPTION 'Invalid creation check.' USING ERRCODE='42501';END IF;
  PERFORM pg_advisory_xact_lock(824620,hashtext(_record_id::text));
+ PERFORM pg_advisory_xact_lock_shared(824602,hashtext(actor::text));
  PERFORM public.lock_internal_document_grant_recipient(actor,_student_id);
  SELECT * INTO receipt FROM public.planning_creation_receipts WHERE record_id=_record_id;
  IF FOUND THEN
