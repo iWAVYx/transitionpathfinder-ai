@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: profile: confirmed once, exact retry and identity resolution
+ok 1 - profile: confirmed once, exact retry and identity resolution
+  ---
+  duration_ms: 60.898543
+  type: 'test'
+  ...
+# Subtest: option: confirmed once, exact retry and identity resolution
+ok 2 - option: confirmed once, exact retry and identity resolution
+  ---
+  duration_ms: 33.819894
+  type: 'test'
+  ...
+# Subtest: option_delete: confirmed once, exact retry and identity resolution
+ok 3 - option_delete: confirmed once, exact retry and identity resolution
+  ---
+  duration_ms: 35.723213
+  type: 'test'
+  ...
+# Subtest: review: confirmed once, exact retry and identity resolution
+ok 4 - review: confirmed once, exact retry and identity resolution
+  ---
+  duration_ms: 35.752955
+  type: 'test'
+  ...
+# Subtest: snapshot: confirmed once, exact retry and identity resolution
+ok 5 - snapshot: confirmed once, exact retry and identity resolution
+  ---
+  duration_ms: 35.134339
+  type: 'test'
+  ...
+# Subtest: profile: rollback has no committed receipt
+ok 6 - profile: rollback has no committed receipt
+  ---
+  duration_ms: 31.536488
+  type: 'test'
+  ...
+# Subtest: option: rollback has no committed receipt
+ok 7 - option: rollback has no committed receipt
+  ---
+  duration_ms: 31.220237
+  type: 'test'
+  ...
+# Subtest: option_delete: rollback has no committed receipt
+ok 8 - option_delete: rollback has no committed receipt
+  ---
+  duration_ms: 32.258607
+  type: 'test'
+  ...
+# Subtest: review: rollback has no committed receipt
+ok 9 - review: rollback has no committed receipt
+  ---
+  duration_ms: 30.83617
+  type: 'test'
+  ...
+# Subtest: snapshot: rollback has no committed receipt
+ok 10 - snapshot: rollback has no committed receipt
+  ---
+  duration_ms: 32.221434
+  type: 'test'
+  ...
+# Subtest: profile: account mismatch rejected
+ok 11 - profile: account mismatch rejected
+  ---
+  duration_ms: 33.201959
+  type: 'test'
+  ...
+# Subtest: option: account mismatch rejected
+ok 12 - option: account mismatch rejected
+  ---
+  duration_ms: 32.13118
+  type: 'test'
+  ...
+# Subtest: option_delete: account mismatch rejected
+ok 13 - option_delete: account mismatch rejected
+  ---
+  duration_ms: 33.507678
+  type: 'test'
+  ...
+# Subtest: review: account mismatch rejected
+ok 14 - review: account mismatch rejected
+  ---
+  duration_ms: 29.740024
+  type: 'test'
+  ...
+# Subtest: snapshot: account mismatch rejected
+ok 15 - snapshot: account mismatch rejected
+  ---
+  duration_ms: 34.05899
+  type: 'test'
+  ...
+# Subtest: profile: cancelled identity cannot run late
+ok 16 - profile: cancelled identity cannot run late
+  ---
+  duration_ms: 30.508637
+  type: 'test'
+  ...
+# Subtest: option: cancelled identity cannot run late
+ok 17 - option: cancelled identity cannot run late
+  ---
+  duration_ms: 35.477654
+  type: 'test'
+  ...
+# Subtest: option_delete: cancelled identity cannot run late
+ok 18 - option_delete: cancelled identity cannot run late
+  ---
+  duration_ms: 41.569551
+  type: 'test'
+  ...
+# Subtest: review: cancelled identity cannot run late
+ok 19 - review: cancelled identity cannot run late
+  ---
+  duration_ms: 31.468205
+  type: 'test'
+  ...
+# Subtest: snapshot: cancelled identity cannot run late
+ok 20 - snapshot: cancelled identity cannot run late
+  ---
+  duration_ms: 27.064285
+  type: 'test'
+  ...
+# Subtest: profile: stale loaded revision rejected
+ok 21 - profile: stale loaded revision rejected
+  ---
+  duration_ms: 29.665862
+  type: 'test'
+  ...
+# Subtest: option_delete: stale loaded revision rejected
+ok 22 - option_delete: stale loaded revision rejected
+  ---
+  duration_ms: 31.100888
+  type: 'test'
+  ...
+# Subtest: snapshot uses current middle-school voice and confirmed version
+ok 23 - snapshot uses current middle-school voice and confirmed version
+  ---
+  duration_ms: 39.881357
+  type: 'test'
+  ...
+# Subtest: preferred school cannot belong to a different student
+ok 24 - preferred school cannot belong to a different student
+  ---
+  duration_ms: 41.113816
+  type: 'test'
+  ...
+# Subtest: profile: write-first COMMIT
+ok 25 - profile: write-first COMMIT
+  ---
+  duration_ms: 78.593373
+  type: 'test'
+  ...
+# Subtest: profile: write-first ROLLBACK
+ok 26 - profile: write-first ROLLBACK
+  ---
+  duration_ms: 79.544786
+  type: 'test'
+  ...
+# Subtest: profile: remove-first COMMIT
+ok 27 - profile: remove-first COMMIT
+  ---
+  duration_ms: 76.158324
+  type: 'test'
+  ...
+# Subtest: profile: remove-first ROLLBACK
+ok 28 - profile: remove-first ROLLBACK
+  ---
+  duration_ms: 81.322146
+  type: 'test'
+  ...
+# Subtest: option: write-first COMMIT
+ok 29 - option: write-first COMMIT
+  ---
+  duration_ms: 78.104804
+  type: 'test'
+  ...
+# Subtest: option: write-first ROLLBACK
+ok 30 - option: write-first ROLLBACK
+  ---
+  duration_ms: 75.753432
+  type: 'test'
+  ...
+# Subtest: option: remove-first COMMIT
+ok 31 - option: remove-first COMMIT
+  ---
+  duration_ms: 72.927576
+  type: 'test'
+  ...
+# Subtest: option: remove-first ROLLBACK
+ok 32 - option: remove-first ROLLBACK
+  ---
+  duration_ms: 79.260992
+  type: 'test'
+  ...
+# Subtest: option_delete: write-first COMMIT
+ok 33 - option_delete: write-first COMMIT
+  ---
+  duration_ms: 81.290014
+  type: 'test'
+  ...
+# Subtest: option_delete: write-first ROLLBACK
+ok 34 - option_delete: write-first ROLLBACK
+  ---
+  duration_ms: 76.393396
+  type: 'test'
+  ...
+# Subtest: option_delete: remove-first COMMIT
+ok 35 - option_delete: remove-first COMMIT
+  ---
+  duration_ms: 71.835071
+  type: 'test'
+  ...
+# Subtest: option_delete: remove-first ROLLBACK
+ok 36 - option_delete: remove-first ROLLBACK
+  ---
+  duration_ms: 72.918147
+  type: 'test'
+  ...
+# Subtest: review: write-first COMMIT
+ok 37 - review: write-first COMMIT
+  ---
+  duration_ms: 73.733453
+  type: 'test'
+  ...
+# Subtest: review: write-first ROLLBACK
+ok 38 - review: write-first ROLLBACK
+  ---
+  duration_ms: 74.002595
+  type: 'test'
+  ...
+# Subtest: review: remove-first COMMIT
+ok 39 - review: remove-first COMMIT
+  ---
+  duration_ms: 69.8889
+  type: 'test'
+  ...
+# Subtest: review: remove-first ROLLBACK
+ok 40 - review: remove-first ROLLBACK
+  ---
+  duration_ms: 69.409674
+  type: 'test'
+  ...
+# Subtest: snapshot: write-first COMMIT
+ok 41 - snapshot: write-first COMMIT
+  ---
+  duration_ms: 74.136236
+  type: 'test'
+  ...
+# Subtest: snapshot: write-first ROLLBACK
+ok 42 - snapshot: write-first ROLLBACK
+  ---
+  duration_ms: 71.440112
+  type: 'test'
+  ...
+# Subtest: snapshot: remove-first COMMIT
+ok 43 - snapshot: remove-first COMMIT
+  ---
+  duration_ms: 65.649509
+  type: 'test'
+  ...
+# Subtest: snapshot: remove-first ROLLBACK
+ok 44 - snapshot: remove-first ROLLBACK
+  ---
+  duration_ms: 71.271084
+  type: 'test'
+  ...
+# Subtest: duplicate snapshot request COMMIT produces one version
+ok 45 - duplicate snapshot request COMMIT produces one version
+  ---
+  duration_ms: 76.43357
+  type: 'test'
+  ...
+# Subtest: duplicate snapshot request ROLLBACK produces one version
+ok 46 - duplicate snapshot request ROLLBACK produces one version
+  ---
+  duration_ms: 76.450364
+  type: 'test'
+  ...
+# Subtest: student: explicit editing access, no broad-role bypass
+ok 47 - student: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 36.259815
+  type: 'test'
+  ...
+# Subtest: educator: explicit editing access, no broad-role bypass
+ok 48 - educator: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 34.855408
+  type: 'test'
+  ...
+# Subtest: admin: explicit editing access, no broad-role bypass
+ok 49 - admin: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 34.906073
+  type: 'test'
+  ...
+# Subtest: school_admin: explicit editing access, no broad-role bypass
+ok 50 - school_admin: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 35.633026
+  type: 'test'
+  ...
+# Subtest: district_admin: explicit editing access, no broad-role bypass
+ok 51 - district_admin: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 34.710687
+  type: 'test'
+  ...
+# Subtest: partner: explicit editing access, no broad-role bypass
+ok 52 - partner: explicit editing access, no broad-role bypass
+  ---
+  duration_ms: 33.806656
+  type: 'test'
+  ...
+# Subtest: student deletion cleans BridgeForward rows and preferred-option references
+ok 53 - student deletion cleans BridgeForward rows and preferred-option references
+  ---
+  duration_ms: 53.70292
+  type: 'test'
+  ...
+# Subtest: authenticated: raw writers cannot skip the protocol
+ok 54 - authenticated: raw writers cannot skip the protocol
+  ---
+  duration_ms: 24.592309
+  type: 'test'
+  ...
+# Subtest: service_role: raw writers cannot skip the protocol
+ok 55 - service_role: raw writers cannot skip the protocol
+  ---
+  duration_ms: 25.070782
+  type: 'test'
+  ...
+# Subtest: uncertain result resolution waits for original COMMIT
+ok 56 - uncertain result resolution waits for original COMMIT
+  ---
+  duration_ms: 67.07264
+  type: 'test'
+  ...
+# Subtest: uncertain result resolution waits for original ROLLBACK
+ok 57 - uncertain result resolution waits for original ROLLBACK
+  ---
+  duration_ms: 67.21117
+  type: 'test'
+  ...
+# Subtest: profile: a suppressed write cannot produce a success receipt
+ok 58 - profile: a suppressed write cannot produce a success receipt
+  ---
+  duration_ms: 31.62897
+  type: 'test'
+  ...
+# Subtest: option: a suppressed write cannot produce a success receipt
+ok 59 - option: a suppressed write cannot produce a success receipt
+  ---
+  duration_ms: 30.222102
+  type: 'test'
+  ...
+# Subtest: option_delete: a suppressed write cannot produce a success receipt
+ok 60 - option_delete: a suppressed write cannot produce a success receipt
+  ---
+  duration_ms: 30.691429
+  type: 'test'
+  ...
+# Subtest: review: a suppressed write cannot produce a success receipt
+ok 61 - review: a suppressed write cannot produce a success receipt
+  ---
+  duration_ms: 31.854129
+  type: 'test'
+  ...
+# Subtest: snapshot: a suppressed write cannot produce a success receipt
+ok 62 - snapshot: a suppressed write cannot produce a success receipt
+  ---
+  duration_ms: 31.90756
+  type: 'test'
+  ...
+# Subtest: option: existing row update preserves creator and rejects the old revision
+ok 63 - option: existing row update preserves creator and rejects the old revision
+  ---
+  duration_ms: 31.531806
+  type: 'test'
+  ...
+# Subtest: review: existing row update preserves creator and rejects the old revision
+ok 64 - review: existing row update preserves creator and rejects the old revision
+  ---
+  duration_ms: 29.640458
+  type: 'test'
+  ...
+# Subtest: new profile has an exact request-bound identity
+ok 65 - new profile has an exact request-bound identity
+  ---
+  duration_ms: 29.266704
+  type: 'test'
+  ...
+# Subtest: snapshot waits for current Student Voice source COMMIT
+ok 66 - snapshot waits for current Student Voice source COMMIT
+  ---
+  duration_ms: 70.700548
+  type: 'test'
+  ...
+# Subtest: snapshot waits for current Student Voice source ROLLBACK
+ok 67 - snapshot waits for current Student Voice source ROLLBACK
+  ---
+  duration_ms: 67.923875
+  type: 'test'
+  ...
+# Subtest: different snapshot requests reserve distinct versions after COMMIT
+ok 68 - different snapshot requests reserve distinct versions after COMMIT
+  ---
+  duration_ms: 80.665863
+  type: 'test'
+  ...
+# Subtest: different snapshot requests reserve distinct versions after ROLLBACK
+ok 69 - different snapshot requests reserve distinct versions after ROLLBACK
+  ---
+  duration_ms: 75.743382
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3557.0774

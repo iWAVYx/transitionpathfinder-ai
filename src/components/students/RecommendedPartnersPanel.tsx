@@ -1,3 +1,6 @@
+import {beginPlanningCreation,planningReadIntent,confirmPlanningCreation,hasPendingPlanningCreation} from "@/lib/planning-creation-intent";
+import {listStudentActionItems} from "@/lib/action-items.functions";
+import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -78,9 +81,25 @@ function ConfidenceChip({ band }: { band: "low" | "medium" | "high" }) {
 
 
 export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
+  const lifetime=usePlanningLifetime(studentId);
   const fetchMatches = useServerFn(matchPartnersForStudent);
   const save = useServerFn(persistPartnerMatch);
   const addAction = useServerFn(addRecommendationToActionItems);
+  const checkActions=useServerFn(listStudentActionItems);
+  const pendingAction=hasPendingPlanningCreation("action_items",lifetime.viewerId,studentId);
+  async function createRecommendedAction(input:any){
+    const intent=beginPlanningCreation("action_items",lifetime.viewerId!,studentId);
+    const result=await addAction({data:{...input,...intent}});
+    if(lifetime.current())confirmPlanningCreation("action_items",lifetime.viewerId!,studentId,intent.request_id);
+    return result;
+  }
+  async function checkPendingAction(){
+    try {const result=await checkActions({data:planningReadIntent("action_items",lifetime.viewerId!,studentId)});
+      if(!lifetime.current())return;
+      if(confirmPlanningCreation("action_items",lifetime.viewerId!,studentId,result.confirmed_request_id))throw Error("The earlier action still needs checking.");
+      lifetime.confirmRead();
+    } catch {if(lifetime.current())toast.error("The earlier action could not be checked. Please try again.");}
+  }
   const addCal = useServerFn(addRecommendationToCalendar);
   const addPrep = useServerFn(addRecommendationToNextMeetingPrep);
 
@@ -94,15 +113,20 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
   }, [studentId, fetchMatches]);
 
   async function run<T>(key: string, label: string, fn: () => Promise<T>) {
+    if(!lifetime.begin())return;
     setBusy(key);
     try {
       const res: any = await fn();
+      if(!lifetime.current())return;
       if (res && res.ok === false && res.message) toast.message(res.message);
       else toast.success(label);
     } catch (err) {
+      if(!lifetime.current())return;
+      lifetime.markUncertain();
       toast.error(err instanceof Error ? err.message : `Could not ${label.toLowerCase()}.`);
     } finally {
-      setBusy(null);
+      lifetime.finish();
+      if(lifetime.current())setBusy(null);
     }
   }
 
@@ -117,6 +141,7 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
         readiness gaps. Partner organizations never see private student documents or IEP content.
       </p>
 
+      {pendingAction && <p role="status" className="mt-4 text-sm">Check the earlier action before adding another. <Button variant="outline" onClick={()=>void checkPendingAction()}>Check Saved Action Items</Button></p>}
       {items === null && (
         <p className="mt-6 text-sm text-muted-foreground">Finding matches…</p>
       )}
@@ -132,6 +157,8 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {items.map((m) => {
             const baseInput = {
+              expected_viewer_id:lifetime.viewerId,
+              request_id:crypto.randomUUID(),
               student_id: studentId,
               source_kind: "partner" as const,
               source_id: m.partner_id,
@@ -235,7 +262,7 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
                       size="sm"
                       variant="ghost"
                       title="Save partner"
-                      disabled={busy === `save-${m.partner_id}`}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`save-${m.partner_id}`, `Saved ${m.organization_name}`, () =>
                           save({
@@ -259,10 +286,10 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
                       size="sm"
                       variant="ghost"
                       title="Add to action items"
-                      disabled={busy === `act-${m.partner_id}`}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`act-${m.partner_id}`, "Added to action items", () =>
-                          addAction({ data: baseInput }),
+                          createRecommendedAction(baseInput),
                         )
                       }
                     >
@@ -276,7 +303,7 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
                       size="sm"
                       variant="ghost"
                       title="Add follow-up to calendar"
-                      disabled={busy === `cal-${m.partner_id}`}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                       onClick={() =>
                         run(`cal-${m.partner_id}`, "Added to calendar", () =>
                           addCal({ data: baseInput }),
@@ -294,7 +321,7 @@ export function RecommendedPartnersPanel({ studentId }: { studentId: string }) {
                         size="sm"
                         variant="ghost"
                         title="Discuss at next meeting"
-                        disabled={busy === `prep-${m.partner_id}`}
+                        disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
                         onClick={() =>
                           run(`prep-${m.partner_id}`, "Queued for next meeting", () =>
                             addPrep({ data: baseInput }),

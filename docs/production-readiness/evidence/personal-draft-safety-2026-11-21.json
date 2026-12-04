@@ -1,0 +1,58 @@
+{
+  "schema": "personal-draft-safety-verification-v1",
+  "date": "2026-11-21",
+  "source_parent": "ca39df5700f183cf2bd865f63261fbfbacaf8df5",
+  "release_gate": "R1",
+  "workstream": "5",
+  "bundle": "P4",
+  "verified_endpoint_count": 4,
+  "focused_tests": 45,
+  "local_database_cases": 12,
+  "database_engine": "Disposable local PGlite; original draft-table migration unchanged",
+  "native_concurrency_verified": false,
+  "hosted_verified": false,
+  "whole_workstream_complete": false,
+  "ready_for_cutover": false,
+  "migration_changes": false,
+  "verified_sources": [
+    {
+      "path": "src/lib/student-workflow/drafts.functions.ts",
+      "sha256": "6413de4af33a5f576785e148a161ff697d533972ed824b0cbfd99cf73c07e510"
+    },
+    {
+      "path": "src/lib/student-workflow/task-keys.ts",
+      "sha256": "5020d08f6ad2e469ca4dbf8e279d18c2360a82083cd259faa0333502b524f217"
+    },
+    {
+      "path": "src/hooks/use-next-best-step.ts",
+      "sha256": "d5c03e6a0a02b0b8cabf62a4467a91ff892a1bce44f7fbb27e419e7a76bbd90c"
+    },
+    {
+      "path": "src/components/student/ResumeWhereYouLeftOff.tsx",
+      "sha256": "67abc1bf075dac05375d2634b5d13cb66a841e1753a32138335b9e54a561053c"
+    },
+    {
+      "path": "tests/unit/student-workflow-draft-safety.test.ts",
+      "sha256": "9ee09809146adbfb9be616533f8e9fac9813f5b4404b5d89d218a019df55444d"
+    },
+    {
+      "path": "tests/unit/student-workflow-draft-session.test.tsx",
+      "sha256": "1f10f8ae45f8297405c53d2c33bc143804fe589b4bad5b954accd631d85346e3"
+    },
+    {
+      "path": "tests/unit/student-workflow-task-keys.test.ts",
+      "sha256": "8c8b4eeed05bb1a1d6956643292c63f61fc793acc3317770d702fc1e8c0f4642"
+    },
+    {
+      "path": "tests/database/student-workflow-drafts.test.mjs",
+      "sha256": "f4c3fc6810ae86b3fda9665d343d32c11c9e2c76166d51b0c81acb5c60a4f1e9"
+    }
+  ],
+  "limitations": [
+    "Source/local-disposable closure only; exact-release hosted acceptance remains R5.",
+    "Existing owner-only direct REST access remains unchanged; supported server endpoints enforce loaded snapshot checks. This is not a database-wide write protocol or service-role restriction.",
+    "Local database role labels exercise seven distinct auth.uid identities; they do not claim seven hosted account sessions.",
+    "No native concurrent-session test or new global revision trigger is claimed. Loaded timestamp plus JSON payload and raw destination guard same-timestamp content changes.",
+    "No new UI write producer was added. Repository application usage is the read-only resume card; existing unsupported blind save/delete requests now fail validation."
+  ]
+}
