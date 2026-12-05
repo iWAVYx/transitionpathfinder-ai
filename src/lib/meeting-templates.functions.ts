@@ -1,3 +1,4 @@
+import {meetingIntentSchema,writeMeeting} from "./meeting-save-boundary.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -333,49 +334,12 @@ export const applyMeetingTemplate = createServerFn({ method: "POST" })
     return { inserted: rows.length, goalsAdded, complianceAdded };
   });
 
-export const setAgendaItemCompleted = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ id: z.string().uuid(), completed: z.boolean() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("meeting_agenda_items")
-      .update({ completed: data.completed })
-      .eq("id", data.id);
-    if (error) throw new Error(error.message);
-    return { ok: true as const };
-  });
-
-export const updateAgendaItem = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z
-      .object({
-        id: z.string().uuid(),
-        title: z.string().trim().min(1).max(240).optional(),
-        notes: z.string().max(2000).nullable().optional(),
-      })
-      .parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { id, ...patch } = data;
-    const { error } = await context.supabase
-      .from("meeting_agenda_items")
-      .update(patch)
-      .eq("id", id);
-    if (error) throw new Error(error.message);
-    return { ok: true as const };
-  });
-
-export const deleteAgendaItem = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("meeting_agenda_items")
-      .delete()
-      .eq("id", data.id);
-    if (error) throw new Error(error.message);
-    return { ok: true as const };
-  });
+export const setAgendaItemCompleted=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>meetingIntentSchema.extend({id:z.string().uuid(),completed:z.boolean()}).parse(i))
+ .handler(async({data,context})=>{const{id,completed,...intent}=data;return writeMeeting(context.supabase,context.userId,'agenda_edit',intent,id,{completed});});
+export const updateAgendaItem=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>meetingIntentSchema.extend({id:z.string().uuid(),title:z.string().trim().min(1).max(200).optional(),notes:z.string().max(2000).nullable().optional()}).parse(i))
+ .handler(async({data,context})=>{const{id,title,notes,...intent}=data;return writeMeeting(context.supabase,context.userId,'agenda_edit',intent,id,{...(title!==undefined?{title}:{}),...(notes!==undefined?{notes}:{})});});
+export const deleteAgendaItem=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>meetingIntentSchema.extend({id:z.string().uuid()}).parse(i))
+ .handler(async({data,context})=>{const{id,...intent}=data;return writeMeeting(context.supabase,context.userId,'agenda_delete',intent,id,{});});

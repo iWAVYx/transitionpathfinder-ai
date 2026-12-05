@@ -50,6 +50,7 @@ function MeetingDetailPage() {
   const { meetingId } = Route.useParams();
   const lifetime=usePlanningLifetime(meetingId);
   const [saving,setSaving]=useState(false);
+  const [canEdit,setCanEdit]=useState(false);
   const [writeError,setWriteError]=useState<string|null>(null);
   const get = useServerFn(getMeeting);
   const update = useServerFn(updateMeeting);
@@ -88,6 +89,7 @@ function MeetingDetailPage() {
         if (r.meeting.id !== meetingId) throw new Error("The meeting returned does not match this page. Please reopen it.");
         loadedViewer.current=lifetime.viewerId;
         setMeeting(r.meeting);
+        setCanEdit(r.canEdit===true);
         setAgenda(r.agenda);
         setQuestions(r.questions);
         setActions(r.actions);
@@ -97,6 +99,7 @@ function MeetingDetailPage() {
       })
       .catch((err) => {
         if (sequence !== loadSequence.current || meetingId !== activeMeetingId.current || !lifetime.current()) return;
+        setCanEdit(false);
         setLoadError(err instanceof Error ? err.message : "Couldn't load this meeting.");
       });
   };
@@ -120,7 +123,7 @@ function MeetingDetailPage() {
   }, [meetingId,lifetime.viewerId,lifetime.available]);
 
   const savePatch=async(patch:Record<string,unknown>)=>{
-    if(!meeting||meeting.id!==activeMeetingId.current||!lifetime.begin())return false;
+    if(!meeting||!canEdit||meeting.id!==activeMeetingId.current||!lifetime.begin())return false;
     setSaving(true);setWriteError(null);
     try{const result=await update({data:{id:meeting.id,student_id:meeting.student_id,expected_updated_at:meeting.updated_at,expected_viewer_id:lifetime.viewerId,...patch} as never});
       if(!lifetime.current()||meeting.id!==activeMeetingId.current)return false;
@@ -131,7 +134,7 @@ function MeetingDetailPage() {
   const saveField=async(field:"student_voice"|"family_concerns"|"teacher_notes"|"summary"|"decisions"|"documents_to_update",value:string)=>{await savePatch({[field]:value});};
   const saveNextMeetingDate=async(value:string)=>{if(!meeting)return;const next=value||null;setMeeting({...meeting,next_meeting_date:next});await savePatch({next_meeting_date:next});};
   async function handleComplete(){
-    if(!meeting||meeting.id!==activeMeetingId.current||!lifetime.begin())return;
+    if(!meeting||!canEdit||meeting.id!==activeMeetingId.current||!lifetime.begin())return;
     setSaving(true);setWriteError(null);
     try{const result=await complete({data:{id:meeting.id,student_id:meeting.student_id,expected_updated_at:meeting.updated_at,expected_viewer_id:lifetime.viewerId}});
       if(!lifetime.current()||meeting.id!==activeMeetingId.current)return;
@@ -140,6 +143,16 @@ function MeetingDetailPage() {
     finally{lifetime.finish();if(lifetime.current())setSaving(false);}
   }
 
+  async function saveChild(fn:(input:any)=>Promise<any>,patch:Record<string,unknown>){
+    if(!meeting||!canEdit||meeting.status!=='upcoming'||meeting.id!==activeMeetingId.current||!lifetime.begin())return false;
+    setSaving(true);setWriteError(null);
+    try{const result=await fn({data:{...patch,meeting_id:meeting.id,student_id:meeting.student_id,expected_updated_at:meeting.updated_at,expected_viewer_id:lifetime.viewerId}});
+      if(!lifetime.current()||meeting.id!==activeMeetingId.current)return false;
+      setMeeting(current=>current?.id===meeting.id?{...current,updated_at:result.meeting.updated_at}:current);
+      await reload();return true;
+    }catch(err){if(lifetime.current()){lifetime.markUncertain();setWriteError(err instanceof Error?err.message:'Meeting change could not be confirmed.');}return false;}
+    finally{lifetime.finish();if(lifetime.current())setSaving(false);}
+  }
   function handlePrint() {
     if(!saving&&!lifetime.uncertain)window.print();
   }
@@ -233,18 +246,18 @@ function MeetingDetailPage() {
             </p>
           </div>
           <div className="print:hidden flex flex-wrap gap-2">
-            <Button variant="outline" onClick={pullFromProfile} disabled={pulling||saving||lifetime.uncertain||!lifetime.available}>
+            <Button variant="outline" onClick={pullFromProfile} disabled={pulling||saving||lifetime.uncertain||!lifetime.available||!canEdit}>
               <Wand2 className="h-4 w-4" />
               {pulling ? "Pulling…" : "Pull from profile"}
             </Button>
-            <Button variant="outline" onClick={handlePrint} disabled={saving||lifetime.uncertain||!lifetime.available}>
+            <Button variant="outline" onClick={handlePrint} disabled={saving||lifetime.uncertain||!lifetime.available||!!loadError}>
               <Printer className="h-4 w-4" />
               Export summary
             </Button>
             {meeting.status === "upcoming" && (
               <Button
                 onClick={handleComplete}
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
               >
                 <CheckSquare className="h-4 w-4" />
                 Complete & promote follow-ups
@@ -255,6 +268,7 @@ function MeetingDetailPage() {
 
         {saving && <p role="status" className="mt-4 text-sm">Saving meeting…</p>}
         {writeError && <div role="alert" className="mt-4 text-sm text-destructive">{writeError}<Button variant="outline" onClick={()=>void reload()}>Reload saved meeting and discard unsaved changes</Button></div>}
+        <fieldset className="min-w-0 border-0 p-0" disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit||!!loadError}>
         <div data-meeting-content className="mt-8 grid gap-6 lg:grid-cols-3">
           {/* Agenda */}
           <div className="lg:col-span-2 rounded-2xl border bg-card p-5 shadow-soft">
@@ -308,11 +322,11 @@ function MeetingDetailPage() {
                   </Link>
                 )}
                 <AddInline
+                  disabled={meeting.status!=="upcoming"}
                   label="Add item"
                   placeholder="Agenda item"
                   onAdd={async (v) => {
-                    await addAg({ data: { meeting_id: meeting.id, title: v } });
-                    reload();
+                    return saveChild(addAg,{id:crypto.randomUUID(),title:v});
                   }}
                 />
               </div>
@@ -331,11 +345,12 @@ function MeetingDetailPage() {
                       type="checkbox"
                       checked={a.completed}
                       aria-label={`Mark "${a.title}" complete`}
+                      disabled={meeting.status!=="upcoming"}
                       onChange={async (e) => {
                         const next = e.target.checked;
-                        setAgenda(agenda.map((x) => (x.id === a.id ? { ...x, completed: next } : x)));
+
                         try {
-                          await toggleAg({ data: { id: a.id, completed: next } });
+                          await saveChild(toggleAg,{id:a.id,completed:next});
                         } catch (err) {
                           toast.error(err instanceof Error ? err.message : "Couldn't update.");
                         }
@@ -371,11 +386,11 @@ function MeetingDetailPage() {
                     <button
                       type="button"
                       aria-label="Remove item"
+                      disabled={meeting.status!=="upcoming"}
                       onClick={async () => {
                         if (!confirm("Remove this agenda item?")) return;
                         try {
-                          await removeAg({ data: { id: a.id } });
-                          reload();
+                          await saveChild(removeAg,{id:a.id});
                         } catch (err) {
                           toast.error(err instanceof Error ? err.message : "Couldn't remove.");
                         }
@@ -400,7 +415,7 @@ function MeetingDetailPage() {
               Student Voice
             </h3>
             <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
               rows={3}
               aria-label="Student voice"
               value={meeting.student_voice ?? ""}
@@ -413,7 +428,7 @@ function MeetingDetailPage() {
 
             <h3 className="mt-6 font-display text-base">Family Concerns</h3>
             <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
               rows={3}
               aria-label="Family concerns"
               value={meeting.family_concerns ?? ""}
@@ -426,7 +441,7 @@ function MeetingDetailPage() {
 
             <h3 className="mt-6 font-display text-base">Educator Notes</h3>
             <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
               rows={3}
               aria-label="Educator Notes"
               value={meeting.teacher_notes ?? ""}
@@ -447,11 +462,11 @@ function MeetingDetailPage() {
                   Questions to Discuss
                 </h2>
                 <AddInline
+                  disabled={meeting.status!=="upcoming"}
                   label="Add"
                   placeholder="Add a family question"
                   onAdd={async (v) => {
-                    await addQ({ data: { meeting_id: meeting.id, question: v, asker_role: "family" } });
-                    reload();
+                    return saveChild(addQ,{id:crypto.randomUUID(),question:v,asker_role:"family"});
                   }}
                 />
               </header>
@@ -478,11 +493,11 @@ function MeetingDetailPage() {
                   Next Steps
                 </h2>
                 <AddInline
+                  disabled={meeting.status!=="upcoming"}
                   label="Add"
                   placeholder="Add action item"
                   onAdd={async (v) => {
-                    await addAction({ data: { meeting_id: meeting.id, title: v } });
-                    reload();
+                    return saveChild(addAction,{id:crypto.randomUUID(),title:v});
                   }}
                 />
               </header>
@@ -499,12 +514,10 @@ function MeetingDetailPage() {
                       <p className={cn(a.status === "done" && "line-through")}>{a.title}</p>
                       <select
                         aria-label={`Status for ${a.title}`}
+                        disabled={meeting.status!=="upcoming"}
                         value={a.status}
                         onChange={async (e) => {
-                          await setStatus({
-                            data: { id: a.id, status: e.target.value as ActionItem["status"] },
-                          });
-                          reload();
+                          await saveChild(setStatus,{id:a.id,status:e.target.value as ActionItem["status"]});
                         }}
                         className="rounded-full border bg-card px-2 py-0.5 text-[11px] print:hidden"
                       >
@@ -541,7 +554,7 @@ function MeetingDetailPage() {
             <label data-meeting-summary-field className="text-sm sm:col-span-2">
               <span className="mb-1 block font-medium">What We Discussed</span>
               <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
                 rows={3}
                 value={meeting.summary ?? ""}
                 onChange={(e) => setMeeting({ ...meeting, summary: e.target.value })}
@@ -554,7 +567,7 @@ function MeetingDetailPage() {
             <label data-meeting-summary-field className="text-sm">
               <span className="mb-1 block font-medium">Decisions Made</span>
               <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
                 rows={3}
                 value={meeting.decisions ?? ""}
                 onChange={(e) => setMeeting({ ...meeting, decisions: e.target.value })}
@@ -567,7 +580,7 @@ function MeetingDetailPage() {
             <label data-meeting-summary-field className="text-sm">
               <span className="mb-1 block font-medium">Documents to Update</span>
               <textarea
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
                 rows={3}
                 value={meeting.documents_to_update ?? ""}
                 onChange={(e) => setMeeting({ ...meeting, documents_to_update: e.target.value })}
@@ -581,7 +594,7 @@ function MeetingDetailPage() {
               <span className="mb-1 block font-medium">Next Meeting Date</span>
               <input
                 type="date"
-                disabled={saving||lifetime.uncertain||!lifetime.available}
+                disabled={saving||lifetime.uncertain||!lifetime.available||!canEdit}
                 value={meeting.next_meeting_date ?? ""}
                 onChange={(e) => saveNextMeetingDate(e.target.value)}
                 className="print:hidden w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -623,6 +636,7 @@ function MeetingDetailPage() {
             </div>
           )}
         </div>
+        </fieldset>
       </section>
 
 
@@ -641,16 +655,18 @@ function AddInline({
   label,
   placeholder,
   onAdd,
+  disabled=false,
 }: {
+  disabled?:boolean;
   label: string;
   placeholder: string;
-  onAdd: (v: string) => Promise<void> | void;
+  onAdd: (v: string) => Promise<void|boolean> | void;
 }) {
   const [open, setOpen] = useState(false);
   const [v, setV] = useState("");
   if (!open) {
     return (
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+      <Button disabled={disabled} size="sm" variant="ghost" onClick={() => setOpen(true)}>
         <Plus className="h-3.5 w-3.5" />
         {label}
       </Button>
@@ -660,6 +676,7 @@ function AddInline({
     <div className="flex gap-1 print:hidden">
       <input
         aria-label={placeholder}
+        disabled={disabled}
         autoFocus
         value={v}
         onChange={(e) => setV(e.target.value)}
@@ -668,9 +685,10 @@ function AddInline({
       />
       <Button
         size="sm"
+        disabled={disabled}
         onClick={async () => {
           if (!v.trim()) return;
-          await onAdd(v.trim());
+          if(await onAdd(v.trim())===false)return;
           setV("");
           setOpen(false);
         }}

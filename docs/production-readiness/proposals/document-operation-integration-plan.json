@@ -963,7 +963,7 @@
     },
     {
       "path": "src/lib/meeting-writes.server.ts",
-      "sha256": "dfc572a10670f1402382efd187dcac652044aa473bd12b79e1eafc93be8e1917"
+      "sha256": "f8cd1f6e7e9de9c255ec3169a3dd19a8b76c9fc296bd18087c861c0f9cdcc345"
     },
     {
       "path": "docs/database-proposals/meeting-completion-atomicity/complete-meeting.review.sql",
@@ -983,23 +983,23 @@
     },
     {
       "path": "tests/unit/meeting-write-receipts.test.ts",
-      "sha256": "94e90ebacc2dbf7ff6339f8406df57718e03a6fa1404c75ddd95655c13cab5d9"
+      "sha256": "558a5ad37ba17da212ea87fe2162ccc371bb4a3247e23b1dbb1666d47096be76"
     },
     {
       "path": "docs/production-readiness/proposals/meeting-save-review.md",
-      "sha256": "b73ee71d1ce3fbea9685bc209295785d6d1f5f84c923dea81e4abc7e3c6e6901"
+      "sha256": "d4bb068952ee99b4fc60318a0bad5c40607710e7e7b3c9f77a4f008179b7b1ec"
     },
     {
       "path": "src/lib/meetings.functions.ts",
-      "sha256": "01bbd0ec3809deb1b5030b530c3cafd346ed9c65176bdb7554aaeacaa2500458"
+      "sha256": "d52ff247130d760c52400d5552f5a3d1810f2c8c9942a29e3521436ab984276c"
     },
     {
       "path": "src/routes/_authenticated/meetings.$meetingId.tsx",
-      "sha256": "28100b834c3dd9c91ee1190ce3b6014510eb97159d2c637e2b737a04868938bc"
+      "sha256": "bc9d58e85381df0cf7ec5df5b89b661ce1b72b62e344f62b569a7a660cf3edc3"
     },
     {
       "path": "tests/unit/meeting-document-context.test.tsx",
-      "sha256": "c8accb75769a4b5e6bfc97847e0f0a150bb1ca80a67a7cccc8ccbdd42b4b6636"
+      "sha256": "834a854b8302f600e62889ccc3e3aa3a9be5627bfd1dfac81c3616ed7c9b1384"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-recovery/student-lifecycle.review.sql",
@@ -1167,7 +1167,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "1d0862bf0717c6e329c3ceec81bd22bd30d8c2d35837efc29254293dfda225f6"
+      "sha256": "2619c37d242dfbde9d837fdeb56e06e8fcf34fd69e2aa999026de78d5dd89199"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "c3b55156f842def9f2356299a44f731a1bb39e45d157f110c59edddd0fbcad2f"
+      "sha256": "1bebb237c4463560d0fe9aeef8d36fd6462dc937b6fc05be540b680d348d97ce"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,63 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "a7ce32b7caa45d6cc7364087cc24cb71c63826ad5cba2c2fb65e3afb27f46e98"
+      "sha256": "670ccaccea24fd7d4a7c7fdca341be97cc7bb45f8487c3376551fe60634d3006"
+    },
+    {
+      "path": "src/lib/meeting-templates.functions.ts",
+      "sha256": "c5cd1c2f934d8856deda11608171b066458c4ba215ecb32ec49ce468e7ce95d5"
+    },
+    {
+      "path": "src/routes/_authenticated/meetings.tsx",
+      "sha256": "52e2fe3456cfb45317a684a53fda266788681621cd640a6eb5d35be4cf72dcad"
+    },
+    {
+      "path": "src/lib/meeting-creation-intent.ts",
+      "sha256": "512c0e35ad6b196290abc2e764a7cb1df6d479ce9d16d7e00206e911619ff1ef"
+    },
+    {
+      "path": "src/lib/meeting-reader.server.ts",
+      "sha256": "6593867bf6d2d5a820f5b1d1ad8b7f91fb48bc08962bfc841a766c2f66314b71"
+    },
+    {
+      "path": "src/lib/meeting-save-boundary.server.ts",
+      "sha256": "f04d5a0b9f3f685540181b584f7d6618e687f4edcd0290f4debbe671f21e6a28"
+    },
+    {
+      "path": "tests/unit/meeting-center-recovery.test.tsx",
+      "sha256": "ae2c7bcbdafd23bc5e2e17f9f121f252c25cf2118db3e704ced0ace30cc08357"
+    },
+    {
+      "path": "tests/unit/meeting-creation-intent.test.ts",
+      "sha256": "235ae6d2eb26a83a0c136a2c193b074737f16ffaa0d77f0f6fd570cc2efbb398"
+    },
+    {
+      "path": "tests/unit/meeting-reader-safety.test.ts",
+      "sha256": "e96a7bf889ad8d7e7dacdbaafe2dd047db3d68be4f2e9ae932515c3a299c71a2"
+    },
+    {
+      "path": "tests/unit/meeting-save-boundary.test.ts",
+      "sha256": "fe32223eca9841ccbb0994dd2d0f11fcbae10f6dbe5781b2a67bf66eee1178b7"
+    },
+    {
+      "path": "docs/database-proposals/meeting-save-boundary/atomic-meeting-saves.review.sql",
+      "sha256": "843e3702c1cc012c74310828fd7ef7dd8adee20f3f150358e3cd3837681f3410"
+    },
+    {
+      "path": "tests/database/meeting-save-boundary-native.test.mjs",
+      "sha256": "b7f49723b88a53e83a349ac4b836e5ca87048c6372a74fa9eb3ff7e5296d03a4"
+    },
+    {
+      "path": "tests/database/run-meeting-save-boundary-schema.mjs",
+      "sha256": "ffab46a653edbc7415b3fee93baf3aec35dc0797869a72b63812fce0e59a2ff4"
+    },
+    {
+      "path": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.json",
+      "sha256": "61e6c00f87b89f6a01ca0dac99202a7ade78622ab2a64e8d0c832972f0967350"
+    },
+    {
+      "path": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.tap",
+      "sha256": "b910510a16e74a9f0dd5230d84eadb52660941ec31ca468620ec297090ebdf9d"
     }
   ],
   "adapter_contract": {
@@ -2213,18 +2269,18 @@
     "verified_evidence": "docs/production-readiness/evidence/document-completion-marker-fence-verified-2026-11-13.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-04",
-    "checked_against_source": "working-tree-after-c261dd6ddd00dcbe3dfaff942d6d4b488eb57524",
-    "evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json",
-    "declared_entries_checked": 326,
+    "date": "2026-12-05",
+    "checked_against_source": "working-tree-after-cadf897a67655ae88ca3ff46986612122908397a",
+    "evidence": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.json",
+    "declared_entries_checked": 340,
     "corrected_entries": 0,
-    "added_entries": 12,
+    "added_entries": 14,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Current declared source hashes and completed normal goal/action component only; composed/raw writers, full package and hosted acceptance remain open.",
-    "latest_component_evidence": "docs/production-readiness/evidence/planning-endpoint-final-2026-12-04.json"
+    "scope": "Current declared hashes and nine normal meeting-save endpoints only; template/raw writer review, full package and hosted acceptance remain open.",
+    "latest_component_evidence": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.json"
   },
   "manual_review_save_preparation": {
     "evidence": "docs/production-readiness/evidence/document-manual-review-save-local-2026-11-12.json",

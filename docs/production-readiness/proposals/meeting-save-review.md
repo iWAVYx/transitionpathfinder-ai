@@ -1,4 +1,36 @@
-# Meeting Save and Completion Review — November 21
+# Meeting Save Review — Fixed R1 Scope
+
+## Completed December 5 — Source and Disposable Database Verification
+
+- [x] `createMeeting`
+- [x] `updateMeeting`
+- [x] `addAgendaItem`
+- [x] `addQuestion`
+- [x] `addActionItem`
+- [x] `setActionStatus`
+- [x] `setAgendaItemCompleted`
+- [x] `updateAgendaItem`
+- [x] `deleteAgendaItem`
+
+- [x] Meeting creation, six default agenda items and one activity entry commit together or all roll back. Partial/suppressed saves cannot report success.
+- [x] Normal edits use current explicit editing authority held through the transaction, exact account/student/meeting identity, loaded parent revision and validated saved/deleted rows. Parent revisions advance for child changes; completion competes against the same parent lock/version. New follow-ups and agenda edits are refused after completion; ordinary notes remain editable with permission. Reopening a completed meeting cannot bypass completion safeguards.
+- [x] Refresh-safe creation stores only opaque student/request identities. Outcome checking waits for in-flight creation, confirms the existing result or permanently cancels the unused identity. It does not retry creation. Lost replies retain the form and block duplicate submission. Departure to another account hides old form/results.
+- [x] Detail reads load every counted agenda/question/action page, reject foreign/duplicate/partial rows and changing parent revisions, and recheck explicit access. Read-only users can export while editing remains unavailable. Failed meeting-list loads are visible rather than becoming an empty-success list.
+- [x] Shared meeting controls retain failed drafts and require reload on uncertainty; late replies cannot update a departed meeting/account. Completed-meeting child controls are disabled. Public/demo sample creation remains independent and unchanged.
+- [x] **7,338 unit tests / 436 files**, TypeScript and the environment-file-free staging build pass. **92 native cases**, including all seven roles, lost access, stale/foreign rows, complete rollback, suppressed saves, recovery and actual completion/removal lock waits, pass with the complete **225 canonical + 41 prior controls + 23 separate review drafts**. Unrelated database catalogue remains preserved.
+
+[Evidence](../evidence/meeting-save-boundary-2026-12-05.json) · [Native cases](../evidence/meeting-save-boundary-2026-12-05.tap).
+
+## Remaining Meeting Items Within Existing R1
+
+- [ ] Template creation/edit/delete, template-item saves/removal and template application (six write endpoints), including truthful complete template reads. These are existing paths, not new features.
+- [ ] Final raw/trusted/composed meeting-writer disposition and retirement. Raw table writes are not revoked by draft23; do not treat the normal endpoint proof as closing every bypass or template writer. Retain the previously noted meeting-list pagination/complete-read disposition.
+
+The already-reviewed completion transaction is retained, not reopened. Draft23 and these callers must be packaged together under R3; no source-only deployment. Receipt retention/account-erasure and exact target/canonical preflight remain package concerns. The sequence above is disposable verification, not a production migration count. R1 overall and R2–R7 remain open; no hosted migration, records, AI calls, deployment, publication, main merge or production action.
+
+The November 21 history below is preserved as prior evidence, not an additional current checklist. Student lifecycle and P1–P4 endpoint dispositions now live in the [current fixed P1 checklist](p1-access-save-review.md).
+
+# Historical Completion Evidence — November 21
 
 ## Completed Components
 
@@ -15,7 +47,7 @@ Separate **fifteenth review draft**, not a canonical migration. **28 local / 59 
 
 [Full-chain proof](../evidence/meeting-completion-full-chain-2026-11-21.json), [local cases](../evidence/meeting-completion-local-2026-11-21.tap), [native cases](../evidence/meeting-completion-native-2026-11-21.tap). Disposable CI run44941614755 passed on reviewed SQL head e13ab315. All297 inherited original SQL identities and56 original stage logs were independently checked; the prior student-setup proof hash also matches.
 
-## Remaining Work — Not Closed by This Batch
+## Historical Open Items — November 21 (Superseded by the Current Checklist Above)
 
 - Creation recovery needs a durable request/outcome record and a deletion tombstone before automatic replay can be safe. An absent student can mean never created, unavailable, or created and subsequently deleted. Reusing a browser UUID or matching names is not enough. Onboarding completion recovery must reuse a confirmed student outcome without creating again; unknown outcomes must remain blocked until reconciled. No browser-only retry workaround was added.
 - Coordinated student deletion must handle retained reports/intakes/licenses, restrictive document-operation references and storage/provider cleanup. The earlier143-edge inventory remains the source of truth; the clearer error message does not complete this work.

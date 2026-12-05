@@ -109,35 +109,10 @@ export async function completeMeetingAtomically(
     throw Error(MEETING_WRITE_UNCONFIRMED);
   }
 }
-/** Single caller-RLS conditional update; completion must use its composed transaction. */
-export async function saveMeetingFields(
-  client: Client,
-  actor: string,
-  intent: Intent,
-  patch: Record<string, unknown>,
-) {
-  assertExpectedViewer(intent, actor);
-  try {
-    if (!Object.keys(patch).length || patch.status === "completed") throw Error();
-    const result = await client
-      .from("meetings")
-      .update(patch)
-      .eq("id", intent.id)
-      .eq("student_id", intent.student_id)
-      .eq("updated_at", intent.expected_updated_at)
-      .select("*")
-      .single();
-    if (result.error !== null) throw Error();
-    const saved = row.parse(result.data);
-    if (
-      saved.id !== intent.id ||
-      saved.student_id !== intent.student_id ||
-      progressTimestampKey(saved.updated_at) <= progressTimestampKey(intent.expected_updated_at) ||
-      Object.entries(patch).some(([k, v]) => k === "scheduled_at" && typeof v === "string" && typeof saved[k] === "string" ? progressTimestampKey(saved[k] as string) !== progressTimestampKey(v) : saved[k] !== v)
-    )
-      throw Error();
-    return { ok: true as const, meeting: saved as unknown as Meeting };
-  } catch {
-    throw Error(MEETING_WRITE_UNCONFIRMED);
-  }
+/** Same held-authority parent transaction as agenda and follow-up edits. */
+export async function saveMeetingFields(client:Client,actor:string,intent:Intent,patch:Record<string,unknown>){
+ assertExpectedViewer(intent,actor);
+ if(!Object.keys(patch).length||patch.status==='completed')throw Error(MEETING_WRITE_UNCONFIRMED);
+ const {writeMeeting}=await import('./meeting-save-boundary.server');
+ return writeMeeting(client,actor,'fields',{...intent,meeting_id:intent.id},null,patch);
 }
