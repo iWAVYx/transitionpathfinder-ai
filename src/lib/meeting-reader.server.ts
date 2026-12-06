@@ -15,3 +15,14 @@ export async function readSavedMeeting(client:any,actor:string,intent:{id:string
   return{meeting,agenda,questions,actions,canEdit:edit.data};
  }catch{throw Error('The complete saved meeting could not be loaded. Please reload before making changes.');}
 }
+export async function readMeetingList(client:any,actor:string,intent:{student_id?:string;expected_viewer_id?:string}){
+ assertExpectedViewer(intent,actor);
+ try{
+  async function partner(){const p=await client.rpc('is_partner_only',{_user_id:actor});if(p.error!==null||p.data!==false)throw Error();}
+  await partner();
+  const load=()=>readReportPages((from,to)=>{let q=client.from('meetings').select('*',{count:'exact'}).order('scheduled_at',{ascending:false,nullsFirst:false}).order('id',{ascending:true});if(intent.student_id)q=q.eq('student_id',intent.student_id);return q.range(from,to);});
+  const rows=z.array(row).parse(await load());if(new Set(rows.map(r=>r.id)).size!==rows.length||intent.student_id&&rows.some(r=>r.student_id!==intent.student_id))throw Error();
+  for(const student of new Set([...rows.map(r=>r.student_id),...(intent.student_id?[intent.student_id]:[])])){const access=await client.rpc('can_access_student',{_user_id:actor,_student_id:student});if(access.error!==null||access.data!==true)throw Error();}
+  const final=z.array(row).parse(await load());if(JSON.stringify(final)!==JSON.stringify(rows))throw Error();await partner();return rows;
+ }catch{throw Error('The complete meeting list could not be loaded. Please try again.');}
+}

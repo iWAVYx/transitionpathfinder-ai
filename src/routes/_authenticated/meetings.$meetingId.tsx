@@ -65,6 +65,7 @@ function MeetingDetailPage() {
   const applyTpl = useServerFn(applyMeetingTemplate);
   const toggleAg = useServerFn(setAgendaItemCompleted);
   const removeAg = useServerFn(deleteAgendaItem);
+  const [templateLoadError,setTemplateLoadError]=useState(false);
   const [templates, setTemplates] = useState<MeetingTemplate[]>([]);
   const [applying, setApplying] = useState(false);
 
@@ -96,6 +97,7 @@ function MeetingDetailPage() {
         setLoadError(null);
         setWriteError(null);
         lifetime.confirmRead();
+        void listTpl().then(t=>{if(lifetime.current()){setTemplates(t.templates);setTemplateLoadError(false);}}).catch(()=>{if(lifetime.current()){setTemplates([]);setTemplateLoadError(true);}});
       })
       .catch((err) => {
         if (sequence !== loadSequence.current || meetingId !== activeMeetingId.current || !lifetime.current()) return;
@@ -116,8 +118,8 @@ function MeetingDetailPage() {
     setWriteError(null);
     reload();
     listTpl()
-      .then((r) => { if (!cancelled) setTemplates(r.templates); })
-      .catch(() => {});
+      .then((r) => { if (!cancelled){setTemplates(r.templates);setTemplateLoadError(false);} })
+      .catch(() => {if(!cancelled)setTemplateLoadError(true);});
     return () => { cancelled = true; loadSequence.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meetingId,lifetime.viewerId,lifetime.available]);
@@ -278,32 +280,24 @@ function MeetingDetailPage() {
                 Agenda & Checklist
               </h2>
               <div className="flex flex-wrap items-center gap-2 print:hidden">
-                {templates.length > 0 ? (
+                {templateLoadError ? <div role="alert" className="text-sm">Templates could not be loaded.<Button variant="outline" onClick={()=>void reload()}>Reload Templates</Button></div> : templates.length > 0 ? (
                   <div className="flex items-center gap-1">
                     <select
                       aria-label="Apply template"
                       defaultValue=""
-                      disabled={applying}
+                      disabled={applying||meeting.status!=="upcoming"}
                       onChange={async (e) => {
                         const tplId = e.target.value;
                         e.currentTarget.value = "";
                         if (!tplId) return;
-                        setApplying(true);
-                        try {
-                          const r = await applyTpl({
-                            data: { meeting_id: meeting.id, template_id: tplId },
-                          });
-                          toast.success(
-                            `Added ${r.inserted} item${r.inserted === 1 ? "" : "s"}` +
-                              (r.goalsAdded ? ` · ${r.goalsAdded} goal review${r.goalsAdded === 1 ? "" : "s"}` : "") +
-                              (r.complianceAdded ? ` · ${r.complianceAdded} compliance` : ""),
-                          );
-                          await reload();
-                        } catch (err) {
-                          toast.error(err instanceof Error ? err.message : "Couldn't apply template.");
-                        } finally {
-                          setApplying(false);
-                        }
+                        const selected=templates.find(t=>t.id===tplId);
+                        if(!selected||!canEdit||!lifetime.begin())return;
+                        setApplying(true);setSaving(true);setWriteError(null);
+                        try{const result=await applyTpl({data:{meeting_id:meeting.id,student_id:meeting.student_id,expected_updated_at:meeting.updated_at,expected_viewer_id:lifetime.viewerId,template_id:tplId,template_updated_at:selected.updated_at}});
+                          if(!lifetime.current())return;setMeeting(current=>current?.id===meeting.id?{...current,updated_at:result.meeting.updated_at}:current);toast.success(`Added ${result.inserted} agenda items.`);await reload();
+                        }catch{if(lifetime.current()){lifetime.markUncertain();setWriteError('The template application could not be confirmed. Reload the saved meeting before trying again.');}}
+                        finally{lifetime.finish();if(lifetime.current()){setApplying(false);setSaving(false);}}
+
                       }}
                       className="rounded-md border bg-background px-2 py-1.5 text-xs"
                     >

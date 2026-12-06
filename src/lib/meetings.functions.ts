@@ -1,4 +1,4 @@
-import {readSavedMeeting} from "./meeting-reader.server";
+import {readSavedMeeting,readMeetingList} from "./meeting-reader.server";
 import {meetingIntentSchema,writeMeeting,createMeetingAtomic,resolveMeetingCreation} from "./meeting-save-boundary.server";
 import {completeMeetingAtomically,saveMeetingFields} from "./meeting-writes.server";
 import {viewerIntentSchema,assertExpectedViewer} from "./viewer-intent";
@@ -63,25 +63,9 @@ export type ActionItem = {
   updated_at: string;
 };
 
-export const listMeetings = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ student_id: z.string().uuid().optional(),...viewerIntentSchema.shape }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    assertExpectedViewer(data,context.userId);
-    const { supabase } = context;
-    let q = supabase
-      .from("meetings")
-      .select("*")
-      .order("scheduled_at", { ascending: false, nullsFirst: false });
-    if (data.student_id) q = q.eq("student_id", data.student_id);
-    const { data: rows, error } = await q;
-    if (error) {
-      throw new Error("Meetings could not be loaded. Please try again.");
-    }
-    return { meetings: (rows ?? []) as Meeting[] };
-  });
+export const listMeetings=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+ .validator((i:unknown)=>z.object({student_id:z.string().uuid().optional(),...viewerIntentSchema.shape}).parse(i))
+ .handler(async({data,context})=>({meetings:await readMeetingList(context.supabase,context.userId,data)as unknown as Meeting[]}));
 
 export const getMeeting=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .validator((i:unknown)=>z.object({id:z.string().uuid(),...viewerIntentSchema.shape}).parse(i))

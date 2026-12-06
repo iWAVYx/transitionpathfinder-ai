@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: parent: template creation uses declared catalog role
+ok 1 - parent: template creation uses declared catalog role
+  ---
+  duration_ms: 48.780625
+  type: 'test'
+  ...
+# Subtest: case_manager: template creation uses declared catalog role
+ok 2 - case_manager: template creation uses declared catalog role
+  ---
+  duration_ms: 26.131507
+  type: 'test'
+  ...
+# Subtest: student: template creation uses declared catalog role
+ok 3 - student: template creation uses declared catalog role
+  ---
+  duration_ms: 24.15475
+  type: 'test'
+  ...
+# Subtest: school_admin: template creation uses declared catalog role
+ok 4 - school_admin: template creation uses declared catalog role
+  ---
+  duration_ms: 24.467205
+  type: 'test'
+  ...
+# Subtest: district_admin: template creation uses declared catalog role
+ok 5 - district_admin: template creation uses declared catalog role
+  ---
+  duration_ms: 25.402726
+  type: 'test'
+  ...
+# Subtest: admin: template creation uses declared catalog role
+ok 6 - admin: template creation uses declared catalog role
+  ---
+  duration_ms: 25.933429
+  type: 'test'
+  ...
+# Subtest: partner: template creation uses declared catalog role
+ok 7 - partner: template creation uses declared catalog role
+  ---
+  duration_ms: 23.152835
+  type: 'test'
+  ...
+# Subtest: meta: own template confirms result and stale repeat is rejected
+ok 8 - meta: own template confirms result and stale repeat is rejected
+  ---
+  duration_ms: 26.712508
+  type: 'test'
+  ...
+# Subtest: meta: non-owner shared-library reader cannot write
+ok 9 - meta: non-owner shared-library reader cannot write
+  ---
+  duration_ms: 31.779906
+  type: 'test'
+  ...
+# Subtest: delete: own template confirms result and stale repeat is rejected
+ok 10 - delete: own template confirms result and stale repeat is rejected
+  ---
+  duration_ms: 27.61492
+  type: 'test'
+  ...
+# Subtest: delete: non-owner shared-library reader cannot write
+ok 11 - delete: non-owner shared-library reader cannot write
+  ---
+  duration_ms: 29.347511
+  type: 'test'
+  ...
+# Subtest: item_add: own template confirms result and stale repeat is rejected
+ok 12 - item_add: own template confirms result and stale repeat is rejected
+  ---
+  duration_ms: 26.983081
+  type: 'test'
+  ...
+# Subtest: item_add: non-owner shared-library reader cannot write
+ok 13 - item_add: non-owner shared-library reader cannot write
+  ---
+  duration_ms: 33.378219
+  type: 'test'
+  ...
+# Subtest: item_edit: own template confirms result and stale repeat is rejected
+ok 14 - item_edit: own template confirms result and stale repeat is rejected
+  ---
+  duration_ms: 26.531412
+  type: 'test'
+  ...
+# Subtest: item_edit: non-owner shared-library reader cannot write
+ok 15 - item_edit: non-owner shared-library reader cannot write
+  ---
+  duration_ms: 30.277969
+  type: 'test'
+  ...
+# Subtest: item_delete: own template confirms result and stale repeat is rejected
+ok 16 - item_delete: own template confirms result and stale repeat is rejected
+  ---
+  duration_ms: 26.001608
+  type: 'test'
+  ...
+# Subtest: item_delete: non-owner shared-library reader cannot write
+ok 17 - item_delete: non-owner shared-library reader cannot write
+  ---
+  duration_ms: 29.678215
+  type: 'test'
+  ...
+# Subtest: parent: application requires explicit student editing access
+ok 18 - parent: application requires explicit student editing access
+  ---
+  duration_ms: 29.191269
+  type: 'test'
+  ...
+# Subtest: case_manager: application requires explicit student editing access
+ok 19 - case_manager: application requires explicit student editing access
+  ---
+  duration_ms: 28.024978
+  type: 'test'
+  ...
+# Subtest: student: application requires explicit student editing access
+ok 20 - student: application requires explicit student editing access
+  ---
+  duration_ms: 31.665498
+  type: 'test'
+  ...
+# Subtest: school_admin: application requires explicit student editing access
+ok 21 - school_admin: application requires explicit student editing access
+  ---
+  duration_ms: 29.698378
+  type: 'test'
+  ...
+# Subtest: district_admin: application requires explicit student editing access
+ok 22 - district_admin: application requires explicit student editing access
+  ---
+  duration_ms: 28.631819
+  type: 'test'
+  ...
+# Subtest: admin: application requires explicit student editing access
+ok 23 - admin: application requires explicit student editing access
+  ---
+  duration_ms: 29.288631
+  type: 'test'
+  ...
+# Subtest: partner: application requires explicit student editing access
+ok 24 - partner: application requires explicit student editing access
+  ---
+  duration_ms: 25.900257
+  type: 'test'
+  ...
+# Subtest: all active goals beyond the old 20-row limit are included
+ok 25 - all active goals beyond the old 20-row limit are included
+  ---
+  duration_ms: 33.977887
+  type: 'test'
+  ...
+# Subtest: a private foreign template cannot be applied even to an owned student
+ok 26 - a private foreign template cannot be applied even to an owned student
+  ---
+  duration_ms: 31.331841
+  type: 'test'
+  ...
+# Subtest: Owner catalog rights never grant student meeting access
+ok 27 - Owner catalog rights never grant student meeting access
+  ---
+  duration_ms: 30.112978
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meetings writes are retired
+ok 28 - authenticated: raw meetings writes are retired
+  ---
+  duration_ms: 10.284913
+  type: 'test'
+  ...
+# Subtest: service_role: raw meetings writes are retired
+ok 29 - service_role: raw meetings writes are retired
+  ---
+  duration_ms: 9.921959
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meeting_agenda_items writes are retired
+ok 30 - authenticated: raw meeting_agenda_items writes are retired
+  ---
+  duration_ms: 10.438847
+  type: 'test'
+  ...
+# Subtest: service_role: raw meeting_agenda_items writes are retired
+ok 31 - service_role: raw meeting_agenda_items writes are retired
+  ---
+  duration_ms: 9.901188
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meeting_questions writes are retired
+ok 32 - authenticated: raw meeting_questions writes are retired
+  ---
+  duration_ms: 10.306664
+  type: 'test'
+  ...
+# Subtest: service_role: raw meeting_questions writes are retired
+ok 33 - service_role: raw meeting_questions writes are retired
+  ---
+  duration_ms: 9.34978
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meeting_action_items writes are retired
+ok 34 - authenticated: raw meeting_action_items writes are retired
+  ---
+  duration_ms: 10.584773
+  type: 'test'
+  ...
+# Subtest: service_role: raw meeting_action_items writes are retired
+ok 35 - service_role: raw meeting_action_items writes are retired
+  ---
+  duration_ms: 9.744765
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meeting_templates writes are retired
+ok 36 - authenticated: raw meeting_templates writes are retired
+  ---
+  duration_ms: 9.226759
+  type: 'test'
+  ...
+# Subtest: service_role: raw meeting_templates writes are retired
+ok 37 - service_role: raw meeting_templates writes are retired
+  ---
+  duration_ms: 9.364572
+  type: 'test'
+  ...
+# Subtest: authenticated: raw meeting_template_items writes are retired
+ok 38 - authenticated: raw meeting_template_items writes are retired
+  ---
+  duration_ms: 10.959151
+  type: 'test'
+  ...
+# Subtest: service_role: raw meeting_template_items writes are retired
+ok 39 - service_role: raw meeting_template_items writes are retired
+  ---
+  duration_ms: 10.851687
+  type: 'test'
+  ...
+# Subtest: template referenced by saved meeting cannot be deleted
+ok 40 - template referenced by saved meeting cannot be deleted
+  ---
+  duration_ms: 30.39579
+  type: 'test'
+  ...
+# Subtest: creation outcome checks do not repeat creation and cancelled identities stay closed
+ok 41 - creation outcome checks do not repeat creation and cancelled identities stay closed
+  ---
+  duration_ms: 29.682767
+  type: 'test'
+  ...
+# Subtest: application holds template snapshot against concurrent editing
+ok 42 - application holds template snapshot against concurrent editing
+  ---
+  duration_ms: 67.496043
+  type: 'test'
+  ...
+# Subtest: application rolls back all rows and meeting revision on suppressed insert
+ok 43 - application rolls back all rows and meeting revision on suppressed insert
+  ---
+  duration_ms: 34.506676
+  type: 'test'
+  ...
+# Subtest: normal meeting creation, edits and completion still work after raw grants are retired
+ok 44 - normal meeting creation, edits and completion still work after raw grants are retired
+  ---
+  duration_ms: 33.417956
+  type: 'test'
+  ...
+# Subtest: item_edit: wrong template parent is rejected
+ok 45 - item_edit: wrong template parent is rejected
+  ---
+  duration_ms: 32.561599
+  type: 'test'
+  ...
+# Subtest: item_delete: wrong template parent is rejected
+ok 46 - item_delete: wrong template parent is rejected
+  ---
+  duration_ms: 27.925174
+  type: 'test'
+  ...
+# Subtest: a newer template version cannot be applied using old selection
+ok 47 - a newer template version cannot be applied using old selection
+  ---
+  duration_ms: 27.439454
+  type: 'test'
+  ...
+# Subtest: role changes wait for a template creation transaction
+ok 48 - role changes wait for a template creation transaction
+  ---
+  duration_ms: 61.684203
+  type: 'test'
+  ...
+# Subtest: unknown creation outcome waits for rollback and permanently cancels the old identity
+ok 49 - unknown creation outcome waits for rollback and permanently cancels the old identity
+  ---
+  duration_ms: 62.55003
+  type: 'test'
+  ...
+# Subtest: the bounded meeting-table writer catalogue contains only reviewed RPCs
+ok 50 - the bounded meeting-table writer catalogue contains only reviewed RPCs
+  ---
+  duration_ms: 63.512522
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1462.375332

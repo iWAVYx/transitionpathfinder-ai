@@ -1,3 +1,6 @@
+import {useAuth} from "@/hooks/use-auth";
+import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
+import {beginP3,pendingP3,confirmP3} from "@/lib/membership-sharing-pending";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,6 +21,7 @@ import {
   listMeetingTemplates,
   getMeetingTemplate,
   createMeetingTemplate,
+  checkTemplateCreation,
   updateMeetingTemplate,
   deleteMeetingTemplate,
   upsertTemplateItem,
@@ -59,6 +63,7 @@ const COMPLIANCE_KEYS = [
 ];
 
 function Page() {
+  const {user}=useAuth();
   return (
     <RoleGuard path="/meeting-templates" allow={["educator", "admin"]}>
       <SiteShell>
@@ -69,7 +74,7 @@ function Page() {
             title="Meeting Templates"
             description="Build reusable PPT/IEP agendas and checklists. Apply them to any meeting to auto-pull in that student's transition goals and Connecticut compliance milestones."
           />
-          <Body />
+          <Body key={user?.id??"signed-out"}/>
         </PageContainer>
       </SiteShell>
     </RoleGuard>
@@ -77,6 +82,13 @@ function Page() {
 }
 
 function Body() {
+  const scope=usePlanningLifetime('template-library');
+  const check=useServerFn(checkTemplateCreation);
+  const [pending,setPending]=useState<string|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const pendingKey=`tf:template-create:${scope.viewerId}`;
+
   const list = useServerFn(listMeetingTemplates);
   const create = useServerFn(createMeetingTemplate);
 
@@ -84,29 +96,16 @@ function Body() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
 
-  const reload = () =>
-    list()
-      .then((r) => setTemplates(r.templates))
-      .catch((e) => toast.error(e instanceof Error ? e.message : "Couldn't load templates."));
-
-  useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newName.trim()) return;
-    try {
-      const { template } = await create({ data: { name: newName.trim(), kind: "PPT", is_shared: true } });
-      setNewName("");
-      await reload();
-      setSelectedId(template.id);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't create template.");
-    }
+  async function reload(){const sequence=scope.nextRead();try{const r=await list();if(scope.currentRead(sequence)){setTemplates(r.templates);setError(null);}}catch{if(scope.currentRead(sequence))setError('The template library could not be loaded. Please try again.');}}
+  useEffect(()=>{if(!scope.available)return;try{setPending(pendingP3(pendingKey));}catch{setError('This browser cannot track template saves safely.');}void reload();},[scope.viewerId,scope.available]);
+  async function handleCreate(e:React.FormEvent){e.preventDefault();if(!newName.trim()||pending||error||!scope.begin())return;setBusy(true);
+    try{const request_id=beginP3(pendingKey);setPending(request_id);const {template}=await create({data:{request_id,expected_viewer_id:scope.viewerId,name:newName.trim(),kind:'PPT',is_shared:true}});if(!scope.current())return;confirmP3(pendingKey,request_id,template.id);if(pendingP3(pendingKey))throw Error();setPending(null);setNewName('');await reload();if(scope.current())setSelectedId(template.id);
+    }catch{if(scope.current()){scope.markUncertain();setError('The template save could not be confirmed. Check saved templates before trying again.');}}
+    finally{scope.finish();if(scope.current())setBusy(false);}
   }
+  async function checkPending(){if(!pending||busy||!scope.current())return;setBusy(true);try{const result=await check({data:{request_id:pending,expected_viewer_id:scope.viewerId}});if(!scope.current())return;confirmP3(pendingKey,pending,result.request_id);if(pendingP3(pendingKey))throw Error();setPending(null);scope.confirmRead();await reload();if(result.state==='committed'&&scope.current())setNewName('');}catch{if(scope.current())setError('The earlier template could not be checked. Please try again.');}finally{if(scope.current())setBusy(false);}}
 
+  if (templates === null && error) return <div role="alert">{error}<Button onClick={()=>void reload()}>Reload Templates</Button></div>;
   if (templates === null) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -118,18 +117,21 @@ function Body() {
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <aside className="space-y-4">
+        {error&&<div role="alert">{error}<Button variant="outline" onClick={()=>void reload()}>Reload Templates</Button></div>}
+        {pending&&<Button disabled={busy} onClick={()=>void checkPending()}>Check Saved Templates</Button>}
         <form onSubmit={handleCreate} className="rounded-2xl border bg-card p-4 shadow-soft">
           <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             New template
           </label>
           <div className="mt-2 flex gap-2">
             <Input
+              disabled={busy||!!pending||!!error||scope.uncertain}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Age 14 Transition PPT"
               maxLength={120}
             />
-            <Button type="submit" size="icon" aria-label="Create template">
+            <Button disabled={busy||!!pending||!!error||scope.uncertain} type="submit" size="icon" aria-label="Create template">
               <Plus className="h-4 w-4" />
             </Button>
           </div>
@@ -152,7 +154,7 @@ function Body() {
                     <p className="font-medium">{t.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {t.kind}
-                      {t.recommended_band ? ` · ${t.recommended_band}` : ""}
+                      {t.recommended_band ? ` · ${BANDS.find(b=>b.value===t.recommended_band)?.label??t.recommended_band.replace(/_/g," ")}` : ""}
                       {t.is_shared ? "" : " · Private"}
                     </p>
                   </button>
@@ -189,6 +191,10 @@ function Editor({
   onDeleted: () => void;
   onSaved: () => void;
 }) {
+  const scope=usePlanningLifetime(templateId);
+  const [error,setError]=useState<string|null>(null);
+  const [canEdit,setCanEdit]=useState(false);
+  const [reset,setReset]=useState(0);
   const get = useServerFn(getMeetingTemplate);
   const update = useServerFn(updateMeetingTemplate);
   const del = useServerFn(deleteMeetingTemplate);
@@ -199,50 +205,18 @@ function Editor({
   const [items, setItems] = useState<MeetingTemplateItem[]>([]);
   const [busy, setBusy] = useState(false);
 
-  const reload = () =>
-    get({ data: { id: templateId } }).then((r) => {
-      setTemplate(r.template);
-      setItems(r.items);
-    });
-
-  useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templateId]);
-
-  if (!template) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-      </p>
-    );
-  }
-
-  async function saveMeta(patch: Partial<MeetingTemplate>) {
-    setTemplate({ ...template!, ...patch });
-    try {
-      await update({ data: { id: template!.id, ...patch } as never });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Save failed.");
-    }
-  }
-
-  async function handleDelete() {
-    if (!confirm(`Delete template "${template!.name}"? This can't be undone.`)) return;
-    setBusy(true);
-    try {
-      await del({ data: { id: template!.id } });
-      toast.success("Template deleted.");
-      onDeleted();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Delete failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
+  async function reload(){const sequence=scope.nextRead();try{const r=await get({data:{id:templateId,expected_viewer_id:scope.viewerId}});if(!scope.currentRead(sequence))return;setTemplate(r.template);setItems(r.items);setCanEdit(r.canEdit===true);setError(null);scope.confirmRead();}catch{if(scope.currentRead(sequence)){setCanEdit(false);setError('The saved template could not be loaded. Please reload.');}}}
+  useEffect(()=>{void reload();},[templateId,scope.viewerId]);
+  async function runWrite(fn:(input:any)=>Promise<any>,patch:Record<string,unknown>){if(!template||!canEdit||!scope.begin())return false;setBusy(true);setError(null);try{const result=await fn({data:{...patch,template_id:template.id,expected_updated_at:template.updated_at,expected_viewer_id:scope.viewerId}});if(!scope.current())return false;setTemplate(result.template);if(fn===del){onDeleted();return true;}await reload();if(scope.current())onSaved();return true;}catch{if(scope.current()){scope.markUncertain();setError('The template change could not be confirmed. Reload the saved template before trying again.');}return false;}finally{scope.finish();if(scope.current())setBusy(false);}}
+  if(!template)return <div>{error?<div role="alert">{error}<Button onClick={()=>void reload()}>Reload Template</Button></div>:<p>Loading template…</p>}</div>;
+  async function saveMeta(patch:Partial<MeetingTemplate>){if(!template)return;setTemplate({...template,...patch});await runWrite(update,{...patch,id:template.id});}
+  async function handleDelete(){if(!template||!confirm(`Delete template "${template.name}"? Saved meeting references may prevent deletion.`))return;await runWrite(del,{id:template.id});}
 
   return (
     <div className="space-y-6">
+      {error&&<div role="alert">{error}<Button onClick={()=>{setReset(v=>v+1);void reload();}}>Reload Saved Template And Discard Unsaved Changes</Button></div>}
+      {!canEdit&&!error&&<p className="text-sm text-muted-foreground">This shared template is read-only. You can apply it to a meeting you can edit.</p>}
+      <fieldset disabled={busy||scope.uncertain||!canEdit} className="min-w-0 space-y-6 border-0 p-0">
       <div className="rounded-2xl border bg-card p-5 shadow-soft">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex-1">
@@ -291,8 +265,8 @@ function Editor({
               onChange={(e) => saveMeta({ is_shared: e.target.value === "shared" })}
               className="mt-1 w-full rounded-md border bg-background px-2 py-2 text-sm"
             >
-              <option value="shared">Shared with all educators</option>
-              <option value="private">Private (only me)</option>
+              <option value="shared">Shared Template Library</option>
+              <option value="private">Private Template</option>
             </select>
           </label>
         </div>
@@ -318,43 +292,20 @@ function Editor({
         <ul className="space-y-2">
           {items.map((it, i) => (
             <ItemRow
-              key={it.id}
+              key={`${it.id}:${reset}`}
               item={it}
               index={i}
-              onSave={async (patch) => {
-                try {
-                  await upsertItem({ data: { ...patch, id: it.id, template_id: templateId } });
-                  await reload();
-                  onSaved();
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Save failed.");
-                }
-              }}
-              onDelete={async () => {
-                try {
-                  await delItem({ data: { id: it.id } });
-                  await reload();
-                  onSaved();
-                } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Delete failed.");
-                }
-              }}
+              onSave={async(patch)=>{await runWrite(upsertItem,{...patch,id:it.id});}}
+              onDelete={async()=>{await runWrite(delItem,{id:it.id});}}
             />
           ))}
         </ul>
 
         <NewItemForm
-          onAdd={async (payload) => {
-            try {
-              await upsertItem({ data: { ...payload, template_id: templateId } });
-              await reload();
-              onSaved();
-            } catch (e) {
-              toast.error(e instanceof Error ? e.message : "Add failed.");
-            }
-          }}
+          onAdd={async(payload)=>runWrite(upsertItem,{...payload,request_id:crypto.randomUUID()})}
         />
       </Section>
+      </fieldset>
     </div>
   );
 }
@@ -380,6 +331,7 @@ function ItemRow({
   const [linksTo, setLinksTo] = useState(item.links_to);
   const [complianceKey, setComplianceKey] = useState(item.compliance_key ?? "");
 
+  useEffect(()=>{setTitle(item.title);setNotes(item.notes??'');setLinksTo(item.links_to);setComplianceKey(item.compliance_key??'');},[item.title,item.notes,item.links_to,item.compliance_key]);
   const dirty =
     title !== item.title ||
     (notes || "") !== (item.notes || "") ||
@@ -475,7 +427,7 @@ function NewItemForm({
     notes: string | null;
     links_to: "custom" | "goal" | "compliance";
     compliance_key: string | null;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
 }) {
   const [title, setTitle] = useState("");
   const [linksTo, setLinksTo] = useState<"custom" | "goal" | "compliance">("custom");
@@ -487,12 +439,13 @@ function NewItemForm({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!title.trim()) return;
-        await onAdd({
+        const saved=await onAdd({
           title: title.trim(),
           notes: null,
           links_to: linksTo,
           compliance_key: linksTo === "compliance" ? complianceKey || null : null,
         });
+        if(!saved)return;
         setTitle("");
         setLinksTo("custom");
         setComplianceKey("");

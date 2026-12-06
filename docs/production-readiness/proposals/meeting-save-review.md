@@ -1,6 +1,28 @@
 # Meeting Save Review — Fixed R1 Scope
 
-## Completed December 5 — Source and Disposable Database Verification
+## Completed December 5 — Templates, Application and Bounded Meeting Read/Write Review
+
+- [x] `createMeetingTemplate`
+- [x] `updateMeetingTemplate`
+- [x] `deleteMeetingTemplate`
+- [x] `upsertTemplateItem`
+- [x] `deleteTemplateItem`
+- [x] `applyMeetingTemplate`
+
+- [x] Metadata, item saves/removal and deletion require exact actor/template identity and loaded template revision, confirm actual results, hold current role/ownership proof and serialize against application. Canonical Educator (`case_manager`) creation is supported alongside the retained educator/admin roles. Shared-library readers cannot edit another creator's template unless they have the existing platform-admin catalog permission; that permission never grants private student access.
+- [x] Template creation has an opaque refresh-safe request and read-only outcome reconciliation; late/cancelled requests cannot silently create again. Failed metadata/item saves retain drafts; departed-account results cannot restore another account's form. Used templates cannot be deleted while saved meeting references remain; the UI explains that references can prevent removal. Existing compliance wording is retained, not replaced with new legal guidance.
+- [x] Application holds explicit student editing authority plus the loaded meeting and template versions. Template items, all active goals (including more than the old 20-row cap), existing compliance entries and parent revision commit together or roll back. Concurrent edits and completion cannot produce a silent partial application or stale success.
+- [x] Complete counted template lists/details and meeting lists reject partial/duplicate/foreign/changing data and visible read failures. Shared read-only templates do not expose editable controls; existing read-only meeting export remains available. Demo samples stay independent and inert.
+- [x] Direct INSERT/UPDATE/DELETE/TRUNCATE on the six bounded tables is retired for anonymous, authenticated and service roles, with column-grant checks. The live disposable routine catalogue finds only the five reviewed meeting/template writers. Existing normal meeting creation/edit/completion still works through reviewed RPCs. `meeting_prep_items`, channel/calendar writers and bulk goal paths are explicitly outside this completed boundary and remain tracked under R1.
+- [x] **7,389 unit tests / 440 files**, TypeScript and the environment-file-free staging build pass. **50 new native cases** and the complete **225 canonical + 41 prior controls + 24 separate review drafts** pass, retaining earlier meeting proofs. Native cases include all seven roles, private-template/Owner student-access denial, stale/foreign saves, all active goals, reference-preserving deletion, raw-write denial, recovery/role/template lock waits, rollback and normal-RPC compatibility.
+
+[Evidence](../evidence/meeting-template-boundary-2026-12-05.json) · [Native cases](../evidence/meeting-template-boundary-2026-12-05.tap).
+
+**Meeting-specific R1 source/disposable review is complete for the named normal and template endpoints, their shared screens/readers and six-table direct-write boundary.** R1 overall remains open for channel action/calendar mirrors, extracted-goal bulk saves and recommendation calendar/PPT writers. Draft24 and all affected callers must be included in the same R3 package; the new direct-write restrictions make source/schema coupling mandatory. Exact target preflight, receipt retention/account erasure, canonical/ledger promotion and hosted acceptance remain R3–R5 concerns. No hosted migration, deployment, publication, records, AI call, main merge or production access.
+
+
+
+## Prior Normal-Endpoint Batch — December 5, Source/Disposable
 
 - [x] `createMeeting`
 - [x] `updateMeeting`
@@ -21,10 +43,10 @@
 
 [Evidence](../evidence/meeting-save-boundary-2026-12-05.json) · [Native cases](../evidence/meeting-save-boundary-2026-12-05.tap).
 
-## Remaining Meeting Items Within Existing R1
+## Prior Meeting Items — Now Closed by the Template Batch Above
 
-- [ ] Template creation/edit/delete, template-item saves/removal and template application (six write endpoints), including truthful complete template reads. These are existing paths, not new features.
-- [ ] Final raw/trusted/composed meeting-writer disposition and retirement. Raw table writes are not revoked by draft23; do not treat the normal endpoint proof as closing every bypass or template writer. Retain the previously noted meeting-list pagination/complete-read disposition.
+- [x] Template creation/edit/delete, template-item saves/removal and template application (six write endpoints), including truthful complete template reads.
+- [x] Bounded raw meeting-table writer retirement, retained reviewed-RPC compatibility, and meeting-list pagination/complete reads are verified in draft24. Draft23 alone did not provide that closure.
 
 The already-reviewed completion transaction is retained, not reopened. Draft23 and these callers must be packaged together under R3; no source-only deployment. Receipt retention/account-erasure and exact target/canonical preflight remain package concerns. The sequence above is disposable verification, not a production migration count. R1 overall and R2–R7 remain open; no hosted migration, records, AI calls, deployment, publication, main merge or production action.
 

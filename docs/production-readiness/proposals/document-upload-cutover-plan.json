@@ -1012,15 +1012,15 @@
     },
     {
       "path": "docs/production-readiness/proposals/meeting-save-review.md",
-      "sha256": "d4bb068952ee99b4fc60318a0bad5c40607710e7e7b3c9f77a4f008179b7b1ec"
+      "sha256": "0e051c27ecd27b7971966abfa9472f5364e2e38556ccdabf05b0a5543e1c3f93"
     },
     {
       "path": "src/lib/meetings.functions.ts",
-      "sha256": "d52ff247130d760c52400d5552f5a3d1810f2c8c9942a29e3521436ab984276c"
+      "sha256": "92231032ff7d2c801529075432eb9082931c2660d6d6d64749af96c7cc336e63"
     },
     {
       "path": "src/routes/_authenticated/meetings.$meetingId.tsx",
-      "sha256": "bc9d58e85381df0cf7ec5df5b89b661ce1b72b62e344f62b569a7a660cf3edc3"
+      "sha256": "b955a82f04e454601ca536eb37e599673fffd310a6344af37eb5bd34248206ad"
     },
     {
       "path": "tests/unit/meeting-document-context.test.tsx",
@@ -1192,7 +1192,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "2619c37d242dfbde9d837fdeb56e06e8fcf34fd69e2aa999026de78d5dd89199"
+      "sha256": "4aecc63070ae4d7ef1d0ceeb642ac59995973c9a321c88199969d754a5ddfc1e"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "1bebb237c4463560d0fe9aeef8d36fd6462dc937b6fc05be540b680d348d97ce"
+      "sha256": "cf661a48a224d168aec2d1f797ba0c340a1f45747cadb63792dd7a6518815f59"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,11 +1332,11 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "670ccaccea24fd7d4a7c7fdca341be97cc7bb45f8487c3376551fe60634d3006"
+      "sha256": "9f2a5fba63edbd6aab0638a3a99bb37b72b23e9226e8b2022f3c3c2ead4f0774"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
-      "sha256": "c5cd1c2f934d8856deda11608171b066458c4ba215ecb32ec49ce468e7ce95d5"
+      "sha256": "a5c44a281299f37a7244bc3b34593efabc54c5044d3d9e7cb46986877c115fd6"
     },
     {
       "path": "src/routes/_authenticated/meetings.tsx",
@@ -1348,7 +1348,7 @@
     },
     {
       "path": "src/lib/meeting-reader.server.ts",
-      "sha256": "6593867bf6d2d5a820f5b1d1ad8b7f91fb48bc08962bfc841a766c2f66314b71"
+      "sha256": "248c8a49be5e8cce2d52064806009638baa946b68b68679ae7dadfdf007d1782"
     },
     {
       "path": "src/lib/meeting-save-boundary.server.ts",
@@ -1364,7 +1364,7 @@
     },
     {
       "path": "tests/unit/meeting-reader-safety.test.ts",
-      "sha256": "e96a7bf889ad8d7e7dacdbaafe2dd047db3d68be4f2e9ae932515c3a299c71a2"
+      "sha256": "60b54aa233dd3d062e81987cb95ca0a8b608f91562899c6893c8b60ead99f2a0"
     },
     {
       "path": "tests/unit/meeting-save-boundary.test.ts",
@@ -1389,6 +1389,50 @@
     {
       "path": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.tap",
       "sha256": "b910510a16e74a9f0dd5230d84eadb52660941ec31ca468620ec297090ebdf9d"
+    },
+    {
+      "path": "src/routes/_authenticated/meeting-templates.tsx",
+      "sha256": "60728aa188a76e71fb323517384ab506ea7e0fee1c99ddbab1ec15bbd63304a4"
+    },
+    {
+      "path": "src/lib/meeting-template-boundary.server.ts",
+      "sha256": "5e2d5521e9d28c342a4ced03de8c1027c1e8a126bb843542f0c590df6e492802"
+    },
+    {
+      "path": "tests/unit/meeting-template-api.test.ts",
+      "sha256": "e5ee4d9c8c003c2f16dc7eac664162c98817aa97d060e9eef3880ee24209618c"
+    },
+    {
+      "path": "tests/unit/meeting-template-boundary.test.ts",
+      "sha256": "267b36fdd95c3358247abfb8150f79d21a003bd6feef51eecab58ac3a2caa9c6"
+    },
+    {
+      "path": "tests/unit/meeting-template-readers.test.ts",
+      "sha256": "7dc696a646e6d719cd7d5ed8997deffcaa55ff0ad42a9f9e688bedd06319eb3a"
+    },
+    {
+      "path": "tests/unit/meeting-template-ui.test.tsx",
+      "sha256": "e8d255f85a3c0fb079be006e0c4fa4aa59f37a59d0f91bc97a22b2e79d33f51f"
+    },
+    {
+      "path": "docs/database-proposals/meeting-template-boundary/template-saves.review.sql",
+      "sha256": "7802bd2aaa499f8db2bd5130e4d07e69d11be12fb5a9195fe465c2ad49ee7525"
+    },
+    {
+      "path": "tests/database/meeting-template-boundary-native.test.mjs",
+      "sha256": "508948c8ae7575bde21da3515f500f1a36bc6a2b778f6fa4106ebd8d673d5ae5"
+    },
+    {
+      "path": "tests/database/run-meeting-template-boundary-schema.mjs",
+      "sha256": "55237504a3afe0d72251b4843680ada7506f5947a39c8d27b00dd1871086f4ca"
+    },
+    {
+      "path": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.json",
+      "sha256": "10df201d0d8347cea5ed2ceb4a10e4ed362102bc9139f98ce08cb44ad61281cf"
+    },
+    {
+      "path": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.tap",
+      "sha256": "f1050b7227d61c0973f1e29d94b03d79ba72150be997688fdd469ab3335ca77d"
     }
   ],
   "batch": {
@@ -1991,17 +2035,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-05",
-    "checked_against_source": "working-tree-after-cadf897a67655ae88ca3ff46986612122908397a",
-    "evidence": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.json",
-    "declared_entries_checked": 346,
+    "checked_against_source": "working-tree-after-5db4caf5ffe0857236d4067accfde289406f8a5e",
+    "evidence": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.json",
+    "declared_entries_checked": 357,
     "corrected_entries": 0,
-    "added_entries": 14,
+    "added_entries": 11,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Current declared hashes and nine normal meeting-save endpoints only; template/raw writer review, full package and hosted acceptance remain open.",
-    "latest_component_evidence": "docs/production-readiness/evidence/meeting-save-boundary-2026-12-05.json"
+    "scope": "Current declared hashes and completed bounded meeting/template component; remaining channel/bulk-goal/recommendation writers, full package and hosted acceptance remain open.",
+    "latest_component_evidence": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.json"
   },
   "automatic_counted_worker_handoff_preparation": {
     "proposal": "docs/production-readiness/proposals/document-counted-summary-handoff.sql",
