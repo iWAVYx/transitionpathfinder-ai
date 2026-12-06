@@ -398,3 +398,11 @@ describe("actual shared promotion form with synthetic shell/transport", () => {
     expect(api.promote.mock.calls[0][0].data.due_at).toMatch(/^2026-/);
   });
 });
+
+it("does not automatically repeat promotion after an uncertain response", async () => {
+  client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: 3, retryDelay: 0 } });
+  api.promote.mockRejectedValue(new Error("uncertain save"));
+  render(view()); await ready(); submit();
+  await screen.findByRole("alert");
+  expect(api.promote).toHaveBeenCalledOnce();
+});

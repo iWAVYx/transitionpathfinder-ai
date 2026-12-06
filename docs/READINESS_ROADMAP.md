@@ -1,5 +1,8 @@
 # TransitionForward — Readiness Roadmap
 
+**December 6 — R1 channel mirror caller safeguards:** linked task completion now uses the reviewed task transaction; returned task/calendar fields, conflicting links, canonical Dismissed state, dependent-view refresh and no automatic retries are checked. 7426 full-suite tests and 70 final UI checks pass with TypeScript and isolated build. **The channel group remains open** for composed writes, durable recovery and full database verification; no R1 group is claimed newly closed. [Completed and remaining subitems](production-readiness/proposals/channel-mirror-save-review.md). R2–R7 and deferred scope are unchanged.
+
+
 **December 5 — meeting-specific R1 source/disposable review completed:** six template write endpoints, complete template/meeting readers, refresh-safe creation and raw-write retirement for the six bounded meeting tables now join the verified nine normal meeting-save endpoints. Application copies all active goals and commits with agenda items and parent revision; failed or outdated saves cannot claim success. All **7,389 unit tests, 50 new native cases, TypeScript and isolated build** pass; full 225+41+24 sequence verified. [Completed meeting checklist](production-readiness/proposals/meeting-save-review.md). **Remaining R1:** channel action/calendar mirrors, extracted-goal bulk saves and recommendation calendar/PPT writers. R2–R7 and every retained/deferred roadmap item remain unchanged. No hosted changes.
 
 

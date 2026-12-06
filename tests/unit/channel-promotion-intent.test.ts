@@ -528,3 +528,54 @@ describe("complete assignee option reads", () => {
     ).toEqual({ options: [] });
   });
 });
+
+describe("mirror saved-field verification", () => {
+  it.each(["title", "description", "priority", "due_date", "assigned_to_user_id", "status"])(
+    "does not report a task created when %s differs",
+    async (field) => {
+      const taskQuery = q((v: any) => ({
+        data: { id: task, ...v.values, [field]: "changed" },
+        error: null,
+      }));
+      const result = await call(
+        { ...input, create_action_item: true },
+        db(...reads(), primary(), taskQuery),
+      );
+      expect(result.sync.action_item).toBe("unconfirmed");
+      expect(result.action_item_id).toBeNull();
+    },
+  );
+  it.each([
+    "title",
+    "detail",
+    "event_date",
+    "start_time",
+    "visibility",
+    "source_type",
+    "related_action_item_id",
+    "audience_roles",
+    "reminder_settings",
+  ])("does not report a calendar copy created when %s differs", async (field) => {
+    const calendar = q((v: any) => ({
+      data: { id: other, ...v.values, [field]: "changed" },
+      error: null,
+    }));
+    const result = await call(
+      { ...input, create_calendar_event: true, due_at: "2026-12-06T10:00:00Z" },
+      db(...reads(), primary(), calendar),
+    );
+    expect(result.sync.calendar).toBe("unconfirmed");
+    expect(result.calendar_event_id).toBeNull();
+  });
+  it("accepts the database time representation with seconds", async () => {
+    const calendar = q((v: any) => ({
+      data: { id: other, ...v.values, start_time: "10:00:00" },
+      error: null,
+    }));
+    const result = await call(
+      { ...input, create_calendar_event: true, due_at: "2026-12-06T10:00:00Z" },
+      db(...reads(), primary(), calendar, linked()),
+    );
+    expect(result.sync.calendar).toBe("created");
+  });
+});

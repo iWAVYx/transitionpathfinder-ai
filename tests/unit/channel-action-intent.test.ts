@@ -26,7 +26,7 @@ const id = "11111111-1111-4111-8111-111111111111",
   student = "33333333-3333-4333-8333-333333333333",
   linkedId = "44444444-4444-4444-8444-444444444444",
   other = "55555555-5555-4555-8555-555555555555",
-  viewer = "caller-viewer";
+  viewer = "66666666-6666-4666-8666-666666666666";
 function row(patch: any = {}) {
   return {
     id,
@@ -63,6 +63,30 @@ function q(result: any) {
 }
 function db(...queries: any[]) {
   return {
+    rpc: vi.fn(async (_name: string, args: any) => ({
+      error: null,
+      data: {
+        schema: "action-item-update-v1",
+        actor_id: viewer,
+        student_id: student,
+        action_id: linkedId,
+        expected_updated_at: args._expected_updated_at,
+        previous_status: "not_started",
+        changed: true,
+        row: {
+          id: linkedId,
+          student_id: student,
+          title: "Task",
+          category: "family",
+          status: args._patch.status,
+          updated_at: "2026-12-06T10:01:00Z",
+          pathway_report_id: null,
+        },
+        event_id: other,
+        stale_report_id: null,
+        inputs_stale_at: null,
+      },
+    })),
     from: vi.fn(() => {
       const next = queries.shift();
       if (!next) throw new Error("Unexpected query");
@@ -172,7 +196,7 @@ describe("action request scope and active context", () => {
   });
 });
 describe("confirmed lifecycle and assignment writes", () => {
-  it.each(["open", "in_progress", "resolved", "cancelled"])(
+  it.each(["open", "in_progress", "resolved", "dismissed"])(
     "confirms status=%s with completion attribution",
     async (status) => {
       const save = saved();
@@ -183,7 +207,7 @@ describe("confirmed lifecycle and assignment writes", () => {
       expect(save.eq).toHaveBeenCalledWith("status", "open");
       expect(save.is).toHaveBeenCalledWith("assignee_user_id", null);
       expect(save.patch.resolved_by).toBe(
-        ["resolved", "cancelled"].includes(status) ? viewer : null,
+        ["resolved", "dismissed"].includes(status) ? viewer : null,
       );
     },
   );
@@ -267,7 +291,15 @@ describe("confirmed lifecycle and assignment writes", () => {
 describe("linked student status outcomes", () => {
   it("updates only the link matching the verified channel student", async () => {
     const previous = row({ metadata: { action_item_id: linkedId } }),
-      task = q({ data: { id: linkedId, student_id: student, status: "completed" }, error: null });
+      task = q({
+        data: {
+          id: linkedId,
+          student_id: student,
+          status: "not_started",
+          updated_at: "2026-12-06T10:00:00Z",
+        },
+        error: null,
+      });
     const result = await call(
       updateChannelAction,
       { ...intent, status: "resolved" },

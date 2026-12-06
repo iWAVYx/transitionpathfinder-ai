@@ -1,5 +1,8 @@
 # PR #211 — Fixed Production Release Scope
 
+**December 6 — R1 channel mirror caller safeguards:** linked task completion now uses the reviewed task transaction; returned task/calendar fields, conflicting links, canonical Dismissed state, dependent-view refresh and no automatic retries are checked. 7426 full-suite tests and 70 final UI checks pass with TypeScript and isolated build. **The channel group remains open** for composed writes, durable recovery and full database verification; no R1 group is claimed newly closed. [Completed and remaining subitems](proposals/channel-mirror-save-review.md). R2–R7 and deferred scope are unchanged.
+
+
 Reconciled November 21, 2026 against source `ca39df5700f183cf2bd865f63261fbfbacaf8df5` and the retained evidence. This is the current release decision checklist. Older workstream snapshots remain historical evidence, not additional independently counted blockers. No merge, deployment, migration, publication or production access is authorized by this document.
 
 ## Finish Line

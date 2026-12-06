@@ -82,6 +82,8 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
     if (!scope.isCurrent()) return;
     void qc.invalidateQueries({ queryKey: ["channel-actions"] });
     void qc.invalidateQueries({ queryKey: ["channel-tile-summary"] });
+    void qc.invalidateQueries({ queryKey: ["next-actions"] });
+    void qc.invalidateQueries({ queryKey: ["calendar-events"] });
   };
   type Change = { status: ActionStatus } | { assignee_user_id: string | null };
   type Request = {
@@ -91,6 +93,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
     beforeAssignee: string | null;
   };
   const update = useMutation({
+    retry: false,
     mutationFn: async (request: Request) => {
       if (!request.currentView()) throw new Error("Record changed.");
       const result = acknowledgement.parse(await updateFn({ data: request.data }));
@@ -163,7 +166,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={actionStatusVariant(action.status)}>
-              {action.status.replace("_", " ")}
+              {displayStatus(action.status)}
             </Badge>
             {action.priority && <Badge variant="outline">{action.priority}</Badge>}
             <span className="text-xs text-muted-foreground">in {action.channel_title}</span>
@@ -207,7 +210,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
             <SelectContent>
               {ACTION_STATUSES.map((s) => (
                 <SelectItem key={s} value={s} className="text-xs">
-                  {s.replace("_", " ")}
+                  {displayStatus(s)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -298,4 +301,11 @@ function formatWhen(value: string) {
     hour: "numeric",
     minute: "2-digit",
   });
+}
+
+function displayStatus(value: string) {
+  return value
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }

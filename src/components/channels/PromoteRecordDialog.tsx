@@ -154,6 +154,7 @@ function PromotionSession({
   const qc = useQueryClient();
   type Request = { data: Parameters<typeof promoteFn>[0]["data"]; currentView: () => boolean };
   const promoteMut = useMutation({
+    retry: false,
     mutationFn: async (request: Request) => {
       if (!request.currentView()) throw new Error("Conversation changed.");
       const result = promotionResult.parse(await promoteFn({ data: request.data }));

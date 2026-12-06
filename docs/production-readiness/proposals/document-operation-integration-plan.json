@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "cf661a48a224d168aec2d1f797ba0c340a1f45747cadb63792dd7a6518815f59"
+      "sha256": "536ea1c5cce927e91c0f075979a7329185f18cd7b85352b0c988d5c9da45c683"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "9f2a5fba63edbd6aab0638a3a99bb37b72b23e9226e8b2022f3c3c2ead4f0774"
+      "sha256": "b085dca8bbd0dc41b053b8288728b8901d65f22190c73a96f7923d211224e39f"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1408,6 +1408,50 @@
     {
       "path": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.tap",
       "sha256": "f1050b7227d61c0973f1e29d94b03d79ba72150be997688fdd469ab3335ca77d"
+    },
+    {
+      "path": "src/components/channels/ChannelActionCard.tsx",
+      "sha256": "07b933b9ba71ce6e9a5813b55323122f87707dbf59357db09eb1ff5c46b9fa7d"
+    },
+    {
+      "path": "src/components/channels/PromoteRecordDialog.tsx",
+      "sha256": "b4f3f84d2c3ccf1e653913dd06764dfa3a56fc620e524f95d1006ad74db56a01"
+    },
+    {
+      "path": "src/lib/channel-actions.functions.ts",
+      "sha256": "f4cc50fd127661aad0c397ee299c322f6a6472acede1be0f6be42519d28f6b6f"
+    },
+    {
+      "path": "tests/unit/channel-action-card.test.tsx",
+      "sha256": "2cd40a3fa4920c43110ee5f9be98eb15f01bd623248ec4dddde62c7a054d6cf5"
+    },
+    {
+      "path": "tests/unit/channel-action-intent.test.ts",
+      "sha256": "df13f7f431dd8be8d990659995da87be01e5e03479d28fd641c91a3c8590d40c"
+    },
+    {
+      "path": "tests/unit/channel-promotion-intent.test.ts",
+      "sha256": "85fff3ec374adf8e4bd451c27349ba51f7e3c602f63db1d2dfd6ddd99dca724d"
+    },
+    {
+      "path": "tests/unit/channel-promotion-session.test.tsx",
+      "sha256": "55fcc40ffb371ec1eab0d1db0d7785acf728701849209502b3c8536a3cae6dcf"
+    },
+    {
+      "path": "src/lib/channel-task-mirror.server.ts",
+      "sha256": "6eb6aa1cfdf09b514c7da5dc79c53c1bfce69ec4643ba423692a1c213dc75668"
+    },
+    {
+      "path": "tests/unit/channel-task-mirror.test.ts",
+      "sha256": "1bad7380d472cee73480a239f9320ff1fc97d7819b6695a4077bd8805e0c90fe"
+    },
+    {
+      "path": "docs/production-readiness/proposals/channel-mirror-save-review.md",
+      "sha256": "4d0dd37b85ea068746e224b4a683b000cb04b4e495edce014a05f55a060b9a74"
+    },
+    {
+      "path": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json",
+      "sha256": "f0c213f13d596c3c04ded6e0734cf206c353e9cc9980bd5d2b1fd00adf1e93fa"
     }
   ],
   "adapter_contract": {
@@ -2313,18 +2357,18 @@
     "verified_evidence": "docs/production-readiness/evidence/document-completion-marker-fence-verified-2026-11-13.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "checked_against_source": "working-tree-after-5db4caf5ffe0857236d4067accfde289406f8a5e",
-    "evidence": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.json",
-    "declared_entries_checked": 351,
+    "evidence": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json",
+    "declared_entries_checked": 362,
     "corrected_entries": 0,
     "added_entries": 11,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Current declared hashes and completed bounded meeting/template component; remaining channel/bulk-goal/recommendation writers, full package and hosted acceptance remain open.",
-    "latest_component_evidence": "docs/production-readiness/evidence/meeting-template-boundary-2026-12-05.json"
+    "scope": "Local channel mirror caller safeguards; channel group and R1 remain open for composed database writes/recovery/verification. No hosted authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json"
   },
   "manual_review_save_preparation": {
     "evidence": "docs/production-readiness/evidence/document-manual-review-save-local-2026-11-12.json",

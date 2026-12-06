@@ -6,6 +6,7 @@
 // membership (INSERT) and assignee/promoter/admin (UPDATE, DELETE).
 
 import { z } from "zod";
+import { synchronizeChannelTask } from "./channel-task-mirror.server";
 import { assertExpectedViewer, viewerIntentSchema } from "./viewer-intent";
 import { readReportPages, readReportBatches } from "./report-query-pages";
 import { createServerFn } from "@tanstack/react-start";
@@ -16,7 +17,7 @@ const uuid = z.string().uuid();
 export const RECORD_KINDS = ["action", "decision", "question", "feedback"] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
-export const ACTION_STATUSES = ["open", "in_progress", "resolved", "cancelled"] as const;
+export const ACTION_STATUSES = ["open", "in_progress", "resolved", "dismissed"] as const;
 export type ActionStatus = (typeof ACTION_STATUSES)[number];
 
 export const ACTION_PRIORITIES = ["low", "normal", "high", "urgent"] as const;
@@ -200,27 +201,31 @@ export const promoteMessageToAction = createServerFn({ method: "POST" })
       };
       sync.action_item = "unconfirmed";
       try {
+        const taskFields = {
+          student_id: channel.student_id,
+          title: titleFromBody,
+          description: data.resolution ?? null,
+          category: "family",
+          priority: priorityMap[pri] ?? "medium",
+          due_date: data.due_at ? new Date(data.due_at).toISOString().slice(0, 10) : null,
+          created_by_user_id: userId,
+          assigned_to_user_id: data.assignee_user_id ?? null,
+          status: "not_started",
+        };
         const { data: ai, error: aiErr } = await supabase
           .from("action_items")
-          .insert({
-            student_id: channel.student_id,
-            title: titleFromBody,
-            description: data.resolution ?? null,
-            category: "family",
-            priority: priorityMap[pri] ?? "medium",
-            due_date: data.due_at ? new Date(data.due_at).toISOString().slice(0, 10) : null,
-            created_by_user_id: userId,
-            assigned_to_user_id: data.assignee_user_id ?? null,
-            status: "not_started",
-          })
-          .select("id,student_id,created_by_user_id")
+          .insert(taskFields)
+          .select("*")
           .single();
         if (
           !aiErr &&
           ai &&
           uuid.safeParse(ai.id).success &&
           ai.student_id === channel.student_id &&
-          ai.created_by_user_id === userId
+          ai.created_by_user_id === userId &&
+          Object.entries(taskFields).every(
+            ([key, value]) => (ai as Record<string, unknown>)[key] === value,
+          )
         ) {
           sync.action_item = "created";
           actionItemId = ai.id as string;
@@ -237,32 +242,46 @@ export const promoteMessageToAction = createServerFn({ method: "POST" })
       sync.calendar = "unconfirmed";
       try {
         const dt = new Date(data.due_at);
+        const calendarFields = {
+          owner_user_id: userId,
+          student_id: channel.student_id,
+          title: titleFromBody,
+          detail: `From ${channel.title ?? "Transition Channel"}`,
+          event_date: dt.toISOString().slice(0, 10),
+          start_time: dt.toISOString().slice(11, 16),
+          all_day: false,
+          visibility: "team",
+          event_type: "action",
+          audience_roles: [],
+          status: "scheduled",
+          reminder_settings: {},
+          source_type: "channel_action",
+          related_action_item_id: actionItemId,
+        };
         const { data: cal, error: calErr } = await supabase
           .from("calendar_events")
-          .insert({
-            owner_user_id: userId,
-            student_id: channel.student_id,
-            title: titleFromBody,
-            detail: `From ${channel.title ?? "Transition Channel"}`,
-            event_date: dt.toISOString().slice(0, 10),
-            start_time: dt.toISOString().slice(11, 16),
-            all_day: false,
-            visibility: "team",
-            event_type: "action",
-            audience_roles: [],
-            status: "scheduled",
-            reminder_settings: {},
-            source_type: "channel_action",
-            related_action_item_id: actionItemId,
-          })
-          .select("id,student_id,owner_user_id")
+          .insert(calendarFields)
+          .select("*")
           .single();
         if (
           !calErr &&
           cal &&
           uuid.safeParse(cal.id).success &&
           cal.student_id === channel.student_id &&
-          cal.owner_user_id === userId
+          cal.owner_user_id === userId &&
+          Object.entries(calendarFields).every(([key, value]) => {
+            const actual = (cal as Record<string, unknown>)[key];
+            if (key === "start_time") return actual === value || actual === `${value}:00`;
+            if (key === "audience_roles") return Array.isArray(actual) && actual.length === 0;
+            if (key === "reminder_settings")
+              return (
+                !!actual &&
+                typeof actual === "object" &&
+                !Array.isArray(actual) &&
+                Object.keys(actual).length === 0
+              );
+            return actual === value;
+          })
         ) {
           sync.calendar = "created";
           calendarEventId = cal.id as string;
@@ -463,7 +482,7 @@ export const updateChannelAction = createServerFn({ method: "POST" })
     if (data.assignee_user_id !== undefined) patch.assignee_user_id = data.assignee_user_id;
     if (data.resolution !== undefined) patch.resolution = data.resolution;
     if (data.status !== undefined) {
-      patch.resolved_at = ["resolved", "cancelled"].includes(data.status)
+      patch.resolved_at = ["resolved", "dismissed"].includes(data.status)
         ? new Date().toISOString()
         : null;
       patch.resolved_by = patch.resolved_at ? userId : null;
@@ -504,37 +523,14 @@ export const updateChannelAction = createServerFn({ method: "POST" })
     )
       throw new Error("The saved record could not be confirmed. Reload the records.");
     let taskSync: "not_requested" | "updated" | "unconfirmed" = "not_requested";
-    const metadata = prev.metadata as Record<string, string> | null;
-    const linkedId = metadata?.action_item_id ?? prev.target_id ?? null;
-    if (data.status !== undefined && linkedId) {
-      taskSync = "unconfirmed";
-      if (uuid.safeParse(linkedId).success && channel.student_id) {
-        try {
-          const statusMap = {
-            open: "not_started",
-            in_progress: "in_progress",
-            resolved: "completed",
-            cancelled: "not_started",
-          };
-          const mapped = statusMap[data.status];
-          const { data: linked, error } = await supabase
-            .from("action_items")
-            .update({ status: mapped })
-            .eq("id", linkedId)
-            .eq("student_id", channel.student_id)
-            .select("id,student_id,status")
-            .single();
-          if (
-            !error &&
-            linked?.id === linkedId &&
-            linked.student_id === channel.student_id &&
-            linked.status === mapped
-          )
-            taskSync = "updated";
-        } catch {
-          /* Channel record is confirmed; linked task is not. */
-        }
-      }
+    if (data.status !== undefined) {
+      taskSync = await synchronizeChannelTask(
+        supabase,
+        userId,
+        prev,
+        channel.student_id,
+        data.status,
+      );
     }
     const nextAssignee = data.assignee_user_id;
     if (nextAssignee && nextAssignee !== prev.assignee_user_id && nextAssignee !== userId) {

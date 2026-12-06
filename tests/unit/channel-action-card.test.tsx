@@ -8,7 +8,7 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/channel-actions.functions", () => ({
   updateChannelAction: api.update,
   listChannelAssigneeOptions: api.members,
-  ACTION_STATUSES: ["open", "in_progress", "resolved", "cancelled"],
+  ACTION_STATUSES: ["open", "in_progress", "resolved", "dismissed"],
 }));
 vi.mock("sonner", () => ({ toast: { warning: api.warning } }));
 vi.mock("@/components/ui/select", () => ({
@@ -153,7 +153,7 @@ describe("actual shared action card with mocked select/transport", () => {
     fireEvent.click(screen.getByText("Refresh Members"));
     await screen.findByText("Synthetic assignee");
     status();
-    status("cancelled");
+    status("dismissed");
     fireEvent.change(screen.getByLabelText("Record Assignee"), { target: { value: other } });
     await waitFor(() => expect(api.update).toHaveBeenCalledOnce());
     await act(async () => pending.resolve(saved(api.update.mock.calls[0][0].data)));
@@ -163,7 +163,7 @@ describe("actual shared action card with mocked select/transport", () => {
     const ui = render(view());
     status();
     await screen.findByRole("status");
-    status("cancelled");
+    status("dismissed");
     expect(api.update).toHaveBeenCalledOnce();
     ui.rerender(view({ status: "resolved" }));
     await waitFor(() =>
@@ -185,7 +185,7 @@ describe("actual shared action card with mocked select/transport", () => {
       if (change === "account") ui.rerender(view({}, "viewer-b"));
       else if (change === "record") ui.rerender(view({ id: other }));
       else if (change === "student") ui.rerender(view({ student_id: other }));
-      else if (change === "status") ui.rerender(view({ status: "cancelled" }));
+      else if (change === "status") ui.rerender(view({ status: "dismissed" }));
       else if (change === "assignee") ui.rerender(view({ assignee_user_id: other }));
       else ui.unmount();
       await act(async () => pending.resolve(saved(api.update.mock.calls[0][0].data)));
@@ -311,4 +311,12 @@ describe("actual shared action card with mocked select/transport", () => {
     expect(screen.queryByText("Student Profile")).toBeNull();
     expect(screen.queryByText("Calendar")).toBeNull();
   });
+});
+
+it("does not inherit automatic write retries from the application", async () => {
+  client.setDefaultOptions({ mutations: { retry: 3, retryDelay: 0 } });
+  api.update.mockRejectedValue(new Error("uncertain save"));
+  render(view()); status();
+  await screen.findByRole("alert");
+  expect(api.update).toHaveBeenCalledOnce();
 });
