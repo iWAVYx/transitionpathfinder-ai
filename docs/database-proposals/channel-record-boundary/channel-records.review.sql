@@ -45,6 +45,7 @@ BEGIN
  IF assignee IS NOT NULL THEN PERFORM 1 FROM public.channel_members WHERE channel_id=_channel AND user_id=assignee AND left_at IS NULL FOR SHARE;IF NOT FOUND THEN RAISE EXCEPTION 'Assignee unavailable.' USING ERRCODE='42501';END IF;END IF;
  IF EXISTS(SELECT FROM public.channel_record_requests WHERE request_id=_request) OR EXISTS(SELECT FROM public.channel_actions WHERE id=_request) THEN RAISE EXCEPTION 'Check the existing creation outcome.' USING ERRCODE='40001';END IF;
  INSERT INTO public.channel_record_requests VALUES(_request,_actor,_channel,_message,'pending');
+ IF NOT FOUND THEN RAISE EXCEPTION 'Creation receipt unconfirmed.';END IF;
  title:=coalesce(nullif(btrim(left(split_part(msg.body,E'\n',1),140)),''),'Channel Item');
  INSERT INTO public.channel_actions(id,channel_id,message_id,source_message_id,action_kind,kind,priority,due_at,assignee_user_id,resolution,promoted_by)
  VALUES(_request,_channel,_message,_message,'next_action',_fields->>'kind',_fields->>'priority',due,assignee,_fields->>'resolution',_actor)RETURNING * INTO r;
@@ -64,10 +65,13 @@ BEGIN
  END IF;
  IF task_requested OR calendar_requested THEN
   INSERT INTO public.channel_record_mirrors VALUES(_request,_student,t.id,c.id);
+  IF NOT FOUND THEN RAISE EXCEPTION 'Copy provenance unconfirmed.';END IF;
+  expected:=to_jsonb(r);
   UPDATE public.channel_actions SET target_id=t.id,metadata=meta WHERE id=_request RETURNING * INTO r;
-  IF r.id IS NULL OR r.target_id IS DISTINCT FROM t.id OR r.metadata IS DISTINCT FROM meta THEN RAISE EXCEPTION 'Copy links unconfirmed.';END IF;
+  IF r.id IS NULL OR r.target_id IS DISTINCT FROM t.id OR r.metadata IS DISTINCT FROM meta OR(to_jsonb(r)-'updated_at'-'target_id'-'metadata')IS DISTINCT FROM(expected-'updated_at'-'target_id'-'metadata') THEN RAISE EXCEPTION 'Copy links unconfirmed.';END IF;
  END IF;
- UPDATE public.channel_record_requests SET state='committed' WHERE request_id=_request;
+ UPDATE public.channel_record_requests SET state='committed' WHERE request_id=_request AND actor_id=_actor AND channel_id=_channel AND message_id=_message AND state='pending';
+ IF NOT FOUND OR NOT EXISTS(SELECT FROM public.channel_record_requests WHERE request_id=_request AND state='committed'AND actor_id=_actor AND channel_id=_channel AND message_id=_message)THEN RAISE EXCEPTION 'Creation outcome unconfirmed.';END IF;
  RETURN jsonb_build_object('schema','channel-record-create-v1','actor_id',_actor,'channel_id',_channel,'student_id',_student,'message_id',_message,'request_id',_request,'row',to_jsonb(r),'task_id',t.id,'calendar_id',c.id);
 END $$;
 CREATE FUNCTION public.resolve_channel_record_creation(_actor uuid,_channel uuid,_student uuid,_message uuid,_request uuid)
