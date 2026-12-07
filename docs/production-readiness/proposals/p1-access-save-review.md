@@ -1,5 +1,8 @@
 # P1 Access and Save Review — Fixed Release Scope
 
+**December 7 R1 related-writer update:** the channel record/copy/status/recovery boundary is source/disposable verified with 55 native cases and the complete draft25 sequence. This does not change the curated 54/54 endpoint inventory. Remaining related writer groups are extracted-goal bulk saves and recommendation calendar/PPT saves. [Channel completion and release handoff](channel-mirror-save-review.md).
+
+
 ## Completed December 2 — Source/Local Batch
 
 - [x] Resolve the recorded Student Voice initialization race. The editor stays unavailable until the loaded revision has initialized its draft and saved-row state; it cannot accept an edit that the initialization effect then replaces. Existing stale-save/draft preservation tests and the full suite pass.

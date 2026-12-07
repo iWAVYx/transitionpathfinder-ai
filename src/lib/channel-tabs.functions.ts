@@ -5,7 +5,7 @@
 // channel_* policies enforce membership. No tab bypasses those rules.
 
 import { z } from "zod";
-import { readReportBatches } from "./report-query-pages";
+import { readReportBatches, readReportPages } from "./report-query-pages";
 import { assertExpectedViewer, optionalViewerIntent, viewerIntentSchema } from "./viewer-intent";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -32,6 +32,7 @@ export type ChannelMention = {
 };
 
 export type ChannelActionRecord = {
+  updated_at: string;
   id: string;
   channel_id: string;
   channel_title: string;
@@ -166,21 +167,31 @@ export const listChannelActions = createServerFn({ method: "GET" })
     assertExpectedViewer(data, context.userId);
     const { supabase, userId } = context;
 
-    let q = supabase
-      .from("channel_actions")
-      .select(
-        "id, channel_id, kind, status, priority, due_at, assignee_user_id, promoted_by, source_message_id, resolution, created_at, resolved_at, target_id, metadata, channels!inner(title, kind, student_id)",
+    const rows = await readReportPages(async (from, to) => {
+      let q = supabase
+        .from("channel_actions")
+        .select(
+          "id, channel_id, kind, status, priority, due_at, assignee_user_id, promoted_by, source_message_id, resolution, created_at, updated_at, resolved_at, target_id, metadata, channels!inner(title, kind, student_id)",
+          { count: "exact" },
+        )
+        .eq("kind", data.kind)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to);
+      if (data.assignee_only) q = q.eq("assignee_user_id", userId);
+      return await q;
+    });
+    if (
+      new Set(rows.map((r) => r.id)).size !== rows.length ||
+      rows.some(
+        (r) =>
+          !uuid.safeParse(r.id).success ||
+          !uuid.safeParse(r.channel_id).success ||
+          r.kind !== data.kind ||
+          !z.string().datetime({ offset: true }).safeParse(r.updated_at).success,
       )
-      .eq("kind", data.kind)
-      .order("created_at", { ascending: false })
-      .limit(50);
-
-    if (data.assignee_only) {
-      q = q.eq("assignee_user_id", userId);
-    }
-
-    const { data: rows, error } = await q;
-    if (error) throw new Error(error.message);
+    )
+      throw Error("The records changed while loading. Reload before making changes.");
 
     const userIds = Array.from(
       new Set(
@@ -218,6 +229,7 @@ export const listChannelActions = createServerFn({ method: "GET" })
         promoter_name: nameMap.get(r.promoted_by) ?? "Member",
         source_message_id: r.source_message_id,
         resolution: r.resolution,
+        updated_at: r.updated_at,
         created_at: r.created_at,
         resolved_at: r.resolved_at,
         action_item_id:

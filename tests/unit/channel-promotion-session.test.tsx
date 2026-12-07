@@ -6,17 +6,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const api = vi.hoisted(() => ({
   members: vi.fn(),
   promote: vi.fn(),
+  check: vi.fn(),
   changed: vi.fn(),
   close: vi.fn(),
   warning: vi.fn(),
+  success: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/channel-actions.functions", () => ({
   promoteMessageToAction: api.promote,
+  checkChannelRecordCreation: api.check,
   listChannelAssigneeOptions: api.members,
   ACTION_PRIORITIES: ["low", "normal", "high", "urgent"],
 }));
-vi.mock("sonner", () => ({ toast: { warning: api.warning } }));
+vi.mock("sonner", () => ({ toast: { success: api.success, warning: api.warning } }));
 vi.mock("@/components/ui/dialog", () => ({
   Dialog: ({ open, children }: any) => (open ? <div>{children}</div> : null),
   DialogContent: ({ children }: any) => <div>{children}</div>,
@@ -75,7 +78,7 @@ function message(patch: any = {}) {
 }
 function saved(data: any, patch: any = {}) {
   return {
-    action_id: action,
+    action_id: data.request_id,
     channel_id: data.channel_id,
     message_id: data.message_id,
     kind: data.kind,
@@ -131,6 +134,7 @@ function submit() {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
   client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -242,7 +246,7 @@ describe("actual shared promotion form with synthetic shell/transport", () => {
     await waitFor(() => expect(api.promote).toHaveBeenCalledOnce());
     ui.rerender(view({ message: message({ id: other }) }));
     ui.rerender(view());
-    await ready();
+    await screen.findByText("Check Earlier Record");
     await act(async () => pending.reject(new Error("late")));
     expect(screen.queryByText(/We couldn't confirm this record/)).toBeNull();
     expect(api.close).not.toHaveBeenCalled();
@@ -298,16 +302,17 @@ describe("actual shared promotion form with synthetic shell/transport", () => {
   it.each([
     { action_item: "unconfirmed", calendar: "not_requested", links: "not_needed" },
     { action_item: "created", calendar: "not_requested", links: "unconfirmed" },
-  ])("acknowledges the saved primary once with partial-save warning %#", async (sync) => {
+  ])("rejects old partial-save replies and retains pending recovery %#", async (sync) => {
     api.promote.mockImplementation(async ({ data }) =>
       saved(data, { sync, action_item_id: sync.action_item === "created" ? task : null }),
     );
     render(view());
     await ready();
     submit();
-    await waitFor(() => expect(api.warning).toHaveBeenCalledOnce());
-    expect(api.changed).toHaveBeenCalledOnce();
-    expect(api.close).toHaveBeenCalledWith(false);
+    await screen.findByRole("alert");
+    expect(api.changed).not.toHaveBeenCalled();
+    expect(api.close).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(`tf:channel-record:viewer-a:${channel}`)).not.toBeNull();
   });
   it("rejects inconsistent mirror status before success", async () => {
     api.promote.mockImplementation(async ({ data }) => saved(data, { action_item_id: null }));
@@ -402,7 +407,65 @@ describe("actual shared promotion form with synthetic shell/transport", () => {
 it("does not automatically repeat promotion after an uncertain response", async () => {
   client.setDefaultOptions({ queries: { retry: false }, mutations: { retry: 3, retryDelay: 0 } });
   api.promote.mockRejectedValue(new Error("uncertain save"));
-  render(view()); await ready(); submit();
+  render(view());
+  await ready();
+  submit();
   await screen.findByRole("alert");
   expect(api.promote).toHaveBeenCalledOnce();
+});
+
+describe("refresh-safe promotion outcome checking", () => {
+  it.each(["committed", "cancelled", "deleted"])(
+    "reload checks %s without replaying creation",
+    async (state) => {
+      api.promote.mockRejectedValueOnce(new Error("lost reply"));
+      const ui = render(view());
+      await ready();
+      submit();
+      await screen.findByRole("alert");
+      const request = api.promote.mock.calls[0][0].data;
+      ui.unmount();
+      render(view());
+      await screen.findByText("Check Earlier Record");
+      expect((screen.getByRole("button", { name: "Promote" }) as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+      api.check.mockResolvedValue({
+        actor_id: "viewer-a",
+        channel_id: channel,
+        student_id: student,
+        message_id: messageId,
+        request_id: request.request_id,
+        state,
+      });
+      fireEvent.click(screen.getByText("Check Earlier Record"));
+      await waitFor(() => expect(api.check).toHaveBeenCalledOnce());
+      await waitFor(() =>
+        expect(sessionStorage.getItem(`tf:channel-record:viewer-a:${channel}`)).toBeNull(),
+      );
+      expect(api.promote).toHaveBeenCalledOnce();
+      expect(sessionStorage.length).toBe(0);
+    },
+  );
+  it("keeps pending identity when checking fails and never retries creation", async () => {
+    api.promote.mockRejectedValueOnce(new Error("lost reply"));
+    render(view());
+    await ready();
+    submit();
+    await screen.findByRole("alert");
+    api.check.mockRejectedValue(new Error("private details"));
+    fireEvent.click(screen.getByText("Check Earlier Record"));
+    await screen.findByText("The earlier record could not be checked. It has not been retried.");
+    expect(sessionStorage.getItem(`tf:channel-record:viewer-a:${channel}`)).not.toBeNull();
+    expect(api.promote).toHaveBeenCalledOnce();
+  });
+  it("blocks writes when pending tracking is malformed", async () => {
+    sessionStorage.setItem(`tf:channel-record:viewer-a:${channel}`, "bad");
+    render(view());
+    await screen.findByRole("alert");
+    expect((screen.getByRole("button", { name: "Promote" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect(api.promote).not.toHaveBeenCalled();
+  });
 });

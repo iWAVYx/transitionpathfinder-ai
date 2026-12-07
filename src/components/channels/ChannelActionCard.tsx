@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { toast } from "sonner";
 import { Bell, ListTodo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +26,7 @@ const acknowledgement = z.object({
   channel_id: z.string().uuid(),
   status: z.enum(ACTION_STATUSES),
   assignee_user_id: z.string().uuid().nullable(),
-  sync: z.object({ action_item: z.enum(["not_requested", "updated", "unconfirmed"]) }),
+  sync: z.object({ action_item: z.enum(["not_requested", "updated"]) }),
 });
 export function ChannelActionCard({ action }: { action: ChannelActionRecord }) {
   return <ActionSession key={JSON.stringify([action.id, action.channel_id])} action={action} />;
@@ -38,6 +37,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
       action.id,
       action.channel_id,
       action.status,
+      action.updated_at,
       action.assignee_user_id,
       action.student_id,
     ]),
@@ -54,7 +54,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
     awaiting.current = false;
     setAwaitingRefresh(false);
     setError(null);
-  }, [action.status, action.assignee_user_id, action.student_id]);
+  }, [action.status, action.assignee_user_id, action.student_id, action.updated_at]);
   const assigneesQuery = useQuery({
     queryKey: ["channel-assignees", action.channel_id],
     queryFn: async () => {
@@ -90,6 +90,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
     data: Parameters<typeof updateFn>[0]["data"];
     currentView: () => boolean;
     beforeStatus: string;
+    expectsTask: boolean;
     beforeAssignee: string | null;
   };
   const update = useMutation({
@@ -98,6 +99,7 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
       if (!request.currentView()) throw new Error("Record changed.");
       const result = acknowledgement.parse(await updateFn({ data: request.data }));
       if (
+        result.sync.action_item !== (request.expectsTask ? "updated" : "not_requested") ||
         result.action_id !== request.data.action_id ||
         result.channel_id !== request.data.expected_channel_id ||
         result.status !== (request.data.status ?? request.beforeStatus) ||
@@ -114,10 +116,6 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
       awaiting.current = true;
       setAwaitingRefresh(true);
       setAssignOpen(false);
-      if (result.sync.action_item === "unconfirmed")
-        toast.warning(
-          "The channel record was updated, but its linked student task couldn't be confirmed. Review both before making another change.",
-        );
       invalidate();
     },
     onError: (_error, request) => {
@@ -152,11 +150,13 @@ function ActionSession({ action }: { action: ChannelActionRecord }) {
         expected_student_id: action.student_id,
         expected_viewer_id: scope.viewerId,
         expected_status: action.status as ActionStatus,
+        expected_updated_at: action.updated_at,
         expected_assignee_user_id: action.assignee_user_id,
         ...change,
       },
       currentView: scope.isCurrent,
       beforeStatus: action.status,
+      expectsTask: "status" in change && !!action.action_item_id,
       beforeAssignee: action.assignee_user_id,
     });
   };

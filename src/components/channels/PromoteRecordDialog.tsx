@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { useChannelViewScope } from "./ChannelQueryBoundary";
@@ -28,11 +28,19 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ChannelMessage } from "@/lib/channels.functions";
 import {
   promoteMessageToAction,
+  checkChannelRecordCreation,
   listChannelAssigneeOptions,
   ACTION_PRIORITIES,
   type ActionPriority,
   type RecordKind,
 } from "@/lib/channel-actions.functions";
+
+import {
+  beginChannelRecord,
+  pendingChannelRecord,
+  confirmChannelRecord,
+  type PendingChannelRecord,
+} from "@/lib/channel-record-intent";
 
 const KIND_META: Record<RecordKind, { label: string; icon: typeof ListTodo; description: string }> =
   {
@@ -74,9 +82,9 @@ const promotionResult = z.object({
   action_item_id: z.string().uuid().nullable(),
   calendar_event_id: z.string().uuid().nullable(),
   sync: z.object({
-    action_item: z.enum(["not_requested", "created", "unconfirmed"]),
-    calendar: z.enum(["not_requested", "created", "unconfirmed"]),
-    links: z.enum(["not_needed", "saved", "unconfirmed"]),
+    action_item: z.enum(["not_requested", "created"]),
+    calendar: z.enum(["not_requested", "created"]),
+    links: z.enum(["not_needed", "saved"]),
   }),
 });
 export function PromoteRecordDialog(props: PromoteRecordDialogProps) {
@@ -115,6 +123,20 @@ function PromotionSession({
   const pending = useRef(false);
   const committed = useRef(false);
   const [saved, setSaved] = useState(false);
+  const [unresolved, setUnresolved] = useState<PendingChannelRecord | null>(null);
+  const [trackingReady, setTrackingReady] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const checkFn = useServerFn(checkChannelRecordCreation);
+  useEffect(() => {
+    try {
+      setUnresolved(channelId ? pendingChannelRecord(scope.viewerId, channelId) : null);
+      setTrackingReady(true);
+    } catch {
+      setTrackingReady(false);
+      setError("This browser cannot check the earlier record safely. Reload before continuing.");
+    }
+  }, [scope.viewerId, channelId]);
+
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<RecordKind>("action");
   const [priority, setPriority] = useState<ActionPriority | "none">("normal");
@@ -159,6 +181,7 @@ function PromotionSession({
       if (!request.currentView()) throw new Error("Conversation changed.");
       const result = promotionResult.parse(await promoteFn({ data: request.data }));
       if (
+        result.action_id !== request.data.request_id ||
         result.channel_id !== request.data.channel_id ||
         result.message_id !== request.data.message_id ||
         result.kind !== request.data.kind ||
@@ -179,6 +202,13 @@ function PromotionSession({
     },
     onSuccess: (result, request) => {
       if (!request.currentView()) return;
+      confirmChannelRecord(scope.viewerId, {
+        request_id: request.data.request_id,
+        channel_id: request.data.channel_id,
+        message_id: request.data.message_id,
+        expected_student_id: request.data.expected_student_id,
+      });
+      setUnresolved(null);
       committed.current = true;
       setSaved(true);
       for (const queryKey of [
@@ -188,10 +218,6 @@ function PromotionSession({
         "calendar-events",
       ])
         void qc.invalidateQueries({ queryKey: [queryKey] });
-      if (Object.values(result.sync).includes("unconfirmed"))
-        toast.warning(
-          "The channel record was saved, but some related items or links couldn't be confirmed. Review the record before creating any copies.",
-        );
       try {
         onPromoted();
       } catch {
@@ -221,6 +247,9 @@ function PromotionSession({
       committed.current ||
       !scope.isCurrent() ||
       !eligible ||
+      !trackingReady ||
+      unresolved ||
+      checking ||
       !assigneesQuery.isSuccess ||
       !assigneeAvailable
     )
@@ -231,12 +260,26 @@ function PromotionSession({
       return;
     }
     setError(null);
+    let identity: PendingChannelRecord;
+    try {
+      identity = beginChannelRecord(scope.viewerId, {
+        channel_id: channelId!,
+        message_id: message!.id,
+        expected_student_id: channelStudentId ?? null,
+      });
+      setUnresolved(identity);
+    } catch {
+      setError("Check the earlier record before trying again.");
+      setTrackingReady(false);
+      return;
+    }
     pending.current = true;
     promoteMut.mutate({
       currentView: scope.isCurrent,
       data: {
         channel_id: channelId!,
         message_id: message!.id,
+        request_id: identity.request_id,
         expected_viewer_id: scope.viewerId,
         expected_student_id: channelStudentId ?? null,
         expected_message_body: message!.body,
@@ -251,6 +294,50 @@ function PromotionSession({
     });
   };
 
+  async function checkEarlier() {
+    if (!unresolved || checking || pending.current || !scope.isCurrent()) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const result = await checkFn({ data: { ...unresolved, expected_viewer_id: scope.viewerId } });
+      if (!scope.isCurrent()) return;
+      if (
+        result.request_id !== unresolved.request_id ||
+        result.channel_id !== unresolved.channel_id ||
+        result.message_id !== unresolved.message_id ||
+        result.student_id !== unresolved.expected_student_id ||
+        result.actor_id !== scope.viewerId ||
+        !["committed", "cancelled", "deleted"].includes(result.state)
+      )
+        throw Error();
+      confirmChannelRecord(scope.viewerId, unresolved);
+      setUnresolved(null);
+      for (const queryKey of [
+        "channel-actions",
+        "channel-tile-summary",
+        "next-actions",
+        "calendar-events",
+      ])
+        void qc.invalidateQueries({ queryKey: [queryKey] });
+      if (result.state === "committed") {
+        if (unresolved.channel_id === channelId && unresolved.message_id === message?.id) {
+          committed.current = true;
+          setSaved(true);
+        }
+        toast.success("The earlier record was saved. Its requested copies were saved with it.");
+      } else if (result.state === "deleted")
+        setError("The earlier record was saved and later removed. It has not been recreated.");
+      else
+        setError(
+          "The earlier request did not save and is now closed. You can review your choices and create a new record.",
+        );
+    } catch {
+      if (scope.isCurrent())
+        setError("The earlier record could not be checked. It has not been retried.");
+    } finally {
+      if (scope.isCurrent()) setChecking(false);
+    }
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
@@ -280,8 +367,22 @@ function PromotionSession({
             {error}
           </p>
         )}
+        {unresolved && (
+          <div role="status" className="space-y-2 text-sm">
+            <p>An earlier record request needs to be checked before creating another.</p>
+            <Button
+              variant="outline"
+              disabled={checking || promoteMut.isPending}
+              onClick={() => void checkEarlier()}
+            >
+              {checking ? "Checking…" : "Check Earlier Record"}
+            </Button>
+          </div>
+        )}
         <fieldset
-          disabled={saved || promoteMut.isPending || !eligible}
+          disabled={
+            saved || promoteMut.isPending || !eligible || !!unresolved || !trackingReady || checking
+          }
           className="min-w-0 space-y-4 py-2"
         >
           <div className="space-y-2">
@@ -449,6 +550,9 @@ function PromotionSession({
             onClick={submit}
             disabled={
               saved ||
+              !!unresolved ||
+              !trackingReady ||
+              checking ||
               promoteMut.isPending ||
               !eligible ||
               !assigneesQuery.isSuccess ||

@@ -1192,7 +1192,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "4aecc63070ae4d7ef1d0ceeb642ac59995973c9a321c88199969d754a5ddfc1e"
+      "sha256": "c7d88f8171acf92255193c416579d357fdc63389e0da3087c610d76c580825d1"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "536ea1c5cce927e91c0f075979a7329185f18cd7b85352b0c988d5c9da45c683"
+      "sha256": "ad8ae044c5a916f789b285434d80af1c10a13194931b4157adf1d5c5393aa751"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "b085dca8bbd0dc41b053b8288728b8901d65f22190c73a96f7923d211224e39f"
+      "sha256": "582c0e8b154ce9fed25b156a8f0cdb56ad7dcb354a34514c8753d9ea20085558"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1436,47 +1436,83 @@
     },
     {
       "path": "src/components/channels/ChannelActionCard.tsx",
-      "sha256": "07b933b9ba71ce6e9a5813b55323122f87707dbf59357db09eb1ff5c46b9fa7d"
+      "sha256": "6fd37046914be8aafb18a809a9e71d3e24d5ccb3d0e8bedc301752e9319cfe37"
     },
     {
       "path": "src/components/channels/PromoteRecordDialog.tsx",
-      "sha256": "b4f3f84d2c3ccf1e653913dd06764dfa3a56fc620e524f95d1006ad74db56a01"
+      "sha256": "e6e0cd9c5de41c11e0347a93d6d26c27124625fe9313e93895d365efce6f816b"
     },
     {
       "path": "src/lib/channel-actions.functions.ts",
-      "sha256": "f4cc50fd127661aad0c397ee299c322f6a6472acede1be0f6be42519d28f6b6f"
+      "sha256": "967a33c0831ecf2343ff2961399a40a354567db7fb6e4932d4eff50c90ccecfa"
     },
     {
       "path": "tests/unit/channel-action-card.test.tsx",
-      "sha256": "2cd40a3fa4920c43110ee5f9be98eb15f01bd623248ec4dddde62c7a054d6cf5"
+      "sha256": "037534a82cae8b84bc4454601f9b3154d5d498f2daf37076aae0037a6160a8db"
     },
     {
       "path": "tests/unit/channel-action-intent.test.ts",
-      "sha256": "df13f7f431dd8be8d990659995da87be01e5e03479d28fd641c91a3c8590d40c"
+      "sha256": "833914b554d98048c052f25fb64f1c238f8bd94114a257d56a8f72d61c32cf4a"
     },
     {
       "path": "tests/unit/channel-promotion-intent.test.ts",
-      "sha256": "85fff3ec374adf8e4bd451c27349ba51f7e3c602f63db1d2dfd6ddd99dca724d"
+      "sha256": "0b3d1a673c335b49d4c3d76bdde8a9e56a07c2d4179297ccebb89810f89c4ac9"
     },
     {
       "path": "tests/unit/channel-promotion-session.test.tsx",
-      "sha256": "55fcc40ffb371ec1eab0d1db0d7785acf728701849209502b3c8536a3cae6dcf"
-    },
-    {
-      "path": "src/lib/channel-task-mirror.server.ts",
-      "sha256": "6eb6aa1cfdf09b514c7da5dc79c53c1bfce69ec4643ba423692a1c213dc75668"
-    },
-    {
-      "path": "tests/unit/channel-task-mirror.test.ts",
-      "sha256": "1bad7380d472cee73480a239f9320ff1fc97d7819b6695a4077bd8805e0c90fe"
+      "sha256": "69a7ebcf1e81c3193b7fce96a35964f5b06a39f2155182092c9e43aee9e62a44"
     },
     {
       "path": "docs/production-readiness/proposals/channel-mirror-save-review.md",
-      "sha256": "4d0dd37b85ea068746e224b4a683b000cb04b4e495edce014a05f55a060b9a74"
+      "sha256": "44c0283efe38a725f3bca0cf421ac51f735c5d4eca9223bfcc4efe11145456db"
     },
     {
       "path": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json",
       "sha256": "f0c213f13d596c3c04ded6e0734cf206c353e9cc9980bd5d2b1fd00adf1e93fa"
+    },
+    {
+      "path": "src/integrations/supabase/types.ts",
+      "sha256": "22c63fc274163882dd5016fff637021b3cdc7284f62e41caa4ecffaa2f34be1b"
+    },
+    {
+      "path": "src/lib/channel-tabs.functions.ts",
+      "sha256": "273768f8ead33d49fa7643d3848afa392814b0257b33b8bb219106642a38223a"
+    },
+    {
+      "path": "src/lib/channel-record-boundary.server.ts",
+      "sha256": "7d9a031cad45baa01cf2c1eb1bfb0d1914e9fee53f4d625e150853acd4582e0a"
+    },
+    {
+      "path": "src/lib/channel-record-intent.ts",
+      "sha256": "3a3973667e6b784fc0ec06afe7625b262d21ffcb0b394e2b1f2f9a091724cd62"
+    },
+    {
+      "path": "tests/unit/channel-record-reader.test.ts",
+      "sha256": "bb6bdbe1f30ac42f38e1187b64590a68f8d7e2a040ebc5f275dc6f444e3be2c3"
+    },
+    {
+      "path": "tests/unit/channel-record-recovery.test.ts",
+      "sha256": "697622e411260229f1c1bf39ce88b1b5c207c11aa937ce221e69d3e5db898a70"
+    },
+    {
+      "path": "docs/database-proposals/channel-record-boundary/channel-records.review.sql",
+      "sha256": "164a43d13f34afa7ba74b4a1567fb524bafaaa3471c6d07730bd050a3149c7dd"
+    },
+    {
+      "path": "tests/database/channel-record-boundary-native.test.mjs",
+      "sha256": "a7afdea86452c187b42e7a3e62ddc6afdaa9ba477bcb7673a369ac9789194925"
+    },
+    {
+      "path": "tests/database/run-channel-record-boundary-schema.mjs",
+      "sha256": "a6f1faa3170e6eba68337f70456a46f575807e70567a6646e58ab38d3f3740fb"
+    },
+    {
+      "path": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.json",
+      "sha256": "136dec5797f8c06884802b55382d22b0309e1892ca60dc2a9faa91c574d842a3"
+    },
+    {
+      "path": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.tap",
+      "sha256": "a5ecb17e2fd2384d0a312f75a6fee30c14675bbfc79f2510925f58301f1e4650"
     }
   ],
   "batch": {
@@ -2078,18 +2114,22 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-06",
-    "checked_against_source": "working-tree-after-5db4caf5ffe0857236d4067accfde289406f8a5e",
-    "evidence": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json",
-    "declared_entries_checked": 368,
+    "date": "2026-12-07",
+    "checked_against_source": "working-tree-after-760a4c7b",
+    "evidence": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.json",
+    "declared_entries_checked": 377,
     "corrected_entries": 0,
     "added_entries": 11,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Local channel mirror caller safeguards; channel group and R1 remain open for composed database writes/recovery/verification. No hosted authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/channel-mirror-callers-2026-12-06.json"
+    "scope": "Completed bounded channel component; extracted-goal/recommendation writers and R2\u2013R7 remain open. Source/disposable evidence only, no release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.json",
+    "removed_superseded_entries": [
+      "src/lib/channel-task-mirror.server.ts",
+      "tests/unit/channel-task-mirror.test.ts"
+    ]
   },
   "automatic_counted_worker_handoff_preparation": {
     "proposal": "docs/production-readiness/proposals/document-counted-summary-handoff.sql",

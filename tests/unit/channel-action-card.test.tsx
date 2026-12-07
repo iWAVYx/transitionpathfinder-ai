@@ -47,6 +47,7 @@ let client: QueryClient, childClient: QueryClient, currentScope: { current: stri
 function record(patch: any = {}) {
   return {
     id,
+    updated_at: "2026-12-07T10:00:00Z",
     channel_id: channel,
     channel_title: "Synthetic channel",
     channel_kind: "student",
@@ -228,15 +229,15 @@ describe("actual shared action card with mocked select/transport", () => {
     fireEvent.click(screen.getByText("Reload Records"));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["channel-actions"] });
   });
-  it("warns about linked task failure after the primary record is confirmed", async () => {
+  it("rejects an old partial-save response instead of acknowledging completion", async () => {
     api.update.mockImplementation(async ({ data }) =>
       saved(data, { sync: { action_item: "unconfirmed" } }),
     );
     render(view());
     status();
-    await screen.findByRole("status");
-    expect(api.warning).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("alert")).toBeNull();
+    await screen.findByRole("alert");
+    expect(api.warning).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Change saved/)).toBeNull();
   });
   it("verifies member choices before assignment and sends the captured original state", async () => {
     render(view());
@@ -316,7 +317,15 @@ describe("actual shared action card with mocked select/transport", () => {
 it("does not inherit automatic write retries from the application", async () => {
   client.setDefaultOptions({ mutations: { retry: 3, retryDelay: 0 } });
   api.update.mockRejectedValue(new Error("uncertain save"));
-  render(view()); status();
+  render(view());
+  status();
   await screen.findByRole("alert");
   expect(api.update).toHaveBeenCalledOnce();
+});
+
+it("requires the linked task result when changing a linked record status", async () => {
+  render(view({ action_item_id: other }));
+  status();
+  await screen.findByRole("alert");
+  expect(screen.queryByText(/Change saved/)).toBeNull();
 });

@@ -1,0 +1,118 @@
+{
+  "schema": "channel-record-boundary-review-v1",
+  "date": "2026-12-07",
+  "scope": "Existing channel promotion, edit/delete, requested task/calendar creation, linked task status, explicit active reads and durable creation recovery. Source/disposable closure, not hosted acceptance.",
+  "completed_operations": [
+    "promoteMessageToAction",
+    "updateChannelAction",
+    "deleteChannelAction",
+    "checkChannelRecordCreation"
+  ],
+  "channel_group_source_disposable_complete": true,
+  "r1_complete": false,
+  "raw_channel_action_writes_retired": true,
+  "global_raw_writer_review_complete": false,
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47854999919",
+  "reviewed_sql_head": "760a4c7bf1ef05b1147ba32d93acc038f4248044",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 25,
+    "native_full_chain_installed": true,
+    "source_commit": "01989335c479cdd6d0fea5e5cbd5f716af2ee814",
+    "draft_sha256": "164a43d13f34afa7ba74b4a1567fb524bafaaa3471c6d07730bd050a3149c7dd",
+    "unrelated_catalog_preserved": true,
+    "raw_composed_writer_review_complete": false,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_checkout_note": "The retained checkout commit is the GitHub pull-request test merge; the reviewed SQL is independently matched by its SHA-256. No merge into main was performed.",
+  "native_cases": 55,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7378,
+  "full_unit_files": 442,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "superseded_removed_sources": [
+    "src/lib/channel-task-mirror.server.ts",
+    "tests/unit/channel-task-mirror.test.ts"
+  ],
+  "sources": [
+    {
+      "path": ".github/workflows/channel-record-boundary-review.yml",
+      "sha256": "8b3a9707ded79499654663f798667fa1b1bf58542d966071a83c9f4f6c876fd8"
+    },
+    {
+      "path": "docs/database-proposals/channel-record-boundary/channel-records.review.sql",
+      "sha256": "164a43d13f34afa7ba74b4a1567fb524bafaaa3471c6d07730bd050a3149c7dd"
+    },
+    {
+      "path": "src/components/channels/ChannelActionCard.tsx",
+      "sha256": "6fd37046914be8aafb18a809a9e71d3e24d5ccb3d0e8bedc301752e9319cfe37"
+    },
+    {
+      "path": "src/components/channels/PromoteRecordDialog.tsx",
+      "sha256": "e6e0cd9c5de41c11e0347a93d6d26c27124625fe9313e93895d365efce6f816b"
+    },
+    {
+      "path": "src/integrations/supabase/types.ts",
+      "sha256": "22c63fc274163882dd5016fff637021b3cdc7284f62e41caa4ecffaa2f34be1b"
+    },
+    {
+      "path": "src/lib/channel-actions.functions.ts",
+      "sha256": "967a33c0831ecf2343ff2961399a40a354567db7fb6e4932d4eff50c90ccecfa"
+    },
+    {
+      "path": "src/lib/channel-record-boundary.server.ts",
+      "sha256": "7d9a031cad45baa01cf2c1eb1bfb0d1914e9fee53f4d625e150853acd4582e0a"
+    },
+    {
+      "path": "src/lib/channel-record-intent.ts",
+      "sha256": "3a3973667e6b784fc0ec06afe7625b262d21ffcb0b394e2b1f2f9a091724cd62"
+    },
+    {
+      "path": "src/lib/channel-tabs.functions.ts",
+      "sha256": "273768f8ead33d49fa7643d3848afa392814b0257b33b8bb219106642a38223a"
+    },
+    {
+      "path": "tests/database/channel-record-boundary-native.test.mjs",
+      "sha256": "a7afdea86452c187b42e7a3e62ddc6afdaa9ba477bcb7673a369ac9789194925"
+    },
+    {
+      "path": "tests/database/run-channel-record-boundary-schema.mjs",
+      "sha256": "a6f1faa3170e6eba68337f70456a46f575807e70567a6646e58ab38d3f3740fb"
+    },
+    {
+      "path": "tests/unit/channel-action-card.test.tsx",
+      "sha256": "037534a82cae8b84bc4454601f9b3154d5d498f2daf37076aae0037a6160a8db"
+    },
+    {
+      "path": "tests/unit/channel-action-intent.test.ts",
+      "sha256": "833914b554d98048c052f25fb64f1c238f8bd94114a257d56a8f72d61c32cf4a"
+    },
+    {
+      "path": "tests/unit/channel-promotion-intent.test.ts",
+      "sha256": "0b3d1a673c335b49d4c3d76bdde8a9e56a07c2d4179297ccebb89810f89c4ac9"
+    },
+    {
+      "path": "tests/unit/channel-promotion-session.test.tsx",
+      "sha256": "69a7ebcf1e81c3193b7fce96a35964f5b06a39f2155182092c9e43aee9e62a44"
+    },
+    {
+      "path": "tests/unit/channel-record-reader.test.ts",
+      "sha256": "bb6bdbe1f30ac42f38e1187b64590a68f8d7e2a040ebc5f275dc6f444e3be2c3"
+    },
+    {
+      "path": "tests/unit/channel-record-recovery.test.ts",
+      "sha256": "697622e411260229f1c1bf39ce88b1b5c207c11aa937ce221e69d3e5db898a70"
+    }
+  ],
+  "atomic_ui_acknowledgements_verified": true
+}
