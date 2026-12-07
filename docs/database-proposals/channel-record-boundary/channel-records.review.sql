@@ -36,6 +36,7 @@ BEGIN
  OR EXISTS(SELECT FROM jsonb_each(_fields)e WHERE CASE WHEN key IN('create_action_item','create_calendar_event') THEN jsonb_typeof(value)<>'boolean' ELSE jsonb_typeof(value)NOT IN('string','null') END)
  OR coalesce(_fields->>'kind','')NOT IN('action','decision','question','feedback') OR (_fields->>'priority' IS NOT NULL AND _fields->>'priority' NOT IN('low','normal','high','urgent')) OR length(_fields->>'resolution')>2000 THEN RAISE EXCEPTION 'Invalid promotion values.' USING ERRCODE='22023';END IF;
  task_requested:=coalesce((_fields->>'create_action_item')::boolean,false);calendar_requested:=coalesce((_fields->>'create_calendar_event')::boolean,false);assignee:=(_fields->>'assignee_user_id')::uuid;due:=(_fields->>'due_at')::timestamptz;
+ IF due IS NOT NULL AND NOT isfinite(due) THEN RAISE EXCEPTION 'Choose a valid due date.' USING ERRCODE='22023';END IF;
  IF (task_requested AND (_student IS NULL OR _fields->>'kind'<>'action')) OR (calendar_requested AND (_student IS NULL OR due IS NULL)) THEN RAISE EXCEPTION 'Copies require a matching student and date.' USING ERRCODE='22023';END IF;
  PERFORM pg_advisory_xact_lock(824623,hashtext(_request::text));
  ch:=public.lock_channel_record_context(_actor,_channel,_student);
@@ -43,6 +44,7 @@ BEGIN
  SELECT * INTO msg FROM public.channel_messages WHERE id=_message AND channel_id=_channel FOR SHARE;
  IF NOT FOUND OR msg.deleted_at IS NOT NULL OR msg.body IS DISTINCT FROM _expected_body THEN RAISE EXCEPTION 'Source message changed.' USING ERRCODE='40001';END IF;
  IF assignee IS NOT NULL THEN PERFORM 1 FROM public.channel_members WHERE channel_id=_channel AND user_id=assignee AND left_at IS NULL FOR SHARE;IF NOT FOUND THEN RAISE EXCEPTION 'Assignee unavailable.' USING ERRCODE='42501';END IF;END IF;
+ IF task_requested AND assignee IS NOT NULL THEN PERFORM pg_advisory_xact_lock_shared(824602,hashtext(assignee::text));PERFORM public.lock_internal_document_grant_recipient(assignee,_student);END IF;
  IF EXISTS(SELECT FROM public.channel_record_requests WHERE request_id=_request) OR EXISTS(SELECT FROM public.channel_actions WHERE id=_request) THEN RAISE EXCEPTION 'Check the existing creation outcome.' USING ERRCODE='40001';END IF;
  INSERT INTO public.channel_record_requests VALUES(_request,_actor,_channel,_message,'pending');
  IF NOT FOUND THEN RAISE EXCEPTION 'Creation receipt unconfirmed.';END IF;
@@ -94,7 +96,7 @@ CREATE FUNCTION public.write_channel_record(_operation text,_actor uuid,_channel
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE prior public.channel_actions%ROWTYPE;saved public.channel_actions%ROWTYPE;candidate public.channel_actions%ROWTYPE;binding public.channel_record_mirrors%ROWTYPE;task public.action_items%ROWTYPE;task_result jsonb;member public.channel_members%ROWTYPE;ch public.channels%ROWTYPE;mapped text;before_status text;
 BEGIN
- IF _operation NOT IN('update','delete')OR _record IS NULL OR _expected_updated_at IS NULL OR _patch IS NULL OR jsonb_typeof(_patch)<>'object' THEN RAISE EXCEPTION 'Invalid record intent.';END IF;
+ IF _operation IS NULL OR _operation NOT IN('update','delete')OR _record IS NULL OR _expected_updated_at IS NULL OR _patch IS NULL OR jsonb_typeof(_patch)<>'object' THEN RAISE EXCEPTION 'Invalid record intent.';END IF;
  IF EXISTS(SELECT FROM jsonb_object_keys(_patch)k WHERE k NOT IN('status','priority','due_at','assignee_user_id','resolution')) OR EXISTS(SELECT FROM jsonb_each(_patch)e WHERE jsonb_typeof(value)NOT IN('string','null'))
  OR (_patch?'status'AND coalesce(_patch->>'status','')NOT IN('open','in_progress','resolved','dismissed')) OR (_patch->>'priority'IS NOT NULL AND _patch->>'priority'NOT IN('low','normal','high','urgent'))OR length(_patch->>'resolution')>2000 OR(_operation='delete'AND _patch<>'{}') THEN RAISE EXCEPTION 'Invalid record values.' USING ERRCODE='22023';END IF;
  ch:=public.lock_channel_record_context(_actor,_channel,_student);
