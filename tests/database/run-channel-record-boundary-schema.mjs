@@ -8,7 +8,7 @@ const pg=await import(pathToFileURL(process.env.P2_NATIVE_PG_MODULE)),Client=(pg
 const snapshot=async()=>({routines:(await db.query("SELECT oid,proname,prosrc,proacl::text,proconfig,proowner,prosecdef FROM pg_proc WHERE pronamespace='public'::regnamespace ORDER BY oid")).rows,policies:(await db.query('SELECT oid,polname,polpermissive,polqual::text,polwithcheck::text,polroles FROM pg_policy ORDER BY oid')).rows,triggers:(await db.query('SELECT oid,tgname,tgfoid,tgenabled,tgtype FROM pg_trigger ORDER BY oid')).rows});
 try{
  const before=await snapshot(),path='docs/database-proposals/channel-record-boundary/channel-records.review.sql',sql=readFileSync(path,'utf8');await db.query(sql);const after=await snapshot();
- const names=['lock_channel_record_context','create_channel_record','resolve_channel_record_creation','write_channel_record'];
+ const names=['can_read_channel_record','lock_channel_record_context','create_channel_record','resolve_channel_record_creation','write_channel_record'];
  assert.deepEqual(after.routines.filter(r=>!names.includes(r.proname)),before.routines);
  assert.deepEqual(after.policies.filter(p=>p.polname!=='channel_record_student_read'),before.policies);
  assert.deepEqual(after.triggers.filter(t=>t.tgname!=='zz_channel_action_revision'),before.triggers);

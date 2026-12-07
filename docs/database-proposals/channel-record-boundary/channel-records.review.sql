@@ -18,7 +18,7 @@ DECLARE ch public.channels%ROWTYPE;
 BEGIN
  IF _actor IS NULL OR _actor IS DISTINCT FROM auth.uid() OR _channel IS NULL OR current_setting('transaction_isolation')<>'read committed' THEN RAISE EXCEPTION 'Invalid conversation request.' USING ERRCODE='42501';END IF;
  PERFORM pg_advisory_xact_lock_shared(824602,hashtext(_actor::text));
- IF _student IS NOT NULL THEN PERFORM public.lock_internal_document_grant_recipient(_actor,_student);END IF;
+ IF _student IS NOT NULL THEN PERFORM public.lock_internal_document_grant_recipient(_actor,_student);IF NOT public.is_linked_student_channel_participant(_actor,_student)THEN RAISE EXCEPTION 'Active student conversation access required.' USING ERRCODE='42501';END IF;END IF;
  SELECT * INTO ch FROM public.channels WHERE id=_channel FOR SHARE;
  IF NOT FOUND OR ch.archived_at IS NOT NULL OR ch.student_id IS DISTINCT FROM _student THEN RAISE EXCEPTION 'Conversation changed or is unavailable.' USING ERRCODE='42501';END IF;
  PERFORM 1 FROM public.channel_members WHERE channel_id=_channel AND user_id=_actor AND left_at IS NULL FOR UPDATE;
@@ -130,6 +130,11 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.create_channel_record(uuid,uuid,uuid,uuid,uuid,text,jsonb),public.resolve_channel_record_creation(uuid,uuid,uuid,uuid,uuid),public.write_channel_record(text,uuid,uuid,uuid,uuid,timestamptz,jsonb) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.create_channel_record(uuid,uuid,uuid,uuid,uuid,text,jsonb),public.resolve_channel_record_creation(uuid,uuid,uuid,uuid,uuid),public.write_channel_record(text,uuid,uuid,uuid,uuid,timestamptz,jsonb) TO authenticated;
-CREATE POLICY channel_record_student_read ON public.channel_actions AS RESTRICTIVE FOR SELECT TO authenticated USING(EXISTS(SELECT 1 FROM public.channels c WHERE c.id=channel_id AND(c.student_id IS NULL OR(public.can_access_student(auth.uid(),c.student_id)AND NOT public.is_partner_only(auth.uid())))));
+CREATE FUNCTION public.can_read_channel_record(_channel uuid)RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT auth.uid()IS NOT NULL AND EXISTS(SELECT 1 FROM public.channels c JOIN public.channel_members m ON m.channel_id=c.id AND m.user_id=auth.uid()AND m.left_at IS NULL WHERE c.id=_channel AND(c.student_id IS NULL OR(public.can_access_student(auth.uid(),c.student_id)AND NOT public.is_partner_only(auth.uid())AND public.is_linked_student_channel_participant(auth.uid(),c.student_id))));
+$$;
+REVOKE ALL ON FUNCTION public.can_read_channel_record(uuid)FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.can_read_channel_record(uuid)TO authenticated;
+CREATE POLICY channel_record_student_read ON public.channel_actions AS RESTRICTIVE FOR SELECT TO authenticated USING(public.can_read_channel_record(channel_id));
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.channel_actions FROM PUBLIC,anon,authenticated,service_role;
 COMMIT;
