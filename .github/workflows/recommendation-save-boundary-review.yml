@@ -226,7 +226,11 @@ jobs:
           node tests/database/run-extracted-goal-batch-schema.mjs /tmp/extracted-goal-batch-schema
           node --test tests/database/extracted-goal-batch-native.test.mjs | tee /tmp/extracted-goal-batch-schema/native.tap
       - name: Verify recommendation save boundary
+        env:
+          P2_NATIVE_SCHEMA_SERVICE: "1"
+          P2_NATIVE_PG_MODULE: ${{ runner.temp }}/pathway-history-tests/node_modules/pg/lib/index.js
         run: |
+          set -euo pipefail
           node tests/database/run-recommendation-save-boundary-schema.mjs /tmp/recommendation-save-boundary-schema
           node --test tests/database/recommendation-save-boundary-native.test.mjs | tee /tmp/recommendation-save-boundary-schema/native.tap
       - name: Retain schema integration proof and diagnostics
