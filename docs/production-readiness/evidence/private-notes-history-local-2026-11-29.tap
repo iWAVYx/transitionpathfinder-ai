@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: reproduces existing admin evidence and actor/admin audit access without current student access
+ok 1 - reproduces existing admin evidence and actor/admin audit access without current student access
+  ---
+  duration_ms: 512.511792
+  type: 'test'
+  ...
+# Subtest: real proposal refuses the component authority stub rather than pretending full integration passed
+ok 2 - real proposal refuses the component authority stub rather than pretending full integration passed
+  ---
+  duration_ms: 9.214375
+  type: 'test'
+  ...
+# Subtest: Family identity loses private student reads when access is absent
+ok 3 - Family identity loses private student reads when access is absent
+  ---
+  duration_ms: 8.487542
+  type: 'test'
+  ...
+# Subtest: Student identity loses private student reads when access is absent
+ok 4 - Student identity loses private student reads when access is absent
+  ---
+  duration_ms: 8.310541
+  type: 'test'
+  ...
+# Subtest: Educator identity loses private student reads when access is absent
+ok 5 - Educator identity loses private student reads when access is absent
+  ---
+  duration_ms: 6.395208
+  type: 'test'
+  ...
+# Subtest: Owner identity loses private student reads when access is absent
+ok 6 - Owner identity loses private student reads when access is absent
+  ---
+  duration_ms: 8.219833
+  type: 'test'
+  ...
+# Subtest: School identity loses private student reads when access is absent
+ok 7 - School identity loses private student reads when access is absent
+  ---
+  duration_ms: 6.204125
+  type: 'test'
+  ...
+# Subtest: District identity loses private student reads when access is absent
+ok 8 - District identity loses private student reads when access is absent
+  ---
+  duration_ms: 6.462625
+  type: 'test'
+  ...
+# Subtest: Partner identity loses private student reads when access is absent
+ok 9 - Partner identity loses private student reads when access is absent
+  ---
+  duration_ms: 8.61125
+  type: 'test'
+  ...
+# Subtest: author and explicit-access platform admin retain allowed notes; peer editor cannot read
+ok 10 - author and explicit-access platform admin retain allowed notes; peer editor cannot read
+  ---
+  duration_ms: 9.340084
+  type: 'test'
+  ...
+# Subtest: raw insert cannot impersonate another contributor, including an admin with editing access
+ok 11 - raw insert cannot impersonate another contributor, including an admin with editing access
+  ---
+  duration_ms: 7.93775
+  type: 'test'
+  ...
+# Subtest: raw note changes cannot expose the note or transfer identity
+ok 12 - raw note changes cannot expose the note or transfer identity
+  ---
+  duration_ms: 9.452959
+  type: 'test'
+  ...
+# Subtest: editing loss rejects raw insert/update and leaves earlier note unchanged
+ok 13 - editing loss rejects raw insert/update and leaves earlier note unchanged
+  ---
+  duration_ms: 9.536042
+  type: 'test'
+  ...
+# Subtest: same request cannot create a second note
+ok 14 - same request cannot create a second note
+  ---
+  duration_ms: 6.270625
+  type: 'test'
+  ...
+# Subtest: ordinary evidence and studentless audit behavior are unchanged
+ok 15 - ordinary evidence and studentless audit behavior are unchanged
+  ---
+  duration_ms: 6.831167
+  type: 'test'
+  ...
+# Subtest: guard helper remains private to all client roles
+ok 16 - guard helper remains private to all client roles
+  ---
+  duration_ms: 4.858
+  type: 'test'
+  ...
+# Subtest: peer editor cannot delete another contributor private note through a raw table write
+ok 17 - peer editor cannot delete another contributor private note through a raw table write
+  ---
+  duration_ms: 7.106708
+  type: 'test'
+  ...
+# Subtest: explicit-access admin can update content without moving ownership or confidentiality
+ok 18 - explicit-access admin can update content without moving ownership or confidentiality
+  ---
+  duration_ms: 7.724583
+  type: 'test'
+  ...
+# Subtest: unauthenticated service writes reach the guard and cannot fabricate private-note authorship
+ok 19 - unauthenticated service writes reach the guard and cannot fabricate private-note authorship
+  ---
+  duration_ms: 6.6175
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 719.588834

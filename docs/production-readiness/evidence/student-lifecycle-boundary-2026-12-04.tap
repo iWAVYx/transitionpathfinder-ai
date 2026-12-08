@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: parent: reviewed setup works without raw insert privilege
+ok 1 - parent: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 33.44555
+  type: 'test'
+  ...
+# Subtest: case_manager: reviewed setup works without raw insert privilege
+ok 2 - case_manager: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 27.013737
+  type: 'test'
+  ...
+# Subtest: school_admin: reviewed setup works without raw insert privilege
+ok 3 - school_admin: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 17.354291
+  type: 'test'
+  ...
+# Subtest: district_admin: reviewed setup works without raw insert privilege
+ok 4 - district_admin: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 16.026699
+  type: 'test'
+  ...
+# Subtest: admin: reviewed setup works without raw insert privilege
+ok 5 - admin: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 16.406529
+  type: 'test'
+  ...
+# Subtest: student: reviewed setup works without raw insert privilege
+ok 6 - student: reviewed setup works without raw insert privilege
+  ---
+  duration_ms: 18.276266
+  type: 'test'
+  ...
+# Subtest: partner-only creation is rejected
+ok 7 - partner-only creation is rejected
+  ---
+  duration_ms: 14.902752
+  type: 'test'
+  ...
+# Subtest: authenticated: raw insert and legacy routines cannot bypass setup
+ok 8 - authenticated: raw insert and legacy routines cannot bypass setup
+  ---
+  duration_ms: 15.770551
+  type: 'test'
+  ...
+# Subtest: service_role: raw insert and legacy routines cannot bypass setup
+ok 9 - service_role: raw insert and legacy routines cannot bypass setup
+  ---
+  duration_ms: 15.551422
+  type: 'test'
+  ...
+# Subtest: account mismatch cannot create or read self outcomes
+ok 10 - account mismatch cannot create or read self outcomes
+  ---
+  duration_ms: 15.129051
+  type: 'test'
+  ...
+# Subtest: self outcome is read-only and missing remains unconfirmed
+ok 11 - self outcome is read-only and missing remains unconfirmed
+  ---
+  duration_ms: 16.02764
+  type: 'test'
+  ...
+# Subtest: lost successful self reply resolves without another creation or revision
+ok 12 - lost successful self reply resolves without another creation or revision
+  ---
+  duration_ms: 29.706667
+  type: 'test'
+  ...
+# Subtest: self delete permanently prevents silent recreation
+ok 13 - self delete permanently prevents silent recreation
+  ---
+  duration_ms: 61.091695
+  type: 'test'
+  ...
+# Subtest: self unlink permanently prevents silent recreation
+ok 14 - self unlink permanently prevents silent recreation
+  ---
+  duration_ms: 29.256163
+  type: 'test'
+  ...
+# Subtest: self owner permanently prevents silent recreation
+ok 15 - self owner permanently prevents silent recreation
+  ---
+  duration_ms: 30.505996
+  type: 'test'
+  ...
+# Subtest: ordinary empty owned student deletion remains available and tombstoned
+ok 16 - ordinary empty owned student deletion remains available and tombstoned
+  ---
+  duration_ms: 37.298511
+  type: 'test'
+  ...
+# Subtest: intake keeps its student association during attempted deletion
+ok 17 - intake keeps its student association during attempted deletion
+  ---
+  duration_ms: 34.328872
+  type: 'test'
+  ...
+# Subtest: report keeps its student association during attempted deletion
+ok 18 - report keeps its student association during attempted deletion
+  ---
+  duration_ms: 33.696971
+  type: 'test'
+  ...
+# Subtest: self recovery waits for in-flight COMMIT
+ok 19 - self recovery waits for in-flight COMMIT
+  ---
+  duration_ms: 63.022095
+  type: 'test'
+  ...
+# Subtest: self recovery waits for in-flight ROLLBACK
+ok 20 - self recovery waits for in-flight ROLLBACK
+  ---
+  duration_ms: 59.808433
+  type: 'test'
+  ...
+# Subtest: simultaneous self requests produce the same identity
+ok 21 - simultaneous self requests produce the same identity
+  ---
+  duration_ms: 65.437447
+  type: 'test'
+  ...
+# Subtest: authenticated: raw removal is denied
+ok 22 - authenticated: raw removal is denied
+  ---
+  duration_ms: 18.420768
+  type: 'test'
+  ...
+# Subtest: service_role: raw removal is denied
+ok 23 - service_role: raw removal is denied
+  ---
+  duration_ms: 30.69201
+  type: 'test'
+  ...
+# Subtest: stale revision and non-owner cannot remove a student
+ok 24 - stale revision and non-owner cannot remove a student
+  ---
+  duration_ms: 21.570768
+  type: 'test'
+  ...
+# Subtest: linked license blocks deletion without detaching its assignment
+ok 25 - linked license blocks deletion without detaching its assignment
+  ---
+  duration_ms: 38.400696
+  type: 'test'
+  ...
+# Subtest: setup rollback leaves no student or self receipt
+ok 26 - setup rollback leaves no student or self receipt
+  ---
+  duration_ms: 26.401589
+  type: 'test'
+  ...
+# Subtest: creation request closure still prevents late reviewed creation
+ok 27 - creation request closure still prevents late reviewed creation
+  ---
+  duration_ms: 16.921663
+  type: 'test'
+  ...
+# Subtest: normal self ensuring still attaches a later reserved license while recovery remains read-only
+ok 28 - normal self ensuring still attaches a later reserved license while recovery remains read-only
+  ---
+  duration_ms: 32.578432
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 897.559533

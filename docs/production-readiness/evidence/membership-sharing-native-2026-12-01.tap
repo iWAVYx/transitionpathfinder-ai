@@ -1,0 +1,562 @@
+TAP version 13
+# Subtest: parent guardian_update confirms once and exact retry does not repeat
+ok 1 - parent guardian_update confirms once and exact retry does not repeat
+  ---
+  duration_ms: 52.587129
+  type: 'test'
+  ...
+# Subtest: educator guardian_update confirms once and exact retry does not repeat
+ok 2 - educator guardian_update confirms once and exact retry does not repeat
+  ---
+  duration_ms: 31.240235
+  type: 'test'
+  ...
+# Subtest: parent guardian_remove confirms once and exact retry does not repeat
+ok 3 - parent guardian_remove confirms once and exact retry does not repeat
+  ---
+  duration_ms: 35.226574
+  type: 'test'
+  ...
+# Subtest: educator guardian_remove confirms once and exact retry does not repeat
+ok 4 - educator guardian_remove confirms once and exact retry does not repeat
+  ---
+  duration_ms: 33.021574
+  type: 'test'
+  ...
+# Subtest: parent team_update confirms once and exact retry does not repeat
+ok 5 - parent team_update confirms once and exact retry does not repeat
+  ---
+  duration_ms: 27.189537
+  type: 'test'
+  ...
+# Subtest: educator team_update confirms once and exact retry does not repeat
+ok 6 - educator team_update confirms once and exact retry does not repeat
+  ---
+  duration_ms: 26.952284
+  type: 'test'
+  ...
+# Subtest: parent team_remove confirms once and exact retry does not repeat
+ok 7 - parent team_remove confirms once and exact retry does not repeat
+  ---
+  duration_ms: 28.20219
+  type: 'test'
+  ...
+# Subtest: educator team_remove confirms once and exact retry does not repeat
+ok 8 - educator team_remove confirms once and exact retry does not repeat
+  ---
+  duration_ms: 34.275665
+  type: 'test'
+  ...
+# Subtest: parent share_create confirms once and exact retry does not repeat
+ok 9 - parent share_create confirms once and exact retry does not repeat
+  ---
+  duration_ms: 23.968084
+  type: 'test'
+  ...
+# Subtest: educator share_create confirms once and exact retry does not repeat
+ok 10 - educator share_create confirms once and exact retry does not repeat
+  ---
+  duration_ms: 23.70885
+  type: 'test'
+  ...
+# Subtest: parent share_revoke confirms once and exact retry does not repeat
+ok 11 - parent share_revoke confirms once and exact retry does not repeat
+  ---
+  duration_ms: 26.356791
+  type: 'test'
+  ...
+# Subtest: educator share_revoke confirms once and exact retry does not repeat
+ok 12 - educator share_revoke confirms once and exact retry does not repeat
+  ---
+  duration_ms: 27.065047
+  type: 'test'
+  ...
+# Subtest: guardian_update rejects another account without receipts
+ok 13 - guardian_update rejects another account without receipts
+  ---
+  duration_ms: 21.952654
+  type: 'test'
+  ...
+# Subtest: guardian_remove rejects another account without receipts
+ok 14 - guardian_remove rejects another account without receipts
+  ---
+  duration_ms: 21.417877
+  type: 'test'
+  ...
+# Subtest: team_update rejects another account without receipts
+ok 15 - team_update rejects another account without receipts
+  ---
+  duration_ms: 20.339246
+  type: 'test'
+  ...
+# Subtest: team_remove rejects another account without receipts
+ok 16 - team_remove rejects another account without receipts
+  ---
+  duration_ms: 20.388727
+  type: 'test'
+  ...
+# Subtest: share_create rejects another account without receipts
+ok 17 - share_create rejects another account without receipts
+  ---
+  duration_ms: 21.558111
+  type: 'test'
+  ...
+# Subtest: share_revoke rejects another account without receipts
+ok 18 - share_revoke rejects another account without receipts
+  ---
+  duration_ms: 28.276586
+  type: 'test'
+  ...
+# Subtest: guardian_update changed request content cannot replay
+ok 19 - guardian_update changed request content cannot replay
+  ---
+  duration_ms: 27.08068
+  type: 'test'
+  ...
+# Subtest: guardian_remove changed request content cannot replay
+ok 20 - guardian_remove changed request content cannot replay
+  ---
+  duration_ms: 27.868434
+  type: 'test'
+  ...
+# Subtest: team_update changed request content cannot replay
+ok 21 - team_update changed request content cannot replay
+  ---
+  duration_ms: 25.374066
+  type: 'test'
+  ...
+# Subtest: team_remove changed request content cannot replay
+ok 22 - team_remove changed request content cannot replay
+  ---
+  duration_ms: 28.048739
+  type: 'test'
+  ...
+# Subtest: share_create changed request content cannot replay
+ok 23 - share_create changed request content cannot replay
+  ---
+  duration_ms: 24.863274
+  type: 'test'
+  ...
+# Subtest: share_revoke changed request content cannot replay
+ok 24 - share_revoke changed request content cannot replay
+  ---
+  duration_ms: 23.313997
+  type: 'test'
+  ...
+# Subtest: guardian_update rollback leaves no success receipt
+ok 25 - guardian_update rollback leaves no success receipt
+  ---
+  duration_ms: 24.520124
+  type: 'test'
+  ...
+# Subtest: guardian_remove rollback leaves no success receipt
+ok 26 - guardian_remove rollback leaves no success receipt
+  ---
+  duration_ms: 28.271792
+  type: 'test'
+  ...
+# Subtest: team_update rollback leaves no success receipt
+ok 27 - team_update rollback leaves no success receipt
+  ---
+  duration_ms: 23.14969
+  type: 'test'
+  ...
+# Subtest: team_remove rollback leaves no success receipt
+ok 28 - team_remove rollback leaves no success receipt
+  ---
+  duration_ms: 29.160809
+  type: 'test'
+  ...
+# Subtest: share_create rollback leaves no success receipt
+ok 29 - share_create rollback leaves no success receipt
+  ---
+  duration_ms: 46.430092
+  type: 'test'
+  ...
+# Subtest: share_revoke rollback leaves no success receipt
+ok 30 - share_revoke rollback leaves no success receipt
+  ---
+  duration_ms: 25.020523
+  type: 'test'
+  ...
+# Subtest: guardian_update rejects stale membership
+ok 31 - guardian_update rejects stale membership
+  ---
+  duration_ms: 24.540328
+  type: 'test'
+  ...
+# Subtest: guardian_remove rejects stale membership
+ok 32 - guardian_remove rejects stale membership
+  ---
+  duration_ms: 23.487672
+  type: 'test'
+  ...
+# Subtest: team_update rejects stale membership
+ok 33 - team_update rejects stale membership
+  ---
+  duration_ms: 20.961147
+  type: 'test'
+  ...
+# Subtest: team_remove rejects stale membership
+ok 34 - team_remove rejects stale membership
+  ---
+  duration_ms: 24.968885
+  type: 'test'
+  ...
+# Subtest: guardian_remove preserves remove choice atomically
+ok 35 - guardian_remove preserves remove choice atomically
+  ---
+  duration_ms: 26.27122
+  type: 'test'
+  ...
+# Subtest: team_remove preserves remove choice atomically
+ok 36 - team_remove preserves remove choice atomically
+  ---
+  duration_ms: 28.716909
+  type: 'test'
+  ...
+# Subtest: team_update preserves remove choice atomically
+ok 37 - team_update preserves remove choice atomically
+  ---
+  duration_ms: 27.520232
+  type: 'test'
+  ...
+# Subtest: guardian_remove preserves keep_read_only choice atomically
+ok 38 - guardian_remove preserves keep_read_only choice atomically
+  ---
+  duration_ms: 30.445351
+  type: 'test'
+  ...
+# Subtest: team_remove preserves keep_read_only choice atomically
+ok 39 - team_remove preserves keep_read_only choice atomically
+  ---
+  duration_ms: 30.944109
+  type: 'test'
+  ...
+# Subtest: team_update preserves keep_read_only choice atomically
+ok 40 - team_update preserves keep_read_only choice atomically
+  ---
+  duration_ms: 27.669771
+  type: 'test'
+  ...
+# Subtest: raw membership changes and legacy team removal cannot bypass the protocol
+ok 41 - raw membership changes and legacy team removal cannot bypass the protocol
+  ---
+  duration_ms: 20.988128
+  type: 'test'
+  ...
+# Subtest: receipt lookup does not expose another account request
+ok 42 - receipt lookup does not expose another account request
+  ---
+  duration_ms: 23.384204
+  type: 'test'
+  ...
+# Subtest: report links remain closed after access loss and re-addition
+ok 43 - report links remain closed after access loss and re-addition
+  ---
+  duration_ms: 27.221941
+  type: 'test'
+  ...
+# Subtest: guardian_update access race write-first COMMIT
+ok 44 - guardian_update access race write-first COMMIT
+  ---
+  duration_ms: 65.416743
+  type: 'test'
+  ...
+# Subtest: guardian_update access race write-first ROLLBACK
+ok 45 - guardian_update access race write-first ROLLBACK
+  ---
+  duration_ms: 61.529928
+  type: 'test'
+  ...
+# Subtest: guardian_update access race removal-first COMMIT
+ok 46 - guardian_update access race removal-first COMMIT
+  ---
+  duration_ms: 60.95571
+  type: 'test'
+  ...
+# Subtest: guardian_update access race removal-first ROLLBACK
+ok 47 - guardian_update access race removal-first ROLLBACK
+  ---
+  duration_ms: 64.36263
+  type: 'test'
+  ...
+# Subtest: team_update access race write-first COMMIT
+ok 48 - team_update access race write-first COMMIT
+  ---
+  duration_ms: 103.167004
+  type: 'test'
+  ...
+# Subtest: team_update access race write-first ROLLBACK
+ok 49 - team_update access race write-first ROLLBACK
+  ---
+  duration_ms: 131.817592
+  type: 'test'
+  ...
+# Subtest: team_update access race removal-first COMMIT
+ok 50 - team_update access race removal-first COMMIT
+  ---
+  duration_ms: 158.434837
+  type: 'test'
+  ...
+# Subtest: team_update access race removal-first ROLLBACK
+ok 51 - team_update access race removal-first ROLLBACK
+  ---
+  duration_ms: 118.220535
+  type: 'test'
+  ...
+# Subtest: share_create access race write-first COMMIT
+ok 52 - share_create access race write-first COMMIT
+  ---
+  duration_ms: 64.693588
+  type: 'test'
+  ...
+# Subtest: share_create access race write-first ROLLBACK
+ok 53 - share_create access race write-first ROLLBACK
+  ---
+  duration_ms: 74.658773
+  type: 'test'
+  ...
+# Subtest: share_create access race removal-first COMMIT
+ok 54 - share_create access race removal-first COMMIT
+  ---
+  duration_ms: 63.393095
+  type: 'test'
+  ...
+# Subtest: share_create access race removal-first ROLLBACK
+ok 55 - share_create access race removal-first ROLLBACK
+  ---
+  duration_ms: 65.012212
+  type: 'test'
+  ...
+# Subtest: simultaneous exact request COMMIT creates only one link
+ok 56 - simultaneous exact request COMMIT creates only one link
+  ---
+  duration_ms: 69.161361
+  type: 'test'
+  ...
+# Subtest: simultaneous exact request ROLLBACK creates only one link
+ok 57 - simultaneous exact request ROLLBACK creates only one link
+  ---
+  duration_ms: 64.103644
+  type: 'test'
+  ...
+# Subtest: resolving an absent request permanently blocks a late original write
+ok 58 - resolving an absent request permanently blocks a late original write
+  ---
+  duration_ms: 21.423305
+  type: 'test'
+  ...
+# Subtest: uncertain request resolution waits for original COMMIT
+ok 59 - uncertain request resolution waits for original COMMIT
+  ---
+  duration_ms: 61.159853
+  type: 'test'
+  ...
+# Subtest: uncertain request resolution waits for original ROLLBACK
+ok 60 - uncertain request resolution waits for original ROLLBACK
+  ---
+  duration_ms: 57.86282
+  type: 'test'
+  ...
+# Subtest: chat remove affects only the frozen past, not future messages
+ok 61 - chat remove affects only the frozen past, not future messages
+  ---
+  duration_ms: 31.428494
+  type: 'test'
+  ...
+# Subtest: chat keep_read_only affects only the frozen past, not future messages
+ok 62 - chat keep_read_only affects only the frozen past, not future messages
+  ---
+  duration_ms: 36.116078
+  type: 'test'
+  ...
+# Subtest: Student explicit editing proof write-first COMMIT
+ok 63 - Student explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 74.272432
+  type: 'test'
+  ...
+# Subtest: Student explicit editing proof removal-first COMMIT
+ok 64 - Student explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 62.26992
+  type: 'test'
+  ...
+# Subtest: Student explicit editing proof write-first ROLLBACK
+ok 65 - Student explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 67.337466
+  type: 'test'
+  ...
+# Subtest: Student explicit editing proof removal-first ROLLBACK
+ok 66 - Student explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 71.027876
+  type: 'test'
+  ...
+# Subtest: Educator explicit editing proof write-first COMMIT
+ok 67 - Educator explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 69.459733
+  type: 'test'
+  ...
+# Subtest: Educator explicit editing proof removal-first COMMIT
+ok 68 - Educator explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 65.667739
+  type: 'test'
+  ...
+# Subtest: Educator explicit editing proof write-first ROLLBACK
+ok 69 - Educator explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 71.635929
+  type: 'test'
+  ...
+# Subtest: Educator explicit editing proof removal-first ROLLBACK
+ok 70 - Educator explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 64.599812
+  type: 'test'
+  ...
+# Subtest: Owner explicit editing proof write-first COMMIT
+ok 71 - Owner explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 71.687681
+  type: 'test'
+  ...
+# Subtest: Owner explicit editing proof removal-first COMMIT
+ok 72 - Owner explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 64.169936
+  type: 'test'
+  ...
+# Subtest: Owner explicit editing proof write-first ROLLBACK
+ok 73 - Owner explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 47.925993
+  type: 'test'
+  ...
+# Subtest: Owner explicit editing proof removal-first ROLLBACK
+ok 74 - Owner explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 62.901815
+  type: 'test'
+  ...
+# Subtest: School explicit editing proof write-first COMMIT
+ok 75 - School explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 68.462334
+  type: 'test'
+  ...
+# Subtest: School explicit editing proof removal-first COMMIT
+ok 76 - School explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 64.984015
+  type: 'test'
+  ...
+# Subtest: School explicit editing proof write-first ROLLBACK
+ok 77 - School explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 68.357134
+  type: 'test'
+  ...
+# Subtest: School explicit editing proof removal-first ROLLBACK
+ok 78 - School explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 65.419789
+  type: 'test'
+  ...
+# Subtest: District explicit editing proof write-first COMMIT
+ok 79 - District explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 70.269615
+  type: 'test'
+  ...
+# Subtest: District explicit editing proof removal-first COMMIT
+ok 80 - District explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 65.796905
+  type: 'test'
+  ...
+# Subtest: District explicit editing proof write-first ROLLBACK
+ok 81 - District explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 67.504603
+  type: 'test'
+  ...
+# Subtest: District explicit editing proof removal-first ROLLBACK
+ok 82 - District explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 64.968541
+  type: 'test'
+  ...
+# Subtest: Partner explicit editing proof write-first COMMIT
+ok 83 - Partner explicit editing proof write-first COMMIT
+  ---
+  duration_ms: 68.803126
+  type: 'test'
+  ...
+# Subtest: Partner explicit editing proof removal-first COMMIT
+ok 84 - Partner explicit editing proof removal-first COMMIT
+  ---
+  duration_ms: 64.074226
+  type: 'test'
+  ...
+# Subtest: Partner explicit editing proof write-first ROLLBACK
+ok 85 - Partner explicit editing proof write-first ROLLBACK
+  ---
+  duration_ms: 67.177908
+  type: 'test'
+  ...
+# Subtest: Partner explicit editing proof removal-first ROLLBACK
+ok 86 - Partner explicit editing proof removal-first ROLLBACK
+  ---
+  duration_ms: 64.354337
+  type: 'test'
+  ...
+# Subtest: guardian_update suppressed database write cannot create false success
+ok 87 - guardian_update suppressed database write cannot create false success
+  ---
+  duration_ms: 25.39297
+  type: 'test'
+  ...
+# Subtest: guardian_remove suppressed database write cannot create false success
+ok 88 - guardian_remove suppressed database write cannot create false success
+  ---
+  duration_ms: 31.686163
+  type: 'test'
+  ...
+# Subtest: team_update suppressed database write cannot create false success
+ok 89 - team_update suppressed database write cannot create false success
+  ---
+  duration_ms: 28.328669
+  type: 'test'
+  ...
+# Subtest: team_remove suppressed database write cannot create false success
+ok 90 - team_remove suppressed database write cannot create false success
+  ---
+  duration_ms: 32.048411
+  type: 'test'
+  ...
+# Subtest: share_create suppressed database write cannot create false success
+ok 91 - share_create suppressed database write cannot create false success
+  ---
+  duration_ms: 28.171752
+  type: 'test'
+  ...
+# Subtest: share_revoke suppressed database write cannot create false success
+ok 92 - share_revoke suppressed database write cannot create false success
+  ---
+  duration_ms: 26.832819
+  type: 'test'
+  ...
+1..92
+# tests 92
+# suites 0
+# pass 92
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4393.479241

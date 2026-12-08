@@ -1,8 +1,15 @@
+import { readGoalBatch, beginGoalBatch, confirmGoalBatch } from "@/lib/extracted-goal-batch-intent";
+import { goalBatchOutcome } from "@/lib/extracted-goal-batch-outcome";
+import {planningReadIntent,confirmPlanningCreation} from "@/lib/planning-creation-intent";
+import { MyIepSummaryCard } from "@/components/dashboard/MyIepSummaryCard";
+import { useReviewedGoalSave } from "@/hooks/use-reviewed-goal-save";
+import { useAuth } from "@/hooks/use-auth";
+import { formatGradeBand } from "@/lib/grade-band-label";
 import { z } from "zod";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { withRoleGuard } from "@/components/withRoleGuard";
-import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
@@ -36,6 +43,7 @@ import {
   getDocumentSignedUrl,
   extractGoalsFromText,
   saveExtractedGoals,
+  checkExtractedGoalBatch,
   type DocumentRow,
   type ExtractedGoal,
 } from "@/lib/documents.functions";
@@ -59,7 +67,7 @@ const StudentPlanningTools = lazy(() =>
 
 export const Route = createFileRoute("/_authenticated/students/$studentId")({
   head: () => ({ meta: [{ title: "Student — TransitionForward" }] }),
-  validateSearch: z.object({ tab: z.enum(["overview", "documents", "plan", "resources", "team", "partners", "opportunities"]).catch("overview") }),
+  validateSearch: z.object({ tab: z.enum(["overview", "documents", "plan", "resources", "team", "partners", "opportunities"]).default("overview").catch("overview") }),
   component: withRoleGuard(["family", "educator", "admin"], StudentDetailPage),
 });
 
@@ -110,6 +118,21 @@ function StudentPanelLoading() {
 }
 
 function StudentDetailPage() {
+  const { user, loading } = useAuth();
+  const { studentId } = Route.useParams();
+  if (loading || !user) return <StudentPanelLoading />;
+  return <StudentDetailSession key={`${user.id}:${studentId}`} viewerId={user.id} />;
+}
+
+function StudentDetailSession({ viewerId }: { viewerId: string }) {
+  const active = useRef(false);
+  const parsePending = useRef(false);
+  const savePending = useRef(false);
+  const archivePending = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const { studentId } = Route.useParams();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -121,27 +144,52 @@ function StudentDetailPage() {
   const fetchCanEdit = useServerFn(canEditStudent);
   const remove = useServerFn(deleteDocument);
   const sign = useServerFn(getDocumentSignedUrl);
+  const downloadPending = useRef(false);
   const extractGoals = useServerFn(extractGoalsFromText);
   const saveGoals = useServerFn(saveExtractedGoals);
 
   const [student, setStudent] = useState<Student | null>(null);
   const [docs, setDocs] = useState<DocumentRow[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
+  const [goalsUnavailable,setGoalsUnavailable]=useState(false);
   const [canEdit, setCanEdit] = useState<boolean>(false);
   const [parsing, setParsing] = useState<string | null>(null);
   const [proposed, setProposed] = useState<{ docId: string; goals: ExtractedGoal[] } | null>(null);
-  const [saving, setSaving] = useState(false);
+  const goalSave = useReviewedGoalSave();
+  const saving = goalSave.saving;
+  const checkGoals = useServerFn(checkExtractedGoalBatch);
+  const [earlierBatch, setEarlierBatch] = useState<string | null>(() => { try { return readGoalBatch(viewerId, studentId); } catch { return "unavailable"; } });
+  const [checkingGoals, setCheckingGoals] = useState(false);
+  const checkingGoalRef = useRef(false);
+  async function checkEarlierGoals() {
+    if (!earlierBatch || earlierBatch === "unavailable" || checkingGoalRef.current || saving || !canEdit) return;
+    checkingGoalRef.current = true; setCheckingGoals(true);
+    try {
+      const result = goalBatchOutcome.parse(await checkGoals({ data: { student_id: studentId, request_id: earlierBatch, expected_viewer_id: viewerId } }));
+      if (!active.current) return;
+      if (result.actor_id !== viewerId || result.student_id !== studentId || result.request_id !== earlierBatch) throw new Error();
+      confirmGoalBatch(viewerId, studentId, earlierBatch);
+      goalSave.confirmOutcome(); setEarlierBatch(null);
+      if (result.state === "committed") {
+        setProposed(null);
+        toast.success(`The earlier batch was saved. ${result.remaining_count} of its ${result.saved_count} goals are still available.`);
+        await reload();
+      } else toast.info("The earlier batch was not saved. Review your selection before saving again.");
+    } catch { if (active.current) toast.error("We couldn't check the earlier goal save. Please try checking again."); }
+    finally { checkingGoalRef.current = false; if (active.current) setCheckingGoals(false); }
+  }
 
   async function reload() {
     const [s, d, g, e] = await Promise.all([
-      fetchStudent({ data: { id: studentId } }).catch(() => null),
+      fetchStudent({ data: { id: studentId,expected_viewer_id:viewerId } }).catch(() => null),
       fetchDocs({ data: { student_id: studentId } }).catch(() => ({ documents: [] })),
-      fetchGoals({ data: { student_id: studentId } }).catch(() => ({ goals: [] })),
-      fetchCanEdit({ data: { student_id: studentId } }).catch(() => ({ canEdit: false })),
+      Promise.resolve().then(()=>fetchGoals({ data: planningReadIntent("goals",viewerId,studentId) })).then(result=>{confirmPlanningCreation("goals",viewerId,studentId,result.confirmed_request_id);return {...result,loadFailed:false};}).catch(() => ({goals:[],loadFailed:true})),
+      fetchCanEdit({ data: { student_id: studentId,expected_viewer_id:viewerId } }).catch(() => ({ canEdit: false })),
     ]);
+    if (!active.current) return;
     setStudent(s);
     setDocs(d.documents);
-    setGoals(g.goals);
+    setGoals(g.goals);setGoalsUnavailable(g.loadFailed);
     setCanEdit(e.canEdit);
   }
 
@@ -151,25 +199,44 @@ function StudentDetailPage() {
   }, [studentId]);
 
   async function handleDownload(doc: DocumentRow) {
+    if (!active.current || downloadPending.current) return;
+    downloadPending.current = true;
     try {
-      const { url } = await sign({ data: { id: doc.id } });
+      const { url } = await sign({ data: { id: doc.id, student_id: studentId, expected_viewer_id: viewerId, expected_updated_at: doc.updated_at } });
+      if (!active.current) return;
       window.open(url, "_blank", "noopener,noreferrer");
     } catch {
-      toast.error("Could not open file.");
+      if (active.current) toast.error("We couldn't open this file. Refresh the document list to check your access and its current status.");
+    } finally {
+      downloadPending.current = false;
     }
   }
 
   async function handleDelete(doc: DocumentRow) {
-    if (!confirm(`Delete "${doc.title}"? This removes the file and its record.`)) return;
-    await remove({ data: { id: doc.id } });
-    await reload();
+    if (!active.current || archivePending.current || !canEdit) return;
+    if (!confirm(`Archive "${doc.title}"? It will be hidden from active document lists. The file is retained.`)) return;
+    archivePending.current = true;
+    try {
+      await remove({ data: { id: doc.id, student_id: studentId, expected_viewer_id: viewerId, expected_updated_at: doc.updated_at } });
+      if (!active.current) return;
+      toast.success("Document archived.");
+    } catch {
+      if (active.current) toast.error("We couldn't confirm this change. Refresh the document list to see its current status before trying again.");
+    } finally {
+      if (active.current) await reload();
+      archivePending.current = false;
+    }
   }
 
   async function handleParse(doc: DocumentRow) {
+    if (!active.current || parsePending.current || savePending.current || (goalSave.unconfirmed || !!earlierBatch) || !canEdit) return;
+    parsePending.current = true;
     setParsing(doc.id);
     try {
-      const { url } = await sign({ data: { id: doc.id } });
+      const { url } = await sign({ data: { id: doc.id, student_id: studentId, expected_viewer_id: viewerId, expected_updated_at: doc.updated_at } });
+      if (!active.current) return;
       const res = await fetch(url);
+      if (!res.ok) throw new Error("Document download failed.");
       const blob = await res.blob();
       const file = new File([blob], doc.title, { type: doc.mime_type ?? blob.type });
       let text = "";
@@ -178,43 +245,63 @@ function StudentDetailPage() {
       } else {
         text = await file.text();
       }
+      if (!active.current) return;
       if (!text.trim()) {
         toast.error("Couldn't read text from this file.");
         return;
       }
-      const out = await extractGoals({ data: { text } });
+      const out = await extractGoals({ data: { text, expected_viewer_id: viewerId } });
+      if (!active.current) return;
       if (!out.goals.length) {
         toast.info("No goals detected in this document.");
         return;
       }
       setProposed({ docId: doc.id, goals: out.goals });
     } catch (err) {
-      console.error(err);
-      toast.error(err instanceof Error ? err.message : "Couldn't parse goals.");
+      if (active.current) toast.error(
+        err instanceof Error && err.message === "This PDF is too long to read in one request. Please use a shorter document or paste the relevant pages."
+          ? "This PDF is too long to read in one request. Please use a shorter document or paste the relevant pages."
+          : "We couldn't read goals from that document. Please try again.",
+      );
     } finally {
-      setParsing(null);
+      parsePending.current = false;
+      if (active.current) setParsing(null);
     }
   }
 
   async function handleSaveGoals() {
-    if (!proposed) return;
-    setSaving(true);
+    if (!proposed || !active.current || savePending.current || parsePending.current || (goalSave.unconfirmed || !!earlierBatch) || !canEdit) return;
+    savePending.current = true;
+    const review = proposed;
     try {
-      const { inserted } = await saveGoals({
-        data: { student_id: studentId, goals: proposed.goals },
-      });
-      toast.success(`Added ${inserted} goal${inserted === 1 ? "" : "s"}.`);
-      setProposed(null);
-      await reload();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save goals.");
+      const requestId = beginGoalBatch(viewerId, studentId);
+      setEarlierBatch(requestId);
+      const outcome = await goalSave.run(async () => {
+        const result = await saveGoals({ data: { student_id: studentId, request_id: requestId, goals: review.goals, expected_viewer_id: viewerId } });
+        if (result.request_id !== requestId || result.student_id !== studentId || result.inserted !== review.goals.length) throw new Error();
+        if (active.current) confirmGoalBatch(viewerId, studentId, requestId);
+        return result;
+      }, review.goals.length);
+      if (!active.current) return;
+      if (outcome === "saved") {
+        toast.success(`Added ${review.goals.length} goal${review.goals.length === 1 ? "" : "s"}.`);
+        setEarlierBatch(null); setProposed(null);
+        await reload();
+      } else if (outcome === "uncertain") {
+        toast.error("We couldn't confirm the save. Use Check Earlier Goal Save before trying again.");
+      }
+    } catch {
+      if (active.current) {
+        try { setEarlierBatch(readGoalBatch(viewerId, studentId)); } catch { setEarlierBatch("unavailable"); }
+        toast.error("Save recovery is unavailable. Please check the earlier save before trying again.");
+      }
     } finally {
-      setSaving(false);
+      savePending.current = false;
     }
   }
 
   function toggleProposed(idx: number) {
-    if (!proposed) return;
+    if (!proposed || saving || (goalSave.unconfirmed || !!earlierBatch)) return;
     setProposed({
       ...proposed,
       goals: proposed.goals.filter((_, i) => i !== idx),
@@ -233,6 +320,10 @@ function StudentDetailPage() {
         />
       </div>
 
+      {earlierBatch && <div className="mx-auto max-w-5xl px-4 pt-4" aria-live="polite">
+        <p>An earlier goal save needs to be checked before another batch can be saved.</p>
+        <Button onClick={checkEarlierGoals} disabled={checkingGoals || saving || !canEdit || earlierBatch === "unavailable"}>{checkingGoals ? "Checking Earlier Save…" : "Check Earlier Goal Save"}</Button>
+      </div>}
       <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <header className="rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
@@ -252,7 +343,7 @@ function StudentDetailPage() {
                 </h1>
                 {student && (
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {student.grade_band ?? "Grade not set"}
+                    {formatGradeBand(student.grade_band)}
                     {student.school ? ` · ${student.school}` : ""}
                   </p>
                 )}
@@ -276,7 +367,7 @@ function StudentDetailPage() {
             <StatTile
               icon={<Target className="h-4 w-4" />}
               label="Active goals"
-              value={String(goals.length)}
+              value={goalsUnavailable?"Unavailable":String(goals.length)}
             />
             <StatTile
               icon={<FileText className="h-4 w-4" />}
@@ -286,7 +377,7 @@ function StudentDetailPage() {
             <StatTile
               icon={<Compass className="h-4 w-4" />}
               label="Grade"
-              value={student?.grade_band ?? "Not set"}
+              value={formatGradeBand(student?.grade_band, "Not set")}
               small
             />
             <StatTile
@@ -327,7 +418,8 @@ function StudentDetailPage() {
           <Suspense fallback={<StudentPanelLoading />}>
             <StudentPathwayReportPanel
               studentId={studentId}
-              studentFirstName={student?.first_name ?? null}
+              studentFirstName={student?.id === studentId ? student.first_name : null}
+              canCreateReport={student?.id === studentId && canEdit === true}
             />
           </Suspense>
         </StudentPanelBoundary>
@@ -336,7 +428,11 @@ function StudentDetailPage() {
           <TabsContent value="documents">
         {/* DOCUMENTS */}
         <div className="mt-10" data-testid="student-document-section">
+          {student?.id === studentId && canEdit === false && (
+            <div className="mb-4"><MyIepSummaryCard studentId={studentId} audience="team" /></div>
+          )}
           <FamilyDocumentUpload
+            viewerId={viewerId}
             studentId={studentId}
             studentFirstName={student?.first_name ?? null}
             studentLastName={student?.last_name ?? null}
@@ -349,7 +445,8 @@ function StudentDetailPage() {
               <StandardDocActions
                 doc={d}
                 parsing={parsing}
-                onExtract={handleParse}
+                onExtract={canEdit ? handleParse : undefined}
+                extractionDisabled={saving || (goalSave.unconfirmed || !!earlierBatch)}
                 onDownload={handleDownload}
                 onDelete={canEdit ? handleDelete : undefined}
               />
@@ -363,12 +460,13 @@ function StudentDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-xl">Goals We Found</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Review and remove any you don't want before saving. Nothing is added until you
-                  click Save.
+                <p className="mt-1 text-sm text-muted-foreground" role={(goalSave.unconfirmed || !!earlierBatch) ? "alert" : undefined}>
+                  {(goalSave.unconfirmed || !!earlierBatch)
+                    ? "We couldn't confirm the save. Use Check Earlier Goal Save before trying again."
+                    : "Review and remove any you don't want before saving. Nothing is added until you click Save."}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setProposed(null)}>
+              <Button variant="ghost" size="sm" onClick={() => setProposed(null)} disabled={saving || (goalSave.unconfirmed || !!earlierBatch)}>
                 Cancel
               </Button>
             </div>
@@ -392,14 +490,14 @@ function StudentDetailPage() {
                       </p>
                     )}
                   </div>
-                  <Button size="sm" variant="ghost" onClick={() => toggleProposed(i)}>
+                  <Button size="sm" variant="ghost" onClick={() => toggleProposed(i)} disabled={saving || (goalSave.unconfirmed || !!earlierBatch)}>
                     Remove
                   </Button>
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex justify-end">
-              <Button onClick={handleSaveGoals} disabled={saving || proposed.goals.length === 0}>
+              <Button onClick={handleSaveGoals} disabled={saving || !!parsing || (goalSave.unconfirmed || !!earlierBatch) || !canEdit || proposed.goals.length === 0}>
                 {saving
                   ? "Saving…"
                   : `Save ${proposed.goals.length} goal${proposed.goals.length === 1 ? "" : "s"}`}
@@ -413,7 +511,7 @@ function StudentDetailPage() {
             <TabsContent key={section} value={section}>
               <StudentPanelBoundary name="planning-tools">
                 <Suspense fallback={<StudentPanelLoading />}>
-                  <StudentPlanningTools section={section} student={student} studentId={studentId} goals={goals} onChange={reload} />
+                  <StudentPlanningTools canEdit={canEdit} goalsUnavailable={goalsUnavailable} section={section} student={student} studentId={studentId} goals={goals} onChange={reload} />
                 </Suspense>
               </StudentPanelBoundary>
             </TabsContent>

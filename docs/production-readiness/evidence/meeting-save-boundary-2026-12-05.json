@@ -1,0 +1,116 @@
+{
+  "schema": "meeting-save-boundary-review-v1",
+  "date": "2026-12-05",
+  "scope": "Nine normal meeting-save endpoints, creation recovery and stable detail reads; completion proof retained. Template/catalog/application and raw-writer retirement remain open.",
+  "completed_normal_endpoints": [
+    "createMeeting",
+    "updateMeeting",
+    "addAgendaItem",
+    "addQuestion",
+    "addActionItem",
+    "setActionStatus",
+    "setAgendaItemCompleted",
+    "updateAgendaItem",
+    "deleteAgendaItem"
+  ],
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47438993153",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 23,
+    "native_full_chain_installed": true,
+    "source_commit": "cadf897a67655ae88ca3ff46986612122908397a",
+    "draft_sha256": "843e3702c1cc012c74310828fd7ef7dd8adee20f3f150358e3cd3837681f3410",
+    "unrelated_catalog_preserved": true,
+    "raw_composed_writer_review_complete": false,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_cases": 92,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7338,
+  "full_unit_files": 436,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "sources": [
+    {
+      "path": ".github/workflows/meeting-save-boundary-review.yml",
+      "sha256": "7483be9486d1b15f7c1ca59c9f412593becc1d96e6ebf79d8a796f454344c4d6"
+    },
+    {
+      "path": "docs/database-proposals/meeting-save-boundary/atomic-meeting-saves.review.sql",
+      "sha256": "843e3702c1cc012c74310828fd7ef7dd8adee20f3f150358e3cd3837681f3410"
+    },
+    {
+      "path": "src/lib/meeting-creation-intent.ts",
+      "sha256": "512c0e35ad6b196290abc2e764a7cb1df6d479ce9d16d7e00206e911619ff1ef"
+    },
+    {
+      "path": "src/lib/meeting-reader.server.ts",
+      "sha256": "6593867bf6d2d5a820f5b1d1ad8b7f91fb48bc08962bfc841a766c2f66314b71"
+    },
+    {
+      "path": "src/lib/meeting-save-boundary.server.ts",
+      "sha256": "f04d5a0b9f3f685540181b584f7d6618e687f4edcd0290f4debbe671f21e6a28"
+    },
+    {
+      "path": "src/lib/meeting-templates.functions.ts",
+      "sha256": "c5cd1c2f934d8856deda11608171b066458c4ba215ecb32ec49ce468e7ce95d5"
+    },
+    {
+      "path": "src/lib/meeting-writes.server.ts",
+      "sha256": "f8cd1f6e7e9de9c255ec3169a3dd19a8b76c9fc296bd18087c861c0f9cdcc345"
+    },
+    {
+      "path": "src/lib/meetings.functions.ts",
+      "sha256": "d52ff247130d760c52400d5552f5a3d1810f2c8c9942a29e3521436ab984276c"
+    },
+    {
+      "path": "src/routes/_authenticated/meetings.$meetingId.tsx",
+      "sha256": "bc9d58e85381df0cf7ec5df5b89b661ce1b72b62e344f62b569a7a660cf3edc3"
+    },
+    {
+      "path": "src/routes/_authenticated/meetings.tsx",
+      "sha256": "52e2fe3456cfb45317a684a53fda266788681621cd640a6eb5d35be4cf72dcad"
+    },
+    {
+      "path": "tests/database/meeting-save-boundary-native.test.mjs",
+      "sha256": "b7f49723b88a53e83a349ac4b836e5ca87048c6372a74fa9eb3ff7e5296d03a4"
+    },
+    {
+      "path": "tests/database/run-meeting-save-boundary-schema.mjs",
+      "sha256": "ffab46a653edbc7415b3fee93baf3aec35dc0797869a72b63812fce0e59a2ff4"
+    },
+    {
+      "path": "tests/unit/meeting-center-recovery.test.tsx",
+      "sha256": "ae2c7bcbdafd23bc5e2e17f9f121f252c25cf2118db3e704ced0ace30cc08357"
+    },
+    {
+      "path": "tests/unit/meeting-creation-intent.test.ts",
+      "sha256": "235ae6d2eb26a83a0c136a2c193b074737f16ffaa0d77f0f6fd570cc2efbb398"
+    },
+    {
+      "path": "tests/unit/meeting-document-context.test.tsx",
+      "sha256": "834a854b8302f600e62889ccc3e3aa3a9be5627bfd1dfac81c3616ed7c9b1384"
+    },
+    {
+      "path": "tests/unit/meeting-reader-safety.test.ts",
+      "sha256": "e96a7bf889ad8d7e7dacdbaafe2dd047db3d68be4f2e9ae932515c3a299c71a2"
+    },
+    {
+      "path": "tests/unit/meeting-save-boundary.test.ts",
+      "sha256": "fe32223eca9841ccbb0994dd2d0f11fcbae10f6dbe5781b2a67bf66eee1178b7"
+    },
+    {
+      "path": "tests/unit/meeting-write-receipts.test.ts",
+      "sha256": "558a5ad37ba17da212ea87fe2162ccc371bb4a3247e23b1dbb1666d47096be76"
+    }
+  ]
+}
