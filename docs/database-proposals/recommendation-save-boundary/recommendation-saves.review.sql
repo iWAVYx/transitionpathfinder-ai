@@ -31,7 +31,7 @@ BEGIN
   SELECT * INTO meeting FROM public.meetings WHERE student_id=_student AND status='upcoming'AND scheduled_at>=clock_timestamp() ORDER BY scheduled_at,id LIMIT 1 FOR UPDATE;
   IF NOT FOUND THEN
    UPDATE public.recommendation_save_receipts SET state='cancelled'WHERE request_id=_request RETURNING * INTO receipt;
-   IF receipt.state IS DISTINCT FROM 'cancelled'THEN RAISE EXCEPTION 'No-meeting outcome unconfirmed.';END IF;
+   IF receipt.request_id IS DISTINCT FROM _request OR receipt.actor_id IS DISTINCT FROM _actor OR receipt.student_id IS DISTINCT FROM _student OR receipt.kind IS DISTINCT FROM _kind OR receipt.state IS DISTINCT FROM 'cancelled'THEN RAISE EXCEPTION 'No-meeting outcome unconfirmed.';END IF;
    RETURN jsonb_build_object('schema','recommendation-save-v1','actor_id',_actor,'student_id',_student,'request_id',_request,'kind',_kind,'state','cancelled','row',NULL);
   END IF;
   detail:=concat_ws(E'\n\n',CASE WHEN _input->>'source_kind'='resource'THEN 'Discuss this recommended resource: 'ELSE 'Discuss this potential partner: 'END||btrim(_input->>'title'),CASE WHEN nullif(btrim(_input->>'next_step'),'')IS NOT NULL THEN 'Suggested next step: '||btrim(_input->>'next_step')END,nullif(btrim(_input->>'context_note'),''));
@@ -42,7 +42,7 @@ BEGIN
  END IF;
  IF saved IS NULL OR NOT(saved@>expected)THEN RAISE EXCEPTION 'Recommendation save unconfirmed.';END IF;
  UPDATE public.recommendation_save_receipts SET state='committed',meeting_id=meeting.id WHERE request_id=_request RETURNING * INTO receipt;
- IF receipt.request_id IS DISTINCT FROM _request OR receipt.state IS DISTINCT FROM 'committed'OR receipt.meeting_id IS DISTINCT FROM meeting.id THEN RAISE EXCEPTION 'Recommendation receipt unconfirmed.';END IF;
+ IF receipt.request_id IS DISTINCT FROM _request OR receipt.actor_id IS DISTINCT FROM _actor OR receipt.student_id IS DISTINCT FROM _student OR receipt.kind IS DISTINCT FROM _kind OR receipt.state IS DISTINCT FROM 'committed'OR receipt.meeting_id IS DISTINCT FROM meeting.id THEN RAISE EXCEPTION 'Recommendation receipt unconfirmed.';END IF;
  RETURN jsonb_build_object('schema','recommendation-save-v1','actor_id',_actor,'student_id',_student,'request_id',_request,'kind',_kind,'state','committed','row',saved);
 END$$;
 CREATE FUNCTION public.resolve_recommendation_followup(_actor uuid,_student uuid,_request uuid,_kind text)
