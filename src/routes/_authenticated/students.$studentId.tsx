@@ -1,3 +1,5 @@
+import { readGoalBatch, beginGoalBatch, confirmGoalBatch } from "@/lib/extracted-goal-batch-intent";
+import { goalBatchOutcome } from "@/lib/extracted-goal-batch-outcome";
 import {planningReadIntent,confirmPlanningCreation} from "@/lib/planning-creation-intent";
 import { MyIepSummaryCard } from "@/components/dashboard/MyIepSummaryCard";
 import { useReviewedGoalSave } from "@/hooks/use-reviewed-goal-save";
@@ -41,6 +43,7 @@ import {
   getDocumentSignedUrl,
   extractGoalsFromText,
   saveExtractedGoals,
+  checkExtractedGoalBatch,
   type DocumentRow,
   type ExtractedGoal,
 } from "@/lib/documents.functions";
@@ -154,6 +157,27 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
   const [proposed, setProposed] = useState<{ docId: string; goals: ExtractedGoal[] } | null>(null);
   const goalSave = useReviewedGoalSave();
   const saving = goalSave.saving;
+  const checkGoals = useServerFn(checkExtractedGoalBatch);
+  const [earlierBatch, setEarlierBatch] = useState<string | null>(() => { try { return readGoalBatch(viewerId, studentId); } catch { return "unavailable"; } });
+  const [checkingGoals, setCheckingGoals] = useState(false);
+  const checkingGoalRef = useRef(false);
+  async function checkEarlierGoals() {
+    if (!earlierBatch || earlierBatch === "unavailable" || checkingGoalRef.current || saving || !canEdit) return;
+    checkingGoalRef.current = true; setCheckingGoals(true);
+    try {
+      const result = goalBatchOutcome.parse(await checkGoals({ data: { student_id: studentId, request_id: earlierBatch, expected_viewer_id: viewerId } }));
+      if (!active.current) return;
+      if (result.actor_id !== viewerId || result.student_id !== studentId || result.request_id !== earlierBatch) throw new Error();
+      confirmGoalBatch(viewerId, studentId, earlierBatch);
+      goalSave.confirmOutcome(); setEarlierBatch(null);
+      if (result.state === "committed") {
+        setProposed(null);
+        toast.success(`The earlier batch was saved. ${result.remaining_count} of its ${result.saved_count} goals are still available.`);
+        await reload();
+      } else toast.info("The earlier batch was not saved. Review your selection before saving again.");
+    } catch { if (active.current) toast.error("We couldn't check the earlier goal save. Please try checking again."); }
+    finally { checkingGoalRef.current = false; if (active.current) setCheckingGoals(false); }
+  }
 
   async function reload() {
     const [s, d, g, e] = await Promise.all([
@@ -205,7 +229,7 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
   }
 
   async function handleParse(doc: DocumentRow) {
-    if (!active.current || parsePending.current || savePending.current || goalSave.unconfirmed || !canEdit) return;
+    if (!active.current || parsePending.current || savePending.current || (goalSave.unconfirmed || !!earlierBatch) || !canEdit) return;
     parsePending.current = true;
     setParsing(doc.id);
     try {
@@ -246,20 +270,30 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
   }
 
   async function handleSaveGoals() {
-    if (!proposed || !active.current || savePending.current || parsePending.current || goalSave.unconfirmed || !canEdit) return;
+    if (!proposed || !active.current || savePending.current || parsePending.current || (goalSave.unconfirmed || !!earlierBatch) || !canEdit) return;
     savePending.current = true;
     const review = proposed;
     try {
-      const outcome = await goalSave.run(() => saveGoals({
-        data: { student_id: studentId, goals: review.goals, expected_viewer_id: viewerId },
-      }), review.goals.length);
+      const requestId = beginGoalBatch(viewerId, studentId);
+      setEarlierBatch(requestId);
+      const outcome = await goalSave.run(async () => {
+        const result = await saveGoals({ data: { student_id: studentId, request_id: requestId, goals: review.goals, expected_viewer_id: viewerId } });
+        if (result.request_id !== requestId || result.student_id !== studentId || result.inserted !== review.goals.length) throw new Error();
+        if (active.current) confirmGoalBatch(viewerId, studentId, requestId);
+        return result;
+      }, review.goals.length);
       if (!active.current) return;
       if (outcome === "saved") {
         toast.success(`Added ${review.goals.length} goal${review.goals.length === 1 ? "" : "s"}.`);
-        setProposed(null);
+        setEarlierBatch(null); setProposed(null);
         await reload();
       } else if (outcome === "uncertain") {
-        toast.error("We couldn't confirm the save. Refresh this page and review the saved goals before trying again.");
+        toast.error("We couldn't confirm the save. Use Check Earlier Goal Save before trying again.");
+      }
+    } catch {
+      if (active.current) {
+        try { setEarlierBatch(readGoalBatch(viewerId, studentId)); } catch { setEarlierBatch("unavailable"); }
+        toast.error("Save recovery is unavailable. Please check the earlier save before trying again.");
       }
     } finally {
       savePending.current = false;
@@ -267,7 +301,7 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
   }
 
   function toggleProposed(idx: number) {
-    if (!proposed || saving || goalSave.unconfirmed) return;
+    if (!proposed || saving || (goalSave.unconfirmed || !!earlierBatch)) return;
     setProposed({
       ...proposed,
       goals: proposed.goals.filter((_, i) => i !== idx),
@@ -286,6 +320,10 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
         />
       </div>
 
+      {earlierBatch && <div className="mx-auto max-w-5xl px-4 pt-4" aria-live="polite">
+        <p>An earlier goal save needs to be checked before another batch can be saved.</p>
+        <Button onClick={checkEarlierGoals} disabled={checkingGoals || saving || !canEdit || earlierBatch === "unavailable"}>{checkingGoals ? "Checking Earlier Save…" : "Check Earlier Goal Save"}</Button>
+      </div>}
       <section className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <header className="rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-6">
@@ -408,7 +446,7 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
                 doc={d}
                 parsing={parsing}
                 onExtract={canEdit ? handleParse : undefined}
-                extractionDisabled={saving || goalSave.unconfirmed}
+                extractionDisabled={saving || (goalSave.unconfirmed || !!earlierBatch)}
                 onDownload={handleDownload}
                 onDelete={canEdit ? handleDelete : undefined}
               />
@@ -422,13 +460,13 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-xl">Goals We Found</h3>
-                <p className="mt-1 text-sm text-muted-foreground" role={goalSave.unconfirmed ? "alert" : undefined}>
-                  {goalSave.unconfirmed
-                    ? "We couldn't confirm the save. Refresh this page and review the saved goals before trying again."
+                <p className="mt-1 text-sm text-muted-foreground" role={(goalSave.unconfirmed || !!earlierBatch) ? "alert" : undefined}>
+                  {(goalSave.unconfirmed || !!earlierBatch)
+                    ? "We couldn't confirm the save. Use Check Earlier Goal Save before trying again."
                     : "Review and remove any you don't want before saving. Nothing is added until you click Save."}
                 </p>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setProposed(null)} disabled={saving || goalSave.unconfirmed}>
+              <Button variant="ghost" size="sm" onClick={() => setProposed(null)} disabled={saving || (goalSave.unconfirmed || !!earlierBatch)}>
                 Cancel
               </Button>
             </div>
@@ -452,14 +490,14 @@ function StudentDetailSession({ viewerId }: { viewerId: string }) {
                       </p>
                     )}
                   </div>
-                  <Button size="sm" variant="ghost" onClick={() => toggleProposed(i)} disabled={saving || goalSave.unconfirmed}>
+                  <Button size="sm" variant="ghost" onClick={() => toggleProposed(i)} disabled={saving || (goalSave.unconfirmed || !!earlierBatch)}>
                     Remove
                   </Button>
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex justify-end">
-              <Button onClick={handleSaveGoals} disabled={saving || !!parsing || goalSave.unconfirmed || !canEdit || proposed.goals.length === 0}>
+              <Button onClick={handleSaveGoals} disabled={saving || !!parsing || (goalSave.unconfirmed || !!earlierBatch) || !canEdit || proposed.goals.length === 0}>
                 {saving
                   ? "Saving…"
                   : `Save ${proposed.goals.length} goal${proposed.goals.length === 1 ? "" : "s"}`}

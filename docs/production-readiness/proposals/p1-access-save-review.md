@@ -1,5 +1,8 @@
 # P1 Access and Save Review — Fixed Release Scope
 
+**December 8 — R1 extracted-goal bulk saves source/disposable complete:** atomic selected-goal saves, exact receipts, refresh-safe pending identity and explicit non-replaying recovery verified. **7,400 unit tests, 38 native cases, TypeScript and clean staging build** pass through 225+41+26 replay. [Completed checklist and handoff](extracted-goal-batch-review.md). **Remaining identified R1 group: recommendation calendar/PPT saves.** R1 overall and R2–R7 remain open; no hosted changes. Older snapshots below are historical.
+
+
 **December 7 R1 related-writer update:** the channel record/copy/status/recovery boundary is source/disposable verified with 55 native cases and the complete draft25 sequence. This does not change the curated 54/54 endpoint inventory. Remaining related writer groups are extracted-goal bulk saves and recommendation calendar/PPT saves. [Channel completion and release handoff](channel-mirror-save-review.md).
 
 

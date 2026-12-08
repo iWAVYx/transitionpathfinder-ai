@@ -30,5 +30,9 @@ export function useReviewedGoalSave() {
       if (active.current) setSaving(false);
     }
   }
-  return { run, saving, unconfirmed };
+  function confirmOutcome() {
+    if (!active.current || pending.current) return false;
+    uncertain.current = false; setUnconfirmed(false); return true;
+  }
+  return { run, saving, unconfirmed, confirmOutcome };
 }

@@ -16,7 +16,7 @@
     },
     {
       "path": "src/lib/documents.functions.ts",
-      "sha256": "4371a9160917fe79b98a9f22f7bf2800c96a462cfe36d8ddb62229c7b656ea4c"
+      "sha256": "be8da6ddf524ab3f35d55cbaa86704bff20aafeeea903e75200a9e55c45e195e"
     },
     {
       "path": "src/lib/extractions.functions.ts",
@@ -348,7 +348,7 @@
     },
     {
       "path": "src/routes/_authenticated/students.$studentId.tsx",
-      "sha256": "bb9e2b7afcce022e8f1d62878b4d284c6e7500ddb64955fbf7eccad8519044d4"
+      "sha256": "97b39a46e365969d173abb5d83883790b8ba311a6e7af33dad02d6eadd571b00"
     },
     {
       "path": "tests/unit/student-summary-reader.test.ts",
@@ -360,7 +360,7 @@
     },
     {
       "path": "tests/unit/student-goal-extraction-lifetime.test.tsx",
-      "sha256": "5a67eff1c3410cd697fcdfbfa097b8b5bbb0bd509a3e42368041fafcda20f8a0"
+      "sha256": "75c66168d767d530d08d626ba7d52f39bf543ec03322a5de66b98e444b2001f6"
     },
     {
       "path": "tests/unit/family-document-upload-outcomes.test.tsx",
@@ -1192,7 +1192,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "c7d88f8171acf92255193c416579d357fdc63389e0da3087c610d76c580825d1"
+      "sha256": "5e660263e64e68bab5e9bdb848c73d88b1dbfc2c4bbaf65772d72271db19ebe4"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "ad8ae044c5a916f789b285434d80af1c10a13194931b4157adf1d5c5393aa751"
+      "sha256": "d89dd44a77300cbb6de473df9089af7ad3db6808cc207bde144277ea61ca903c"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "582c0e8b154ce9fed25b156a8f0cdb56ad7dcb354a34514c8753d9ea20085558"
+      "sha256": "b0204787599910cf37399a7c098f26d39b817a5b26c93641fae94c2194eb260b"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1513,6 +1513,54 @@
     {
       "path": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.tap",
       "sha256": "a5ecb17e2fd2384d0a312f75a6fee30c14675bbfc79f2510925f58301f1e4650"
+    },
+    {
+      "path": "src/hooks/use-reviewed-goal-save.ts",
+      "sha256": "cb9d840181f00029b4c5364a4b68709f95254a1f571ff568dd8723819fdc331a"
+    },
+    {
+      "path": "tests/unit/document-evidence-extraction-handler.test.ts",
+      "sha256": "09d22465380b03bba5784e4d73688a8e1c2c68db58d9718de3c8db642432a478"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch-intent.ts",
+      "sha256": "7af149839d6b90a8bef69d120377b7196a9e33f2e6ee645212743102f00027b2"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch-outcome.ts",
+      "sha256": "0b0b21ae0957a56bca96751ed43dd9767db8a09fb7ff337dedf55c82f0374eb1"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch.server.ts",
+      "sha256": "b54f549dd5bdc41451c1192323a378cb01b38e54b3f129651fcd943bec90478e"
+    },
+    {
+      "path": "tests/unit/extracted-goal-batch.test.ts",
+      "sha256": "1102cc9665603bd489174e4c1ae1544bdb4bc8bb78244bf7edb7088d7ad50017"
+    },
+    {
+      "path": "docs/database-proposals/extracted-goal-batch/atomic-goal-batch.review.sql",
+      "sha256": "17db0fce2077fb792e44d6007c882c5685477081220aac587e31b22c494d6c5e"
+    },
+    {
+      "path": "tests/database/extracted-goal-batch-native.test.mjs",
+      "sha256": "1d268d51c5db2162397043e20568e962055619ec44bf4fc688790b56b0aef1b6"
+    },
+    {
+      "path": "tests/database/run-extracted-goal-batch-schema.mjs",
+      "sha256": "b6b653d94de93ae22caa3bc8af8c9e8fa6f8ca583ccb68b9fc86ee04b89c919d"
+    },
+    {
+      "path": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.json",
+      "sha256": "f5a65045b40b9eb7a586f75160bdee1faaba2d6950b019748312d294d7eb7869"
+    },
+    {
+      "path": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.tap",
+      "sha256": "725cd430ba686df2f4b41acf882006ba5b8007119e3797b0177e4b0118bb5735"
+    },
+    {
+      "path": "docs/production-readiness/proposals/extracted-goal-batch-review.md",
+      "sha256": "d748f415e46807cc093dbbed2c6545f0e78051ba6e69363f15b85ee0d1f01085"
     }
   ],
   "batch": {
@@ -2114,22 +2162,19 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-07",
-    "checked_against_source": "working-tree-after-760a4c7b",
-    "evidence": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.json",
-    "declared_entries_checked": 377,
+    "date": "2026-12-08",
+    "checked_against_source": "working-tree-after-7c07e14d",
+    "evidence": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.json",
+    "declared_entries_checked": 389,
     "corrected_entries": 0,
-    "added_entries": 11,
+    "added_entries": 12,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Completed bounded channel component; extracted-goal/recommendation writers and R2\u2013R7 remain open. Source/disposable evidence only, no release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/channel-record-boundary-2026-12-07.json",
-    "removed_superseded_entries": [
-      "src/lib/channel-task-mirror.server.ts",
-      "tests/unit/channel-task-mirror.test.ts"
-    ]
+    "scope": "Completed bounded extracted-goal batch; recommendation writers and R2\u2013R7 remain open. Source/disposable evidence only, no release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.json",
+    "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {
     "proposal": "docs/production-readiness/proposals/document-counted-summary-handoff.sql",

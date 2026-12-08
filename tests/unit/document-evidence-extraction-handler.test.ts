@@ -59,7 +59,7 @@ it("requests explicitly documented goals, blank missing criteria and an empty li
   expect(from).not.toHaveBeenCalled();
 });
 it.each([extractGoalsFromText, extractEvidenceFromText, extractEvidenceFromDocument, saveExtractedGoals])("rejects departed viewer intent before provider or database work", async fn => {
-  await expect((fn as any)({ data: { text, student_id: studentId, document_id: sourceId, source_kind: "note", source_label: "Source", goals: [goal], expected_viewer_id: "departed-viewer" } })).rejects.toThrow("sign-in changed");
+  await expect((fn as any)({ data: { text, request_id: "33333333-3333-4333-8333-333333333333", student_id: studentId, document_id: sourceId, source_kind: "note", source_label: "Source", goals: [goal], expected_viewer_id: "departed-viewer" } })).rejects.toThrow("sign-in changed");
   expect(api.provider).not.toHaveBeenCalled(); expect(rpc).not.toHaveBeenCalled(); expect(from).not.toHaveBeenCalled();
 });
 it.each([extractGoalsFromText, extractEvidenceFromText])("rejects oversized text before provider or database work", async fn => {
@@ -149,35 +149,25 @@ it.each([null, {}, [{ id: "invalid" }], [{ id: sourceId }, { id: studentId }]])(
   expect(api.generate).toHaveBeenCalledTimes(1);
 });
 
-const saveGoals = (list = [goal]) => (saveExtractedGoals as any)({ data: { student_id: studentId, goals: list, expected_viewer_id: "current-viewer" } });
-it("saves reviewed goals only after current edit access and confirms the exact receipt", async () => {
-  insert.mockReturnValueOnce({ select: async () => ({ data: [{ id: sourceId }], error: null }) });
-  expect(await saveGoals()).toEqual({ inserted: 1 });
-  expect(rpc).toHaveBeenCalledWith("can_edit_student", { _user_id: "current-viewer", _student_id: studentId });
-  expect(insert).toHaveBeenCalledWith([{ student_id: studentId, created_by: "current-viewer", title: goal.title, category: goal.category, description: goal.description, measurable_criteria: null, status: "not-started" }]);
-  expect(api.generate).not.toHaveBeenCalled();
+const requestId = "33333333-3333-4333-8333-333333333333";
+const saveGoals = (list = [goal]) => (saveExtractedGoals as any)({ data: { student_id: studentId, request_id: requestId, goals: list, expected_viewer_id: "current-viewer" } });
+const receipt = () => ({ schema: "extracted-goal-batch-v1", actor_id: "current-viewer", student_id: studentId, request_id: requestId, inserted: 1, goals: [{ ...goal, measurable_criteria: null, id: sourceId, student_id: studentId, created_by: "current-viewer", status: "not-started", target_date: null }] });
+it("saves the entire reviewed batch through the protected transaction with no raw write or AI", async () => {
+  rpc.mockResolvedValue({ data: receipt(), error: null });
+  expect(await saveGoals()).toEqual({ inserted: 1, request_id: requestId, student_id: studentId });
+  expect(rpc).toHaveBeenCalledExactlyOnceWith("save_extracted_goal_batch", { _actor: "current-viewer", _student: studentId, _request: requestId, _goals: [goal] });
+  expect(from).not.toHaveBeenCalled(); expect(api.generate).not.toHaveBeenCalled();
 });
-it.each([false, null])("refuses goal writes without confirmed edit access %j", async allowed => {
-  rpc.mockResolvedValue({ data: allowed, error: null });
-  await expect(saveGoals()).rejects.toThrow("access to this student could not be confirmed");expect(from).not.toHaveBeenCalled();
+it.each(["actor_id", "student_id", "request_id", "schema", "inserted", "goals"])("rejects mismatched batch receipt %s", async field => {
+  rpc.mockResolvedValue({ data: { ...receipt(), [field]: null }, error: null });
+  await expect(saveGoals()).rejects.toThrow("couldn't confirm"); expect(rpc).toHaveBeenCalledOnce(); expect(from).not.toHaveBeenCalled();
 });
-it("fails closed on goal access errors or rejected permission reads", async () => {
-  rpc.mockResolvedValueOnce({ data: true, error: { message: "PRIVATE" } }).mockRejectedValueOnce(new Error("PRIVATE"));
-  for (let i = 0; i < 2; i++) await expect(saveGoals()).rejects.toThrow("access to this student could not be confirmed");
-  expect(from).not.toHaveBeenCalled();
+it.each(["title", "category", "description", "measurable_criteria", "student_id", "created_by", "status", "target_date", "id"])("rejects altered saved field %s", async field => {
+  const value = receipt(); (value.goals[0] as any)[field] = "changed";
+  rpc.mockResolvedValue({ data: value, error: null });
+  await expect(saveGoals()).rejects.toThrow("couldn't confirm"); expect(from).not.toHaveBeenCalled();
 });
-it.each([null, [], [{ id: "invalid" }], [{ id: sourceId }, { id: studentId }]])("does not report success for an incomplete goal receipt %j", async data => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  insert.mockReturnValueOnce({ select: async () => ({ data, error: null }) });
-  await expect(saveGoals()).rejects.toThrow("Refresh this page and review the saved goals");expect(insert).toHaveBeenCalledOnce();
-});
-it("rejects duplicate returned IDs even when the goal count matches", async () => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  insert.mockReturnValueOnce({ select: async () => ({ data: [{ id: sourceId }, { id: sourceId }], error: null }) });
-  await expect(saveGoals([goal, { ...goal, title: "Another explicit goal" }])).rejects.toThrow("couldn't confirm");
-});
-it.each([false, true])("keeps failed goal writes private without replaying them (rejected %s)", async rejected => {
-  const log = vi.spyOn(console, "error").mockImplementation(() => {});
-  insert.mockReturnValueOnce({ select: async () => { if (rejected) throw new Error("PRIVATE source details"); return { data: null, error: { message: "PRIVATE source details" } }; } });
-  await expect(saveGoals()).rejects.toThrow("couldn't confirm");expect(insert).toHaveBeenCalledOnce();expect(log.mock.calls).toEqual([["Extracted goal save could not be confirmed."]]);
+it.each([false, true])("keeps failed goal writes private without replay (rejected %s)", async rejected => {
+  if (rejected) rpc.mockRejectedValue(new Error("PRIVATE source details")); else rpc.mockResolvedValue({ data: receipt(), error: { message: "PRIVATE" } });
+  await expect(saveGoals()).rejects.toThrow("couldn't confirm"); expect(rpc).toHaveBeenCalledOnce(); expect(from).not.toHaveBeenCalled(); expect(api.generate).not.toHaveBeenCalled();
 });
