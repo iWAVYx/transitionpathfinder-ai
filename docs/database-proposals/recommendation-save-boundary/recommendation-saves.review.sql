@@ -34,7 +34,7 @@ BEGIN
    IF receipt.state IS DISTINCT FROM 'cancelled'THEN RAISE EXCEPTION 'No-meeting outcome unconfirmed.';END IF;
    RETURN jsonb_build_object('schema','recommendation-save-v1','actor_id',_actor,'student_id',_student,'request_id',_request,'kind',_kind,'state','cancelled','row',NULL);
   END IF;
-  detail:=concat_ws(E'\n\n',CASE WHEN _input->>'source_kind'='resource'THEN 'Discuss this recommended resource: 'ELSE 'Discuss this potential partner: 'END||btrim(_input->>'title'),CASE WHEN nullif(btrim(_input->>'next_step'),'')IS NOT NULL THEN 'Suggested next step: '||btrim(_input->>'next_step')END,nullif(btrim(_input->>'context_note),''));
+  detail:=concat_ws(E'\n\n',CASE WHEN _input->>'source_kind'='resource'THEN 'Discuss this recommended resource: 'ELSE 'Discuss this potential partner: 'END||btrim(_input->>'title'),CASE WHEN nullif(btrim(_input->>'next_step'),'')IS NOT NULL THEN 'Suggested next step: '||btrim(_input->>'next_step')END,nullif(btrim(_input->>'context_note'),''));
   expected:=jsonb_build_object('id',_request,'meeting_id',meeting.id,'student_id',_student,'category','follow_up','content',detail);
   INSERT INTO public.meeting_prep_items(id,meeting_id,student_id,category,content)VALUES(_request,meeting.id,_student,'follow_up',detail)RETURNING to_jsonb(meeting_prep_items.*)INTO saved;
   UPDATE public.meetings SET updated_at=clock_timestamp()WHERE id=meeting.id RETURNING * INTO updated;
