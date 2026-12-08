@@ -1,3 +1,4 @@
+import { useRecommendationSave } from "@/hooks/use-recommendation-save";
 import {beginPlanningCreation,planningReadIntent,confirmPlanningCreation,hasPendingPlanningCreation} from "@/lib/planning-creation-intent";
 import {listStudentActionItems} from "@/lib/action-items.functions";
 import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
@@ -58,6 +59,7 @@ function ReviewBadge({ status }: { status: string }) {
 
 export function RecommendedResourcesPanel({ studentId }: { studentId: string }) {
   const lifetime=usePlanningLifetime(studentId);
+  const followup=useRecommendationSave(studentId,lifetime);
   const fetchRecs = useServerFn(recommendResourcesForStudent);
   const save = useServerFn(saveResource);
   const addAction = useServerFn(addRecommendationToActionItems);
@@ -117,6 +119,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
         priorities, Student Voice, and readiness gaps. Archived and outdated resources are excluded.
       </p>
 
+      {followup.blocked && <p role="status" className="mt-4 text-sm">Check the earlier recommendation save before adding another. <Button variant="outline" disabled={!followup.canCheck || busy !== null} onClick={()=>void followup.checkEarlier()}>Check Earlier Recommendation Save</Button></p>}
       {pendingAction && <p role="status" className="mt-4 text-sm">Check the earlier action before adding another. <Button variant="outline" onClick={()=>void checkPendingAction()}>Check Saved Action Items</Button></p>}
       {items === null && (
         <p className="mt-6 text-sm text-muted-foreground">Looking for matches…</p>
@@ -218,7 +221,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Save to your library"
-                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || followup.blocked || !lifetime.available}
                       onClick={() =>
                         run(`save-${r.id}`, "Saved to your library", () =>
                           save({ data: { resource_id: r.id, collection_name: "For this student" } }),
@@ -235,7 +238,7 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Add to action items"
-                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || followup.blocked || !lifetime.available}
                       onClick={() =>
                         run(`act-${r.id}`, "Added to action items", () =>
                           createRecommendedAction(baseInput),
@@ -252,10 +255,10 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                       size="sm"
                       variant="ghost"
                       title="Add follow-up to calendar"
-                      disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
+                      disabled={busy !== null || lifetime.uncertain || pendingAction || followup.blocked || !lifetime.available}
                       onClick={() =>
                         run(`cal-${r.id}`, "Added to calendar", () =>
-                          addCal({ data: baseInput }),
+                          followup.save("calendar",baseInput,addCal),
                         )
                       }
                     >
@@ -270,10 +273,10 @@ export function RecommendedResourcesPanel({ studentId }: { studentId: string }) 
                         size="sm"
                         variant="ghost"
                         title="Discuss at next meeting"
-                        disabled={busy !== null || lifetime.uncertain || pendingAction || !lifetime.available}
+                        disabled={busy !== null || lifetime.uncertain || pendingAction || followup.blocked || !lifetime.available}
                         onClick={() =>
                           run(`prep-${r.id}`, "Queued for next meeting", () =>
-                            addPrep({ data: baseInput }),
+                            followup.save("prep",baseInput,addPrep),
                           )
                         }
                       >
