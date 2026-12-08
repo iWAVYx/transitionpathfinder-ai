@@ -1,5 +1,8 @@
 # P1 Access and Save Review — Fixed Release Scope
 
+**December 8 — Recommendation calendar/PPT saves source/disposable complete:** both panels now use protected saves, exact receipts and refresh-safe non-replaying recovery. **7,421 unit tests, 59 native cases, TypeScript and clean staging build** pass through 225+41+27 replay. [Completed checklist and boundaries](recommendation-save-review.md). All explicitly named related-writer groups are now verified in this bounded scope. **R1 overall remains open for its existing final raw/composed-writer reconciliation; R2–R7 remain open.** Older snapshots below are historical. No hosted changes.
+
+
 **December 8 — R1 extracted-goal bulk saves source/disposable complete:** atomic selected-goal saves, exact receipts, refresh-safe pending identity and explicit non-replaying recovery verified. **7,400 unit tests, 38 native cases, TypeScript and clean staging build** pass through 225+41+26 replay. [Completed checklist and handoff](extracted-goal-batch-review.md). **Remaining identified R1 group: recommendation calendar/PPT saves.** R1 overall and R2–R7 remain open; no hosted changes. Older snapshots below are historical.
 
 

@@ -684,7 +684,7 @@
     },
     {
       "path": "src/lib/recommendation-actions.functions.ts",
-      "sha256": "e4afb0ba095f3fc5a9452f5f066ff7748507aebd2ec86c6022aca78bf984a41f"
+      "sha256": "bea4b3239959fa1a1ec1904c2710c6e0f70ea453a859b31b1205d8dc31042d17"
     },
     {
       "path": "src/lib/school-admin.functions.ts",
@@ -940,7 +940,7 @@
     },
     {
       "path": "tests/unit/remaining-planning-save-paths.test.ts",
-      "sha256": "10cbfb1e0ff174bf837df72f96a06a2d801ad3fd1a79b456f8cae885c231f127"
+      "sha256": "5ce0bc980519a881e6912c8535b764589062e7e57e22e9092dafdc1be801e533"
     },
     {
       "path": "docs/production-readiness/proposals/student-lifecycle-save-path-review.md",
@@ -952,11 +952,11 @@
     },
     {
       "path": "src/components/students/RecommendedPartnersPanel.tsx",
-      "sha256": "9a9b1f4cf481d66c14f92d484b1a5664590b8a588730b2a08146d025d652cfca"
+      "sha256": "f6e002edb12707a85be7f9beb0001c6c07851ed915520352a0c2ee070d8ea0fd"
     },
     {
       "path": "src/components/students/RecommendedResourcesPanel.tsx",
-      "sha256": "28a85c9a4bf16179630bf60615bb5221abd3ee7de3a97befbebbfff448f7771a"
+      "sha256": "34b51f6feb50eb251b01a5c4e0a436bce5548861378e00d875017a2422f647db"
     },
     {
       "path": "src/routes/_authenticated/onboarding.tsx",
@@ -1192,7 +1192,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "5e660263e64e68bab5e9bdb848c73d88b1dbfc2c4bbaf65772d72271db19ebe4"
+      "sha256": "484a06a2c915e546d6647ea53cbb0f331fc57f99e5382be6277a2d212f3e87eb"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "d89dd44a77300cbb6de473df9089af7ad3db6808cc207bde144277ea61ca903c"
+      "sha256": "01c9bfd5b88a38807b9f71afcb7f4c16b8eaf0648a0b4fb0173bb7ab7748ff3c"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "tests/unit/recommendation-creation-recovery.test.tsx",
-      "sha256": "e7e0fc688fd87950488f10c2f0cd2d57819dd037d15e51248e36198d72c4539a"
+      "sha256": "05c0ac3ddcef4b3d87724e34c6c283fe517e78b40090cd83c512aef204a069a4"
     },
     {
       "path": "docs/database-proposals/planning-creation-recovery/reconcile-planning-creation.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "b0204787599910cf37399a7c098f26d39b817a5b26c93641fae94c2194eb260b"
+      "sha256": "222994bc33aa7aaf45a3fef30359495d1971bea0264c892612f3272b64508056"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1561,6 +1561,46 @@
     {
       "path": "docs/production-readiness/proposals/extracted-goal-batch-review.md",
       "sha256": "d748f415e46807cc093dbbed2c6545f0e78051ba6e69363f15b85ee0d1f01085"
+    },
+    {
+      "path": "docs/database-proposals/recommendation-save-boundary/recommendation-saves.review.sql",
+      "sha256": "17563fe6d0c103d4c8dc05b366b19f05df01317cd343067b1308851aa4f98516"
+    },
+    {
+      "path": "src/hooks/use-recommendation-save.ts",
+      "sha256": "43916288d1fa5e0863f72a8f70de1ec0f0113d52c28ee534b00d8a6aadfce8aa"
+    },
+    {
+      "path": "src/lib/recommendation-save-intent.ts",
+      "sha256": "9190acfd0075a1795883e6a2a438c7d6dde87e4242a7dddb46617a113fb2e1a6"
+    },
+    {
+      "path": "src/lib/recommendation-save.server.ts",
+      "sha256": "d5e6805193ba0038d68edcaf269ee1fe2c748b3122ff33b79fd7ad5aa7cb8346"
+    },
+    {
+      "path": "tests/database/recommendation-save-boundary-native.test.mjs",
+      "sha256": "467df2861242e0a4c2d78f6c58cf87c610f88d488269a3706e8e029d73876110"
+    },
+    {
+      "path": "tests/database/run-recommendation-save-boundary-schema.mjs",
+      "sha256": "df7f656c0935c0e98ad1ab4dbbcb36584608e298ea700d26ef88f8693c91ad43"
+    },
+    {
+      "path": "tests/unit/recommendation-save-intent.test.ts",
+      "sha256": "d3287efd5fa85a2170c632c57a7e55886930584a492495318ae077e3857e9075"
+    },
+    {
+      "path": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.json",
+      "sha256": "74c729197b3ea6f8a52d3b648cddfb296d0c2196e6e88f88cc96095588cd5241"
+    },
+    {
+      "path": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.tap",
+      "sha256": "2521b495d34099581f3dc1f09aab38424409918b8dab7c1f411b2e31d4d71fef"
+    },
+    {
+      "path": "docs/production-readiness/proposals/recommendation-save-review.md",
+      "sha256": "60d4f99b09db81da5f7f0a7c2dc8efbac1745aeda88512c88773b6687643be31"
     }
   ],
   "batch": {
@@ -2163,17 +2203,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-08",
-    "checked_against_source": "working-tree-after-7c07e14d",
-    "evidence": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.json",
-    "declared_entries_checked": 389,
+    "checked_against_source": "830ed7e3",
+    "evidence": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.json",
+    "declared_entries_checked": 399,
     "corrected_entries": 0,
-    "added_entries": 12,
+    "added_entries": 10,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Completed bounded extracted-goal batch; recommendation writers and R2\u2013R7 remain open. Source/disposable evidence only, no release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/extracted-goal-batch-2026-12-08.json",
+    "scope": "Completed bounded recommendation save/recovery component; final R1 raw-writer reconciliation and R2\u2013R7 remain open. Source/disposable only; no release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {
