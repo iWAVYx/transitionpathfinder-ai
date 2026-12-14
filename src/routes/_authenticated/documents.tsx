@@ -34,7 +34,6 @@ import {
 import { rescanDocument } from "@/lib/documents.functions";
 import {
   PROTECTED_FILE_UPLOADS_ENABLED,
-  PROTECTED_FILE_UPLOADS_MESSAGE,
 } from "@/lib/protected-file-uploads";
 
 
@@ -115,7 +114,7 @@ function DocumentsHubPage() {
 
   const handleRescan = async (id: string) => {
     const request = scope.current;
-    if (!current(request) || loadedScope !== request || !rows?.some(row => row.id === id && row.scan_status === "failed")) return;
+    if (!PROTECTED_FILE_UPLOADS_ENABLED || rescanning[id] || !current(request) || loadedScope !== request || !rows?.some(row => row.id === id && row.scan_status === "failed")) return;
     setRescanning((s) => ({ ...s, [id]: true }));
     try {
       const res = await rescan({ data: { id, expected_viewer_id: request.key! } });
@@ -197,7 +196,7 @@ function DocumentsHubPage() {
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
               <strong>New document uploads are temporarily paused.</strong>{" "}
-              {PROTECTED_FILE_UPLOADS_MESSAGE} Documents already here remain available according to
+              You can’t retry a failed scan while uploads are paused. Documents already here remain available according to
               their existing permissions.
             </p>
           </div>
@@ -281,11 +280,11 @@ function DocumentsHubPage() {
                     </span>
                     <StatusBadge status={d.review_status} />
                     <ScanStatusBadge scan={d.scan_status} />
-                    {(d.scan_status === "failed" || d.scan_status === "pending") && (
+                    {PROTECTED_FILE_UPLOADS_ENABLED && d.scan_status === "failed" && (
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={!!rescanning[d.id] || d.scan_status === "pending"}
+                        disabled={!!rescanning[d.id]}
                         onClick={() => handleRescan(d.id)}
                       >
                         <RefreshCw

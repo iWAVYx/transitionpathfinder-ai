@@ -109,3 +109,11 @@ it('preserves exact reviewed Blob and source fingerprint across the real handler
  const copy=new Blob(['fictional copy']);api.source.mockResolvedValue({copy,contentHash:row.content_hash,confirmPending:api.confirmSource});await runRescan();expect(api.scan.mock.calls[0][1]).toBe(copy);expect(api.serviceRpc.mock.calls[0][1]._source).toMatchObject({student_id:student,content_hash:row.content_hash,storage_object_id:row.storage_object_id,storage_object_version:row.storage_object_version});
 });
 it('denied caller stops before admission',async()=>{api.authorize.mockRejectedValue(new Error('Access denied'));await expect(runRescan()).rejects.toThrow('Access denied');expect(api.serviceRpc).not.toHaveBeenCalled();});
+
+it("refuses a cached rescan request before reading a file or reserving capacity when paused", async () => {
+  api.gate.mockImplementationOnce(() => { throw new Error("Uploads paused"); });
+  await expect(runRescan()).rejects.toThrow("Uploads paused");
+  for (const call of [api.read, api.preflight, api.admit, api.source, api.scan, api.serviceRpc, api.enqueue]) {
+    expect(call).not.toHaveBeenCalled();
+  }
+});

@@ -2,7 +2,10 @@
 import React from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const api = vi.hoisted(() => ({ user: { id: "00000000-0000-4000-8000-000000000001" } as { id: string } | null, loading: false, list: vi.fn(), rescan: vi.fn(), success: vi.fn(), error: vi.fn() }));
+const api = vi.hoisted(() => ({ enabled: true, user: { id: "00000000-0000-4000-8000-000000000001" } as { id: string } | null, loading: false, list: vi.fn(), rescan: vi.fn(), success: vi.fn(), error: vi.fn() }));
+vi.mock("@/lib/protected-file-uploads", () => ({
+  get PROTECTED_FILE_UPLOADS_ENABLED() { return api.enabled; },
+}));
 vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ user: api.user, loading: api.loading }) }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: any) => ({ options }), Link: ({ children, to }: any) => <a href={to}>{children}</a> }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: any) => fn }));
@@ -22,7 +25,7 @@ import { Route } from "../../src/routes/_authenticated/documents";
 const Page = (Route as any).options.component;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const row = (title = "Private first account") => ({ id: id(3), student_id: id(4), student_first_name: "Fictional", doc_type: "other", title, mime_type: "text/plain", size_bytes: 20, has_summary: false, review_status: "uploaded", scan_status: "failed", created_at: "2026-10-30T12:00:00Z" });
-beforeEach(() => { vi.clearAllMocks(); api.user = { id: id(1) }; api.loading = false; api.list.mockResolvedValue({ documents: [row()] }); api.rescan.mockResolvedValue({ ok: true }); });
+beforeEach(() => { vi.clearAllMocks(); api.enabled = true; api.user = { id: id(1) }; api.loading = false; api.list.mockResolvedValue({ documents: [row()] }); api.rescan.mockResolvedValue({ ok: true }); });
 afterEach(cleanup);
 it("sends the account that loaded the list with the selected failed document", async () => {
   render(<Page />); await screen.findByText("Private first account"); fireEvent.click(screen.getByRole("button", { name: /retry scan/i }));
@@ -52,4 +55,28 @@ it("does not label every document as team-shared or promise commenting permissio
   expect(screen.getByText("Access Controlled")).toBeTruthy();
   expect(screen.queryByText("Team")).toBeNull();
   expect(screen.queryByText("You Can View and Comment")).toBeNull();
+});
+
+it("keeps existing rows visible without offering paused rescans", async () => {
+  api.enabled = false;
+  render(<Page />);
+  await screen.findByText("Private first account");
+  expect(screen.getByText(/can’t retry a failed scan/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /retry scan/i })).toBeNull();
+  expect(api.rescan).not.toHaveBeenCalled();
+});
+
+it("does not retry a pending scan", async () => {
+  api.list.mockResolvedValueOnce({ documents: [{ ...row(), scan_status: "pending" }] });
+  render(<Page />);
+  await screen.findByText("Private first account");
+  expect(screen.queryByRole("button", { name: /retry scan/i })).toBeNull();
+});
+
+it("rechecks availability when a previously rendered button is clicked", async () => {
+  render(<Page />);
+  const retry = await screen.findByRole("button", { name: /retry scan/i });
+  api.enabled = false;
+  fireEvent.click(retry);
+  expect(api.rescan).not.toHaveBeenCalled();
 });
