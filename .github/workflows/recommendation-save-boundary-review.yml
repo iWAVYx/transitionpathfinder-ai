@@ -2,6 +2,8 @@ name: Recommendation save boundary review
 on:
   pull_request:
     paths:
+      - "docs/database-proposals/calendar-controls/**"
+      - "tests/database/*calendar-controls*"
       - "docs/database-proposals/recommendation-save-boundary/**"
       - "tests/database/recommendation-save-boundary*"
       - "tests/database/run-recommendation-save-boundary*"
@@ -9,6 +11,8 @@ on:
   push:
     branches: ["codex/ppt-output-quality-print"]
     paths:
+      - "docs/database-proposals/calendar-controls/**"
+      - "tests/database/*calendar-controls*"
       - "docs/database-proposals/recommendation-save-boundary/**"
       - "tests/database/recommendation-save-boundary*"
       - "tests/database/run-recommendation-save-boundary*"
@@ -233,6 +237,14 @@ jobs:
           set -euo pipefail
           node tests/database/run-recommendation-save-boundary-schema.mjs /tmp/recommendation-save-boundary-schema
           node --test tests/database/recommendation-save-boundary-native.test.mjs | tee /tmp/recommendation-save-boundary-schema/native.tap
+      - name: Verify calendar and preparation controls
+        env:
+          P2_NATIVE_SCHEMA_SERVICE: "1"
+          P2_NATIVE_PG_MODULE: ${{ runner.temp }}/pathway-history-tests/node_modules/pg/lib/index.js
+        run: |
+          set -euo pipefail
+          node tests/database/run-calendar-controls-schema.mjs /tmp/calendar-controls-schema
+          node --test tests/database/calendar-controls-native.test.mjs | tee /tmp/calendar-controls-schema/native.tap
       - name: Retain schema integration proof and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -267,4 +279,5 @@ jobs:
             /tmp/channel-record-boundary-schema
             /tmp/extracted-goal-batch-schema
             /tmp/recommendation-save-boundary-schema
+            /tmp/calendar-controls-schema
           if-no-files-found: error
