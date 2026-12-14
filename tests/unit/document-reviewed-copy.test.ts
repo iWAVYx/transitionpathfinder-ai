@@ -77,3 +77,44 @@ it("holds no provider retry when a scan request fails", async () => {
   expect(await scanUploadedDocument(input, new Blob([original]))).toMatchObject({ ok: false, code: "failed" });
   expect(api.fetch).toHaveBeenCalledOnce(); expect(api.download).not.toHaveBeenCalled();
 });
+
+it.each([
+  null, [], { CleanResult: true }, { CleanResult: true, FoundViruses: {} },
+  { CleanResult: true, FoundViruses: [null] },
+  { CleanResult: true, FoundViruses: [{ FileName: "private-marker" }] },
+  { CleanResult: true, FoundViruses: [], ContainsMacros: "false" },
+])("never releases an incomplete or malformed verdict %#", async body => {
+  api.fetch.mockResolvedValueOnce(Response.json(body));
+  const result = await scanUploadedDocument(input, new Blob([original]));
+  expect(result.ok).toBe(false);
+  expect(JSON.stringify(result)).not.toContain("private-marker");
+  expect(api.fetch).toHaveBeenCalledOnce();
+});
+
+it.each(["student-documents", "channel-attachments"] as const)(
+  "keeps the deadline after headers for %s without replaying the request", async bucket => {
+    vi.useFakeTimers();
+    try {
+      api.fetch.mockImplementationOnce(async (_url, { signal, redirect }) => {
+        expect(redirect).toBe("error");
+        return { ok: true, json: () => new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(new Error("private-marker")), { once: true });
+        }) };
+      });
+      const pending = scanUploadedDocument({ ...input, bucket }, new Blob([original]));
+      await vi.advanceTimersByTimeAsync(60_001);
+      const result = await pending;
+      expect(result).toMatchObject({ ok: false, code: "timeout" });
+      expect(JSON.stringify(result)).not.toContain("private-marker");
+      expect(api.fetch).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  },
+);
+
+it("keeps response parsing diagnostics out of scan records", async () => {
+  api.fetch.mockResolvedValueOnce(new Response("private-marker"));
+  const result = await scanUploadedDocument(input, new Blob([original]));
+  expect(result).toMatchObject({ ok: false, code: "failed" });
+  expect(JSON.stringify(result)).not.toContain("private-marker");
+});

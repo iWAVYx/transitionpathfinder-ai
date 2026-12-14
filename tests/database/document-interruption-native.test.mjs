@@ -8,7 +8,7 @@ import { createGuardedCompositeFixture } from './document-guarded-composite-fixt
 
 const env = process.env;
 if (env.GITHUB_ACTIONS !== 'true' || env.PATHWAY_HISTORY_POSTGRES !== '1' ||
-    env.PGHOST !== 'localhost' || env.PGUSER !== 'postgres' || env.PGPASSWORD !== 'postgres' ||
+    env.PGHOST !== 'localhost' || env.PGUSER !== 'supabase_admin' || env.PGPASSWORD !== 'postgres' ||
     env.PGDATABASE !== 'postgres' || !env.PATHWAY_HISTORY_PG_MODULE?.startsWith('/')) {
   throw Error('Disposable CI database required');
 }
@@ -70,7 +70,7 @@ for (const phase of ['claim-reply-lost','provider-pending','hold-reply-lost']) {
     assert.equal(snapshot.summaries.queued,1);
     const child = fork(new URL('./document-interrupted-worker.mjs',import.meta.url),[database,job,phase],{
       execArgv:['--experimental-transform-types'],env:{PGPORT:env.PGPORT,PATHWAY_HISTORY_PG_MODULE:env.PATHWAY_HISTORY_PG_MODULE,
-        GITHUB_ACTIONS:'true',PGHOST:'localhost',PGUSER:'postgres',PGPASSWORD:'postgres'}
+        GITHUB_ACTIONS:'true',PGHOST:'localhost',PGUSER:'supabase_admin',PGPASSWORD:'postgres'}
     });
     const exit = once(child,'exit');
     try {

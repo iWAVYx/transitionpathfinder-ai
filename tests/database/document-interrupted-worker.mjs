@@ -4,7 +4,7 @@ import { claimAdmittedSummaryOperation, runClaimedSummaryOperation } from '../..
 const [database,id,phase] = process.argv.slice(2);
 const env = process.env;
 if (!process.send || env.GITHUB_ACTIONS !== 'true' || !/^tf_doc_path_[a-f0-9]{32}$/.test(database) ||
-    env.PGHOST !== 'localhost' || env.PGUSER !== 'postgres' || env.PGPASSWORD !== 'postgres' ||
+    env.PGHOST !== 'localhost' || env.PGUSER !== 'supabase_admin' || env.PGPASSWORD !== 'postgres' ||
     !env.PATHWAY_HISTORY_PG_MODULE?.startsWith('/')) throw Error('Disposable subprocess required');
 const pg = await import(pathToFileURL(env.PATHWAY_HISTORY_PG_MODULE));
 const client = new (pg.default ?? pg).Client({database,host:'127.0.0.1',statement_timeout:5000});

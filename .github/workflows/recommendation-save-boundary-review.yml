@@ -28,6 +28,57 @@ on:
 permissions:
   contents: read
 jobs:
+  document-interruption:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    services:
+      postgres:
+        image: supabase/postgres:15.8.1.020
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install disposable catalog driver
+        run: npm install --prefix "$RUNNER_TEMP/pathway-history-tests" --ignore-scripts --no-save --package-lock=false pg@8.16.3
+      - name: Verify pre-install inventory and actual worker process interruptions
+        env:
+          PGUSER: supabase_admin
+          PATHWAY_HISTORY_POSTGRES: "1"
+          PATHWAY_HISTORY_PG_MODULE: ${{ runner.temp }}/pathway-history-tests/node_modules/pg/lib/index.js
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/document-interrupt
+          for phase in legacy claim-reply-lost provider-pending hold-reply-lost; do
+            log="/tmp/document-interrupt/interrupt-$phase.tap"
+            timeout 75s node --test --test-force-exit --test-reporter=tap --test-name-pattern="^R2 .*$phase" tests/database/document-interruption-native.test.mjs | tee "$log"
+            grep -qx '# pass 1' "$log"
+            grep -qx '# skipped 0' "$log"
+          done
+      - name: Retain synthetic interruption results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-interruption
+          path: /tmp/document-interrupt
+          if-no-files-found: error
   full-schema-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -261,18 +312,6 @@ jobs:
           set -euo pipefail
           node tests/database/run-planning-document-boundary-schema.mjs /tmp/planning-document-boundary-schema
           node --test --test-concurrency=1 tests/database/{planning-document-boundary,planning-endpoint-final,meeting-save-boundary,channel-record-boundary,extracted-goal-batch}-native.test.mjs | tee /tmp/planning-document-boundary-schema/native.tap
-      - name: Verify pre-install inventory and actual worker process interruptions
-        env:
-          PATHWAY_HISTORY_POSTGRES: "1"
-          PATHWAY_HISTORY_PG_MODULE: ${{ runner.temp }}/pathway-history-tests/node_modules/pg/lib/index.js
-        run: |
-          set -euo pipefail
-          for phase in legacy claim-reply-lost provider-pending hold-reply-lost; do
-            log="/tmp/planning-document-boundary-schema/interrupt-$phase.tap"
-            node --test --test-reporter=tap --test-name-pattern="^R2 .*$phase" tests/database/document-interruption-native.test.mjs | tee "$log"
-            grep -qx '# pass 1' "$log"
-            grep -qx '# skipped 0' "$log"
-          done
       - name: Retain schema integration proof and diagnostics
         if: always()
         uses: actions/upload-artifact@v4

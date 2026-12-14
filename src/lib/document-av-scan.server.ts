@@ -116,6 +116,12 @@ function verdictCodeFor(body: CloudmersiveResponse | undefined): ScanCode {
   const threats = threatsFrom(body);
   const blockedReasons = blockedReasonsFrom(body);
   if (body?.CleanResult === true && threats.length === 0 && blockedReasons.length === 0) {
+    // Filtering invalid entries for display must never turn a malformed
+    // provider response into a clean verdict.
+    if (!Array.isArray(body.FoundViruses) || body.FoundViruses.length !== 0 ||
+        POLICY_SIGNAL_NAMES.some(key => key in body && typeof body[key] !== "boolean")) {
+      return "indeterminate";
+    }
     return "clean";
   }
   if (body?.CleanResult === false && threats.length > 0) return "infected";
@@ -140,13 +146,19 @@ function safeFilename(storagePath: string): string {
   return extension ? `upload.${extension}` : "upload.bin";
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+async function fetchScanVerdict(url: string, init: RequestInit, ms: number): Promise<CloudmersiveResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { ...init, redirect: "error", signal: controller.signal });
+    if (!response.ok) throw new Error("Scan unavailable");
+    // Keep the deadline active while reading the body, even after HTTP 200.
+    const body: unknown = await response.json();
+    if (controller.signal.aborted) throw new Error("scan_timeout");
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid scan result");
+    return body as CloudmersiveResponse;
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
+    if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) {
       throw new Error("scan_timeout");
     }
     throw error;
@@ -168,7 +180,7 @@ async function submitFile(
   ) as ArrayBuffer;
   form.append("inputFile", new Blob([arrayBuffer], { type: mimeType }), filename);
 
-  const response = await fetchWithTimeout(
+  return fetchScanVerdict(
     CLOUDMERSIVE_SCAN_URL,
     {
       method: "POST",
@@ -191,14 +203,6 @@ async function submitFile(
     },
     SCAN_TIMEOUT_MS,
   );
-
-  if (!response.ok) {
-    // Avoid copying provider response bodies into logs; they can contain
-    // request diagnostics and must not become a student-data side channel.
-    throw new Error(`Cloudmersive scan returned HTTP ${response.status}.`);
-  }
-
-  return (await response.json()) as CloudmersiveResponse;
 }
 
 function failedResult(
@@ -262,7 +266,8 @@ export async function scanUploadedDocument(input: ScanInput, storedCopy?: Blob):
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return failedResult(message, scanId, message === "scan_timeout" ? "timeout" : "failed");
+    return failedResult("The security scan could not be confirmed.", scanId,
+      message === "scan_timeout" ? "timeout" : "failed");
   }
 
   const code = verdictCodeFor(body);
