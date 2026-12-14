@@ -212,7 +212,7 @@
     },
     {
       "path": "src/lib/golden-path.functions.ts",
-      "sha256": "f1793cdf7bc12e8254b13952717bd5f570ac377bf73a4ca49be6cb2f1a4ab5f1"
+      "sha256": "c0fa03526e45f26661b288b770670ff7fcf8ce15d1548cfc46155766f3806009"
     },
     {
       "path": "src/routes/_authenticated/dashboard.tsx",
@@ -632,7 +632,7 @@
     },
     {
       "path": "src/components/dashboard/DashboardCalendar.tsx",
-      "sha256": "db96d17de9204593cd75ce01ca822e5a5aa8e571e58076ce2b60c8b6ca3eb94e"
+      "sha256": "6908833988b4c0abbb50b06fbe461b00d5cb9e6954f652d968e428264a9529a7"
     },
     {
       "path": "src/components/dashboard/LiveFamilyWorkspaceOverview.tsx",
@@ -664,7 +664,7 @@
     },
     {
       "path": "src/lib/calendar.functions.ts",
-      "sha256": "fd3634375e9c3ffbdac6a8895e9cfee2ebb8f800a058f6ba177f9c412566dda0"
+      "sha256": "348078b8a31f30d8879089dae5cab12dc03a19762687ef2cf1bde08119c3c130"
     },
     {
       "path": "src/lib/caseload.functions.ts",
@@ -756,7 +756,7 @@
     },
     {
       "path": "src/components/pathway/ConnectToPlan.tsx",
-      "sha256": "dbadb7fd0888b1a934645afd7c95f3fc4aa38e4acd02225352e496a284502cd3"
+      "sha256": "184cb7fe927d478436d5f91a27b58e0e4a9d8ed98441ab11952854ee443ef662"
     },
     {
       "path": "src/components/students/PartnerSuggestedActions.tsx",
@@ -792,7 +792,7 @@
     },
     {
       "path": "tests/unit/planning-action-creators.test.tsx",
-      "sha256": "a85c7c41a430fcf159945221a9ffa073f8e4f8c423af49bd3847fa38fefa12b3"
+      "sha256": "cda4192c71e23526c9232349a8d34e16d582f6243aaafbba935b6fb76f0d425a"
     },
     {
       "path": "docs/production-readiness/evidence/planning-action-creators-verified-2026-11-19.json",
@@ -1192,7 +1192,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/p1-access-save-review.md",
-      "sha256": "484a06a2c915e546d6647ea53cbb0f331fc57f99e5382be6277a2d212f3e87eb"
+      "sha256": "f50c55642faa26129df54abbb880bdd2e16f38b6e19d38cae894b2c660eb5070"
     },
     {
       "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "01c9bfd5b88a38807b9f71afcb7f4c16b8eaf0648a0b4fb0173bb7ab7748ff3c"
+      "sha256": "f9c71ec5d983e6ed28a0a8dcd1046421187ce8faddb7d60c1b5b375e6b62f160"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "222994bc33aa7aaf45a3fef30359495d1971bea0264c892612f3272b64508056"
+      "sha256": "a80dbc449614edf4d5503f608d5d4085f12fe20e0f3be2adef29c70aa7a22466"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1601,6 +1601,58 @@
     {
       "path": "docs/production-readiness/proposals/recommendation-save-review.md",
       "sha256": "60d4f99b09db81da5f7f0a7c2dc8efbac1745aeda88512c88773b6687643be31"
+    },
+    {
+      "path": "docs/database-proposals/calendar-controls/calendar-controls.review.sql",
+      "sha256": "6026c02525cf9d63d3ec2e3844bbc35da81af0cbea5a0e98255ee6d0cad869ff"
+    },
+    {
+      "path": "src/hooks/use-calendar-creation.ts",
+      "sha256": "874be9cb83b78eec24060aaf8fd735b3178d2dd5b1f0ed912731760ca6ef78c1"
+    },
+    {
+      "path": "src/lib/calendar-control.server.ts",
+      "sha256": "dd7638c96af7fbbb7a10ffeff2cd0338f3df39514376d09ccfc4c1f64cc2170e"
+    },
+    {
+      "path": "src/routes/_authenticated/calendar.tsx",
+      "sha256": "efa1557d278051d16a4b040d4c4f41b80873c0c7692c97d3dc052aaec960abde"
+    },
+    {
+      "path": "tests/database/calendar-controls-native.test.mjs",
+      "sha256": "4c64372ebcd2adea6843bf26abe1b89449e0bacc066efd281771f69ce3eb6216"
+    },
+    {
+      "path": "tests/database/run-calendar-controls-schema.mjs",
+      "sha256": "99034e136d0e02766cb685ddc0f09e63e99042f5b863b0964d5296f820f390c3"
+    },
+    {
+      "path": "tests/unit/calendar-context-loading.test.tsx",
+      "sha256": "f065959f7d65ecab6dc87c5a8694788f65a8f83e2fddffcc32d5f81c0155fc72"
+    },
+    {
+      "path": "tests/unit/calendar-control.test.ts",
+      "sha256": "ed53e6d4673c1f665a31140f6edc2c809b522b9cb7b5ad3475095011e2d802fb"
+    },
+    {
+      "path": "tests/unit/calendar-download-records.test.tsx",
+      "sha256": "76580ddf385ab48de3d58beef4ba85af880752295263974a9b88b2ad7a38b3a4"
+    },
+    {
+      "path": "tests/unit/calendar-organization-scope.test.ts",
+      "sha256": "d723f17ff54542b5e355e3148bc3c225faf32230ef6c29cf17204dd1620af1fe"
+    },
+    {
+      "path": "docs/production-readiness/evidence/calendar-controls-2026-12-14.json",
+      "sha256": "1de435749633ae04e03134f2ac3ce18443254c3ae1db1b8665127137e8d8a48b"
+    },
+    {
+      "path": "docs/production-readiness/evidence/calendar-controls-2026-12-14.tap",
+      "sha256": "43af64c1b463a9a7d7bf0e2b6cd0cf10f4c65505935f705fabe072072d73de06"
+    },
+    {
+      "path": "docs/production-readiness/proposals/calendar-controls-review.md",
+      "sha256": "9191c31c1b0226ee2599b0eacd649e27efd35d44cc9a43eaeed57ae895e53d2e"
     }
   ],
   "batch": {
@@ -2202,18 +2254,18 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-08",
-    "checked_against_source": "830ed7e3",
-    "evidence": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.json",
-    "declared_entries_checked": 399,
+    "date": "2026-12-14",
+    "checked_against_source": "a967893c",
+    "evidence": "docs/production-readiness/evidence/calendar-controls-2026-12-14.json",
+    "declared_entries_checked": 412,
     "corrected_entries": 0,
-    "added_entries": 10,
+    "added_entries": 13,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "Completed bounded recommendation save/recovery component; final R1 raw-writer reconciliation and R2\u2013R7 remain open. Source/disposable only; no release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/recommendation-save-boundary-2026-12-08.json",
+    "scope": "Calendar and preparation control verification. Direct goal/action privilege review and R2\u2013R7 remain open. No release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/calendar-controls-2026-12-14.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {

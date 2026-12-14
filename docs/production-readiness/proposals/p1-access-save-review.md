@@ -1,5 +1,8 @@
 # P1 Access and Save Review — Fixed Release Scope
 
+**December 14 — All four calendar and preparation controls passed source and isolated verification.** [Checklist and evidence](calendar-controls-review.md) cover creation, editing, deletion and preparation completion, with 7,470 local tests and 45 database cases. The remaining R1 decision concerns direct goal/action privileges and trusted document writers, coordinated with R2. R3–R7 remain open. Earlier dated progress notes below are historical.
+
+
 **December 8 — Recommendation calendar/PPT saves source/disposable complete:** both panels now use protected saves, exact receipts and refresh-safe non-replaying recovery. **7,421 unit tests, 59 native cases, TypeScript and clean staging build** pass through 225+41+27 replay. [Completed checklist and boundaries](recommendation-save-review.md). All explicitly named related-writer groups are now verified in this bounded scope. **R1 overall remains open for its existing final raw/composed-writer reconciliation; R2–R7 remain open.** Older snapshots below are historical. No hosted changes.
 
 
@@ -79,7 +82,7 @@ All **7,289 unit tests / 432 files**, TypeScript and the environment-file-free s
 
 Draft22 and its callers must be packaged together under R3. Receipt retention/account erasure and target preflight remain package concerns. Raw goal/action table privileges are not retired by this draft; the already identified composed/raw writers remain below. No canonical/hosted migration or release authorization.
 
-## Existing Related Writers — Still Under R1
+## Earlier Related Writer Inventory — Superseded by December 14 Results
 
 The nine normal meeting-save endpoints, six template-write endpoints, complete readers and bounded six-table direct-write retirement are now source/disposable verified ([completed meeting checklist](meeting-save-review.md)). Remaining R1 writers: channel action/calendar mirrors; extracted-goal bulk saves; recommendation calendar/PPT writes. The identified Owner demo account create/reset paths are already restricted; do not recount that completed disposition. Other final raw/composed-writer dispositions remain required as already listed in the fixed release scope. They are not new gates and are not erased by completing a normal endpoint.
 
