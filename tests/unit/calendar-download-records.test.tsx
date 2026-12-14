@@ -2,12 +2,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 const api = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn(), remove: vi.fn(), update: vi.fn(), orgs: vi.fn() }));
+vi.mock("@/hooks/use-auth",()=>({useAuth:()=>({user:{id:"viewer"},loading:false})}));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ to, children, ...props }: any) => <a href={to} {...props}>{children}</a> }));
-vi.mock("@/lib/calendar.functions", () => ({ listCalendarEvents: api.list, createCalendarEvent: api.create, deleteCalendarEvent: api.remove, updateCalendarEvent: api.update, listMyCalendarOrganizations: api.orgs }));
+vi.mock("@/lib/calendar.functions", () => ({ listCalendarEvents: api.list, checkCalendarCreation: vi.fn(), createCalendarEvent: api.create, deleteCalendarEvent: api.remove, updateCalendarEvent: api.update, listMyCalendarOrganizations: api.orgs }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { DashboardCalendar } from "@/components/dashboard/DashboardCalendar";
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); Object.values(api).forEach(fn => fn.mockReset()); });
+afterEach(() => { sessionStorage.clear(); cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); Object.values(api).forEach(fn => fn.mockReset()); });
 it("the real signed-in download control retains authorized record dates, times, location and meeting link without mutations", async () => {
   api.list.mockResolvedValue({ events: [
     { id: "day", title: "School Review Day", detail: "Recorded day", kind: "team", event_type: "review", event_date: "2030-12-31", all_day: true, start_time: null, end_time: null, location: "School Office", meeting_link: null, visibility: "school_team", is_mine: true },

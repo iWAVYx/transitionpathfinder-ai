@@ -1,3 +1,4 @@
+import {calendarRevision,writeCalendarControl} from "./calendar-control.server";
 import {updateActionAtomically} from "./atomic-action-update.server";
 import {viewerIntentSchema} from "./viewer-intent";
 import { optionalViewerIntent, assertExpectedViewer } from "@/lib/viewer-intent";
@@ -27,6 +28,7 @@ export type ActionItemRow = {
 };
 
 export type MeetingPrepRow = {
+  updated_at: string;
   id: string;
   meeting_id: string;
   student_id: string;
@@ -217,7 +219,7 @@ export const getDashboardSnapshot = createServerFn({ method: "POST" })
       meetingPrep = await readOrganizationPages<MeetingPrepRow>((from, to) =>
         supabase
           .from("meeting_prep_items")
-          .select("id,meeting_id,student_id,category,content,completed", { count: "exact" })
+          .select("id,meeting_id,student_id,category,content,completed,updated_at", { count: "exact" })
           .eq("meeting_id", upcomingMeeting.id)
           .eq("student_id", studentId)
           .order("category", { ascending: true })
@@ -324,17 +326,12 @@ export const setActionItemStatus = createServerFn({method:"POST"})
 
 export const setMeetingPrepCompleted = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: unknown) =>
-    z.object({ id: z.string().uuid(), completed: z.boolean() }).parse(i),
-  )
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
-      .from("meeting_prep_items")
-      .update({ completed: data.completed })
-      .eq("id", data.id);
-    if (error) throw new Error("Could not update prep item.");
-    return { ok: true as const };
-  });
+  .validator((input:unknown)=>calendarRevision.extend({
+    student_id:z.string().uuid(),meeting_id:z.string().uuid(),completed:z.boolean(),
+  }).parse(input))
+  .handler(async({data,context})=>writeCalendarControl(context.supabase,context.userId,"prep",data,{
+    meeting_id:data.meeting_id,completed:data.completed,
+  }));
 
 /* ---------- Saved resources toggle ---------- */
 

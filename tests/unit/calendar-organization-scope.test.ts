@@ -138,3 +138,12 @@ it("future meetings supply prep dates inside the requested window without leakin
 it.each([{ timezone: "Not/AZone" }, { from: "2030-02-30" }, { from: "2031-01-01", to: "2030-12-01" }])("invalid timezone/date windows are rejected before database reads: %o", async extra => {
   const db = database(); await expect(invoke(db, extra)).rejects.toThrow(); expect(db.queries).toEqual([]);
 });
+
+it.each([true,false,null])("uses confirmed admin audience for broad calendar choices (%s)",async allowed=>{
+  const db=database();
+  const rpc=vi.fn().mockResolvedValue({data:allowed,error:allowed===null?{}:null});
+  Object.assign(db.supabase,{rpc});
+  const result=await (listCalendarEvents as any)({data:{from:"2030-12-01",to:"2030-12-31",include_create_options:true},context:{supabase:db.supabase,userId:"caller"}});
+  expect(result.canCreatePublic).toBe(allowed===true);
+  expect(rpc).toHaveBeenCalledWith("has_audience",{_user_id:"caller",_audience:"admin"});
+});

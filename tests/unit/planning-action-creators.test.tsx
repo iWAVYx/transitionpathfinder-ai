@@ -25,7 +25,7 @@ vi.mock("sonner", () => ({ toast: { success: api.success, error: api.error } }))
 vi.mock("@/lib/action-items.functions", () => ({ createStudentActionItem: api.create }));
 vi.mock("@/lib/students.functions", () => ({ listStudents: api.students }));
 vi.mock("@/lib/partner-matching.functions", () => ({ matchPartnersForStudent: api.matches }));
-vi.mock("@/lib/calendar.functions", () => ({ createCalendarEvent: api.event }));
+vi.mock("@/lib/calendar.functions", () => ({ checkCalendarCreation: vi.fn(), createCalendarEvent: api.event }));
 import { AddToPathwayButton } from "../../src/components/resources/AddToPathwayButton";
 import { PartnerSuggestedActions } from "../../src/components/students/PartnerSuggestedActions";
 import { ConnectToPlan } from "../../src/components/pathway/ConnectToPlan";
