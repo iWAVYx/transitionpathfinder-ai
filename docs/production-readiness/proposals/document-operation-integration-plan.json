@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "14f83c6c2735bcc8488cc88c653fd49e26309dbc0b81054b151190a1c0a2aeec"
+      "sha256": "7db319bc590d275b03f45cac67f28f4e24ac39ef64ed5f86396533597eef584f"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",

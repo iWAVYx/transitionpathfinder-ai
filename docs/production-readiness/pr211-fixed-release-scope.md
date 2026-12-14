@@ -41,6 +41,10 @@ December 5 template follow-up: six template write endpoints, complete meeting/te
 
 R1 is complete in source and disposable tests. R2 and R3 are the current preparation work. R4–R5 are staging execution/acceptance. R6 must be closed before any merge with production consequences; R7 is the authorized release itself. R1 completion does not authorize a rollout.
 
+### R6 Build Blocker Observed December 14
+
+The [credential-free build audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49321913517) stopped before compilation on one critical and four high findings in cross-spawn 7.0.6, DOMPurify 3.4.17 and ws 8.21.0. The documentation follow-up retains the same lockfile. Resolve the affected versions and rerun the frozen install, dependency audit, build and affected tests before release. The local staging build does not clear this check.
+
 ## Capabilities That Can Wait Only With a Verified Restriction
 
 These are proposed release dispositions, not claims that every restriction is already implemented or accepted. Record the exact path, server/API denial, direct/cached-client test, truthful UI, operational owner and deferred follow-up under R1/R2/R5 before using one to close a gate.
@@ -96,7 +100,7 @@ All three remaining student lifecycle endpoints now have source/disposable dispo
 
 Program eligibility, student listing, individual profile reading and editing-capability review are source/local complete. Both eligibility callers now reject stale-account results and offer retry on failures. All 7,239 unit tests, TypeScript and isolated staging build pass. Three lifecycle dispositions and eight goal/action endpoints remain, alongside the previously listed composed/raw writers. Existing creation/deletion/race proofs are reused; no new cleanup or automatic retry behavior is claimed. [Exact checklist](proposals/p1-access-save-review.md). R1 stays open; R2–R7 and the full deferred roadmap are unchanged.
 
-## Current R1 Component Progress
+## Earlier R1 Component Progress
 
 P4 is complete for source/local preparation. P2 is complete for source/disposable verification: six endpoints, 36 native access-removal/save cases and complete migration replay. [P2 checklist](proposals/private-notes-history-review.md). P3 is now source/disposable complete: all eight endpoints, six atomic writes, 92 native cases and draft-19 replay. [P3 checklist](proposals/membership-sharing-review.md). P1 and the already identified composed/raw writers remain under R1; packaging and hosted acceptance remain R3–R5. The seven fixed gates and all deferred items are unchanged.
 
