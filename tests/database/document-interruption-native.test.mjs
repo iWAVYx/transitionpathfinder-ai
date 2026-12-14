@@ -93,9 +93,7 @@ for (const phase of ['claim-reply-lost','provider-pending','hold-reply-lost']) {
       assert.equal(row.active_operations,phase==='hold-reply-lost'?0:1);
     };
     await drain();
-    await pauseTo(true);
-    await drain();
-    await pauseTo(false);
+    // Prove refusal while admission is still open, independent of the pause.
     const fresh = new Client({database,host:'127.0.0.1',statement_timeout:5000});
     await fresh.connect();
     try {
@@ -103,7 +101,14 @@ for (const phase of ['claim-reply-lost','provider-pending','hold-reply-lost']) {
       for (const attempt of [0,1]) await assert.rejects(f.claimHandoff(fresh,job,attempt),{code:'42501'});
     } finally { await fresh.end(); }
     await drain();
+    await pauseTo(true);
+    await drain();
+    await assert.rejects(pauseTo(false), {
+      code:'55000', message:'Tracked document work still requires reconciliation.'
+    });
+    await drain();
     const after = await inventory();
+    assert.equal(after.controls.paused,true);
     assert.equal(after.summaries.queued,0);
     assert.equal(after.summaries.processing,1);
   });
