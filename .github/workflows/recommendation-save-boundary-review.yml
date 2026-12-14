@@ -2,6 +2,8 @@ name: Recommendation save boundary review
 on:
   pull_request:
     paths:
+      - "tests/database/document-interrupt*"
+      - "tests/database/document-preinstall-inventory.sql"
       - "docs/database-proposals/planning-document-boundary/**"
       - "tests/database/*planning-document-boundary*"
       - "docs/database-proposals/calendar-controls/**"
@@ -13,6 +15,8 @@ on:
   push:
     branches: ["codex/ppt-output-quality-print"]
     paths:
+      - "tests/database/document-interrupt*"
+      - "tests/database/document-preinstall-inventory.sql"
       - "docs/database-proposals/planning-document-boundary/**"
       - "tests/database/*planning-document-boundary*"
       - "docs/database-proposals/calendar-controls/**"
@@ -257,6 +261,18 @@ jobs:
           set -euo pipefail
           node tests/database/run-planning-document-boundary-schema.mjs /tmp/planning-document-boundary-schema
           node --test --test-concurrency=1 tests/database/{planning-document-boundary,planning-endpoint-final,meeting-save-boundary,channel-record-boundary,extracted-goal-batch}-native.test.mjs | tee /tmp/planning-document-boundary-schema/native.tap
+      - name: Verify pre-install inventory and actual worker process interruptions
+        env:
+          PATHWAY_HISTORY_POSTGRES: "1"
+          PATHWAY_HISTORY_PG_MODULE: ${{ runner.temp }}/pathway-history-tests/node_modules/pg/lib/index.js
+        run: |
+          set -euo pipefail
+          for phase in legacy claim-reply-lost provider-pending hold-reply-lost; do
+            log="/tmp/planning-document-boundary-schema/interrupt-$phase.tap"
+            node --test --test-reporter=tap --test-name-pattern="^R2 .*$phase" tests/database/document-interruption-native.test.mjs | tee "$log"
+            grep -qx '# pass 1' "$log"
+            grep -qx '# skipped 0' "$log"
+          done
       - name: Retain schema integration proof and diagnostics
         if: always()
         uses: actions/upload-artifact@v4
