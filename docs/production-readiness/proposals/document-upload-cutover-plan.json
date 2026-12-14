@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "7db319bc590d275b03f45cac67f28f4e24ac39ef64ed5f86396533597eef584f"
+      "sha256": "cfa50324da7d461c86a2d5d05cf756f341dca5efe5a4b25da5420fdbf675d5f0"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "8da1ba733f2001b31abe8126794568ad984de0f0f9aae1b98315024d12bee41d"
+      "sha256": "84d338e9a1f27cb93e9fe2cdbf52625a5ae2909e18837b0f48e67aeec0b4dd81"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1660,7 +1660,7 @@
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
-      "sha256": "0df0a9a84fa82109cd9fc208e9adcecf950e4ebf51c9d4f6b50464461ae0fdd9"
+      "sha256": "c4136909389183d6b5fa106345c385a5be530a416538984f3583989d8abff302"
     },
     {
       "path": "tests/database/planning-document-boundary-native.test.mjs",
@@ -1689,6 +1689,34 @@
     {
       "path": "docs/production-readiness/proposals/planning-document-boundary-review.md",
       "sha256": "82cd2c8202b72ccd0f9a79de1c61bb0883cf962fab5257e6164c1573bc0c53d8"
+    },
+    {
+      "path": "src/lib/document-av-scan.server.ts",
+      "sha256": "7abbab6a5b31a9c256ca1e215670e22b56ed54540f6d27ed61ab652af7814cd2"
+    },
+    {
+      "path": "tests/database/document-interrupted-worker.mjs",
+      "sha256": "721e5dfe0dd9d3c50f2a22b2a375708563918281e88f3e78e97fe3b64c3ce670"
+    },
+    {
+      "path": "tests/database/document-interruption-native.test.mjs",
+      "sha256": "8f3097c98db92c716cd8976f6a7fb426f6e2b84d0629fc1da820c65e2fb30778"
+    },
+    {
+      "path": "tests/database/document-preinstall-inventory.sql",
+      "sha256": "6ba1499312ce41857edb5df9927d19dd3b63c5faff68bfc689c0ce485eeb8549"
+    },
+    {
+      "path": "tests/unit/document-reviewed-copy.test.ts",
+      "sha256": "7782371f428f8165397e0cd13de123a7bbcfb8c58a8a98afe221d5d01dd5b7c2"
+    },
+    {
+      "path": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
+      "sha256": "163c110a4a6b883b3d00b2f13ff50cccf32fe8fde9d53ce4f5aa4566e385a546"
+    },
+    {
+      "path": "docs/production-readiness/proposals/document-interruption-review.md",
+      "sha256": "d20103b3a3264cfda6c7fd0d8c0ecd3ad487c58e9d594363e57cc3bf8a36c942"
     }
   ],
   "batch": {
@@ -2291,17 +2319,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-14",
-    "checked_against_source": "40636dd0",
-    "evidence": "docs/production-readiness/evidence/planning-document-boundary-2026-12-14.json",
-    "declared_entries_checked": 421,
+    "checked_against_source": "31997356",
+    "evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
+    "declared_entries_checked": 428,
     "corrected_entries": 0,
-    "added_entries": 9,
+    "added_entries": 7,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "R1 source and disposable review complete. R2\u2013R7 remain open. No release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/planning-document-boundary-2026-12-14.json",
+    "scope": "R2 interrupted worker and scanner verification only. Hosted inventory and provider acceptance remain open. No release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {
