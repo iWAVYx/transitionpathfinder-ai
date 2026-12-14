@@ -49,8 +49,6 @@ test('R2 legacy inventory distinguishes missing controls from zero work and supp
   await f.db.exec('ROLLBACK; RESET ROLE');
 });
 
-const pg = await import(pathToFileURL(env.PATHWAY_HISTORY_PG_MODULE));
-const Client = (pg.default ?? pg).Client;
 for (const phase of ['claim-reply-lost','provider-pending','hold-reply-lost']) {
   test('R2 interrupted worker retains capacity on ' + phase, {timeout:30000}, async () => {
     await setup();
@@ -94,6 +92,8 @@ for (const phase of ['claim-reply-lost','provider-pending','hold-reply-lost']) {
     };
     await drain();
     // Prove refusal while admission is still open, independent of the pause.
+    const pg = await import(pathToFileURL(env.PATHWAY_HISTORY_PG_MODULE));
+    const Client = (pg.default ?? pg).Client;
     const fresh = new Client({database,host:'127.0.0.1',statement_timeout:5000});
     await fresh.connect();
     try {

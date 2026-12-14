@@ -68,7 +68,7 @@ jobs:
           mkdir -p /tmp/document-interrupt
           for phase in legacy claim-reply-lost provider-pending hold-reply-lost; do
             log="/tmp/document-interrupt/interrupt-$phase.tap"
-            timeout 75s node --test --test-force-exit --test-reporter=tap --test-name-pattern="^R2 .*$phase" tests/database/document-interruption-native.test.mjs | tee "$log"
+            timeout 75s node --test --test-reporter=tap --test-name-pattern="^R2 .*$phase" tests/database/document-interruption-native.test.mjs | tee "$log"
             grep -qx '# pass 1' "$log"
             grep -qx '# skipped 0' "$log"
           done
