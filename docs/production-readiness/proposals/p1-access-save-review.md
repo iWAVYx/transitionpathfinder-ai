@@ -1,5 +1,7 @@
 # P1 Access and Save Review — Fixed Release Scope
 
+**December 14 — R1 source and disposable review complete. R2 remains open.** [Completed checks and remaining actions](planning-document-boundary-review.md) include the final goal and action permissions, 278 database checks, 7,474 unit tests, 72 offline checks and 41 reviewed Storage and scheduling files. The Documents page now matches the server when rescans are paused. Hosted writer inventory, external work reconciliation and isolated provider acceptance remain open. Earlier updates below are historical.
+
 **December 14 — All four calendar and preparation controls passed source and isolated verification.** [Checklist and evidence](calendar-controls-review.md) cover creation, editing, deletion and preparation completion, with 7,470 local tests and 45 database cases. The remaining R1 decision concerns direct goal/action privileges and trusted document writers, coordinated with R2. R3–R7 remain open. Earlier dated progress notes below are historical.
 
 
