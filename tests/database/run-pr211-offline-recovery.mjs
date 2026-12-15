@@ -2,7 +2,8 @@
 import {execFileSync} from 'node:child_process';
 import {openSync,closeSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {checkedRows,read,sha,source,lockPath} from './pr211-versioned-package.mjs';
+import {materialize,verifyFiles} from './pr211-materialize.mjs';
+import {read,sha,source,lockPath} from './pr211-versioned-package.mjs';
 import {schemaStages} from './run-document-grant-full-schema.mjs';
 
 const env=process.env, service=env.R3_POSTGRES_CONTAINER;
@@ -10,7 +11,8 @@ assert.equal(env.GITHUB_ACTIONS,'true');
 assert.match(service,/^[a-f0-9]{64}$/);
 assert.deepEqual([env.PGHOST,env.PGPORT,env.PGDATABASE,env.PGUSER,env.PGPASSWORD],
   ['localhost','5432','postgres','postgres','postgres']);
-const rows=checkedRows();
+const packageDir=materialize();
+const rows=verifyFiles(packageDir);
 const dir=mkdtempSync('/tmp/pr211-cold-');
 const docker=(args,opts={})=>execFileSync('docker',args,{encoding:'utf8',maxBuffer:64*1024*1024,...opts})?.trim();
 const image=docker(['inspect','--format','{{.Image}}',service]);
@@ -42,7 +44,7 @@ function backup(tag){
   try{
     docker(['stop','-t','60',service]);
     assert.equal(docker(['inspect','--format','{{.State.ExitCode}}',service]),'0');
-    docker(['cp','-a',service+':'+data+'/.','-'],{stdio:['ignore',fd,'inherit']});
+    docker(['cp','-a',service+':'+data,'-'],{stdio:['ignore',fd,'inherit']});
   } finally { closeSync(fd); docker(['start',service]);wait(service); }
   assert.deepEqual(capture(service),before);
   return before;
@@ -54,7 +56,7 @@ function restore(tag,expected) {
   assert.match(clone,/^[a-f0-9]{64}$/);
   try{
     const fd=openSync(dir+'/'+tag,'r');
-    try { docker(['cp','-a','-',clone+':'+data],{stdio:[fd,'ignore','inherit']}); }
+    try { docker(['cp','-a','-',clone+':'+data.slice(0,data.lastIndexOf('/'))],{stdio:[fd,'ignore','inherit']}); }
     finally { closeSync(fd); }
     docker(['start',clone]);
     wait(clone);
@@ -116,4 +118,4 @@ try {
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
     hosted_actions:false,production_access:false,ready_for_cutover:false,release_authorization_granted:false},null,2)+'\n');
-} finally {rmSync(dir,{recursive:true,force:true});}
+} finally {rmSync(packageDir,{recursive:true,force:true});rmSync(dir,{recursive:true,force:true});}

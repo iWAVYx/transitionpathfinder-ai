@@ -32,7 +32,7 @@ export function packageRows() {
   for (const [i,row] of rows.entries()) {
     assert.match(row.version,/^\d{14}$/);
     assert.match(row.name,/^[a-z0-9_]+$/);
-    assert.ok(row.version>(rows[i-1]?.version??source.prefix.observed_versions.toString().padStart(14,'0')));
+    assert.ok(row.version>(rows[i-1]?.version??source.canonical[209].version));
     assert.equal(row.sql.match(/^BEGIN;$/gm)?.length,1);
     assert.equal(row.sql.match(/^COMMIT;$/gm)?.length,1);
     assert.match(row.sql,/\nCOMMIT;\s*$/);

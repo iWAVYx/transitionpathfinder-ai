@@ -3,6 +3,7 @@ on:
   push:
     branches: ["codex/ppt-output-quality-print"]
     paths:
+      - "tests/database/pr211-materialize*.mjs"
       - ".github/workflows/pr211-offline-recovery.yml"
       - "tests/database/pr211-versioned-package.mjs"
       - "tests/database/run-pr211-offline-recovery.mjs"
