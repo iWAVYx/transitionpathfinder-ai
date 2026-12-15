@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+
+const workflow=readFileSync('.github/workflows/pr211-staging-checkpoint.yml','utf8');
+const script=readFileSync('tests/database/r3-checkpoint.py','utf8');
+const recipient=readFileSync('tests/database/r3-mac-recipient.txt','utf8');
+
+test('Only a protected staging job may request a real checkpoint',()=>{
+  assert.match(workflow,/environment: staging/);
+  assert.match(workflow,/needs: rehearsal/);
+  assert.match(workflow,/github\.run_attempt == 1/);
+  assert.deepEqual(workflow.match(/secrets\.[A-Z_]+/g),['secrets.STAGING_DB_PASSWORD']);
+  assert.doesNotMatch(workflow,/pull_request|workflow_dispatch|production|write-all/);
+  assert.match(script,/PGSSLMODE=verify-full/);
+  assert.match(script,/qgrertkqbwanerqqemph/);
+  assert.match(script,/SELECT pg_export_snapshot\(\)/);
+  assert.match(script,/--snapshot=/);
+});
+test('Only ciphertext is transferable after the disposable restore',()=>{
+  assert.match(recipient,/^age1[a-z0-9]+\n$/);
+  assert.ok(script.includes(createHash('sha256').update(recipient).digest('hex')));
+  assert.match(script,/--network','none/);
+  assert.ok(script.indexOf('require(after==summary)')<script.indexOf('f.write(ciphertext)'));
+  assert.match(workflow,/retention-days: 1/);
+  assert.deepEqual(workflow.match(/^\s+path: .+$/gm)?.map(s=>s.trim()),['path: ${{ runner.temp }}/r3-staging.dump.age']);
+  assert.equal(workflow.match(/actions\/upload-artifact@/g)?.length,1);
+  assert.doesNotMatch(script,/print\(.*(?:secret|\.stderr|\.stdout)/);
+});
