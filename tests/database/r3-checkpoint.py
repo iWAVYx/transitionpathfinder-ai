@@ -148,7 +148,8 @@ def main():
           INSERT INTO public.r3_sample VALUES (1,'Fictional');
           ALTER TABLE public.r3_sample ENABLE ROW LEVEL SECURITY;
           CREATE POLICY r3_view ON public.r3_sample FOR SELECT TO authenticated USING (false);
-          GRANT SELECT ON public.r3_sample TO authenticated;""")
+          CREATE ROLE staging_billing_verifier NOLOGIN;
+          GRANT SELECT ON public.r3_sample TO authenticated, staging_billing_verifier;""")
     dump,summary=capture()
     secret=''
     phase='authenticated encryption'
@@ -162,6 +163,8 @@ def main():
         require(sha(dump)==sha(recovered))
     phase='clone setup'
     clone=start()
+    # Logical dumps reference cluster roles. Recreate only the grant target in the disposable clone.
+    local(clone,'CREATE ROLE staging_billing_verifier NOLOGIN;')
     local(clone,'CREATE DATABASE r3_recovery TEMPLATE template0;')
     # Only the fresh, isolated template0 database. Never drop a nonempty schema.
     local(clone,"""CREATE SCHEMA IF NOT EXISTS extensions;
@@ -175,6 +178,17 @@ def main():
     run(command(clone)+['pg_restore','--single-transaction','--exit-on-error','-d','r3_recovery'],recovered)
     phase='restored inventory'
     after=local(clone,'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n'+checksql+'\nROLLBACK;','r3_recovery')
+    require(local(clone,"SELECT rolcanlogin FROM pg_roles WHERE rolname='staging_billing_verifier';",'r3_recovery')==b'f')
+    if not real:
+        require(local(clone,"SELECT has_table_privilege('staging_billing_verifier','public.r3_sample','SELECT');",'r3_recovery')==b't')
+    if after!=summary:
+        before_lines=summary.splitlines()
+        after_lines=after.splitlines()
+        if before_lines[:-6]!=after_lines[:-6]:
+            print('Category: inventory mismatch')
+        for i,label in enumerate(('cols','constraints','fn','grants','pol','trg')):
+            if before_lines[-6:][i:i+1]!=after_lines[-6:][i:i+1]:
+                print('Category: catalog mismatch',label)
     require(after==summary)
     phase='Mac encryption'
     ciphertext=run([str(tools/'age'),'-R',str(recipient)],recovered)

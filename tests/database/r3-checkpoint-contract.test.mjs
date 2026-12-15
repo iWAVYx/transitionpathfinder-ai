@@ -28,3 +28,13 @@ test('Only ciphertext is transferable after the disposable restore',()=>{
   assert.equal(workflow.match(/actions\/upload-artifact@/g)?.length,1);
   assert.doesNotMatch(script,/print\(.*(?:secret|\.stderr|\.stdout)/);
 });
+test('The missing grant target exists only in disposable databases without login',()=>{
+  const role='CREATE ROLE staging_billing_verifier NOLOGIN;';
+  assert.equal(script.match(/CREATE ROLE /g)?.length,2);
+  assert.equal(script.split(role).length,3);
+  assert.ok(script.slice(script.indexOf('if not real:',script.indexOf('def main')),script.indexOf('dump,summary=capture()')).includes(role));
+  assert.ok(script.includes("local(clone,'"+role+"')"));
+  assert.match(script,/SELECT rolcanlogin FROM pg_roles/);
+  assert.ok(script.includes("has_table_privilege('staging_billing_verifier','public.r3_sample','SELECT')"));
+  assert.doesNotMatch(script.slice(script.indexOf('def source_command'),script.indexOf('def main')), /CREATE ROLE|GRANT /);
+});
