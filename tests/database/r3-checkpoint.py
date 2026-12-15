@@ -163,10 +163,12 @@ def main():
     phase='clone setup'
     clone=start()
     local(clone,'CREATE DATABASE r3_recovery TEMPLATE template0;')
+    # Only the fresh, isolated template0 database. Never drop a nonempty schema.
     local(clone,"""CREATE SCHEMA IF NOT EXISTS extensions;
         CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
         CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
-        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
+        DROP SCHEMA public RESTRICT;
         CREATE SCHEMA IF NOT EXISTS realtime;
         CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;""",'r3_recovery')
     phase='restore'
