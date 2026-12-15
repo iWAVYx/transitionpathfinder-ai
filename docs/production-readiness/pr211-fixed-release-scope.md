@@ -1,5 +1,7 @@
 # PR #211 — Fixed Production Release Scope
 
+**December 15 — R3 versioned package and offline recovery passed.** [Checklist and ordered procedure](proposals/pr211-release-review.md) cover all 83 entries, 293 ledger records, 347 routines, two full disposable database restores, paired file checks and the previous website source. Fresh target evidence and hosted recovery readiness remain open.
+
 **December 15 — R3 offline candidate prepared.** [Checklist and ordered procedure](proposals/pr211-release-review.md) record the combined installation, 347 routines and two-table recovery proof. Migration promotion, target evidence and full recovery remain open.
 
 **December 15 — R2 staging inventory complete.** [Results and remaining checks](proposals/document-interruption-review.md) show no recorded document backlog, two unrelated database schedules and no deployed summary worker. All 210 installed migration IDs matched the repository prefix. The administrative privilege restriction passed isolated tests only. R2 stays open for external reconciliation and coordinated staging acceptance.

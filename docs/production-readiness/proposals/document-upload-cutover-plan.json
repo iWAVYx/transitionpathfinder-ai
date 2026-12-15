@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "d75691d5640e4caff2683d7f251e9a67c20785bdb9c4bfc1bfa255386a832bea"
+      "sha256": "44c10e54f455e94b3557b692d1d87afba207d0c2d23350c8f93c28377536faf3"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "7ec9f38a62f5d0a53e01025e3aa3716227426836f9e2e56b0a32c21a8a800e63"
+      "sha256": "35b881d58413c37f71873f76412fd0a3d56b06b53229748c7dc9edd825f4015e"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "058684d4e78643ae503130e7517f6ec70a12a13242cb614fffc4ef3daef6a85d"
+      "sha256": "e5007d6b16afb01204a79b3279806265c59c79ce47874f46480e65009e947aac"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1769,6 +1769,34 @@
     {
       "path": "tests/database/pr211-release-package.test.mjs",
       "sha256": "aae570ca03b94a364670847729e7444324644ba1347495e8d626b276e730e08a"
+    },
+    {
+      "path": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
+      "sha256": "c5fa17446820b6feee2110d8ee77a56352b296886c556f000126ecf3373516de"
+    },
+    {
+      "path": "docs/production-readiness/proposals/pr211-versioned-package.json",
+      "sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f"
+    },
+    {
+      "path": "tests/database/run-pr211-offline-recovery.mjs",
+      "sha256": "051b36c727ea75ddc1def87d74b7afa06a36927694dbe5da303128d38ce9e6ed"
+    },
+    {
+      "path": "tests/database/pr211-materialize.mjs",
+      "sha256": "10cf64775b75fd5aa846bb3040f1a29556564426c119727721dbb53f8a8039dd"
+    },
+    {
+      "path": "tests/database/pr211-materialize.test.mjs",
+      "sha256": "8113b6026c457b4618b86f45a082d7a72479c78f922f8ffaf6451313ded67152"
+    },
+    {
+      "path": "tests/database/pr211-source-switchback.mjs",
+      "sha256": "1dc108c8773916113f6ead2ffd192c650bffa999a92298ca49a9a7697f978d5a"
+    },
+    {
+      "path": "tests/database/pr211-versioned-package.mjs",
+      "sha256": "42ed28c9f857e212a6f128fba8f97cdf6132ff67604a11ea548080e7c2e35548"
     }
   ],
   "batch": {
@@ -2371,17 +2399,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-15",
-    "checked_against_source": "2a45ec3f",
-    "evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
-    "declared_entries_checked": 441,
+    "checked_against_source": "5a364634",
+    "evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
+    "declared_entries_checked": 448,
     "corrected_entries": 0,
-    "added_entries": 9,
+    "added_entries": 7,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
-    "prior_evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
-    "scope": "R3 offline review and disposable PostgreSQL control recovery. No hosted action or release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
+    "prior_evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
+    "scope": "R3 versioned package, disposable PostgreSQL cluster and fictional file recovery. No hosted action or release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {

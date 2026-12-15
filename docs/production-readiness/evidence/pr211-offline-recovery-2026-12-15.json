@@ -1,0 +1,37 @@
+{
+  "source_commit": "5a36463480bf953259cc009a40d1984e3e36734b",
+  "package_sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f",
+  "image": "sha256:ad8849ed9d00f834e78eadaccba74a67bed8f8675fbb024dec231aa1234b3432",
+  "canonical_prefix": 210,
+  "versioned_entries": 83,
+  "ledger_verified": 293,
+  "routines": 347,
+  "rollback_entries": [
+    1,
+    36,
+    83
+  ],
+  "restored_clusters": [
+    "after",
+    "before"
+  ],
+  "database_scopes": [
+    "public",
+    "auth",
+    "storage",
+    "supabase_migrations",
+    "r3_fixture"
+  ],
+  "role_metadata_verified": true,
+  "external_fictional_objects_restored": 2,
+  "mixed_checkpoints_rejected": 2,
+  "provider_storage_verified": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "ready_for_cutover": false,
+  "release_authorization_granted": false,
+  "verification_run": 49564969781,
+  "schema": "pr211-disposable-cluster-recovery-v1",
+  "artifact_sha256": "41e6e4a5212b196edc9456d6d089008793700c57d0dda5085f1e7f41b9974c48",
+  "prior_cluster_run": 49564521068
+}
