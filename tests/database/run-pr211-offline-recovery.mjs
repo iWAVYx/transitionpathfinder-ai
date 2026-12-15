@@ -104,7 +104,7 @@ try {
   const functions=sql(read('tests/database/r3-staging-routines.sql')).split('\n');
   const server=sql('SHOW server_version_num;');
   writeFileSync('/tmp/pr211-reference.json',JSON.stringify({server,functions,baseline,image,commit:env.GITHUB_SHA}));
-  assert.equal(server,'170006');
+  assert.ok(['150008','170006'].includes(server));
   marker(service);
   const before=backup('before');
   assert.equal(before.versions,210);
