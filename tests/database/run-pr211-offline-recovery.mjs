@@ -1,6 +1,7 @@
 // Disposable GitHub service only. All archives remain on the temporary runner.
 import {execFileSync} from 'node:child_process';
-import {openSync,closeSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
+import {readFileSync,openSync,closeSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {materialize,verifyFiles} from './pr211-materialize.mjs';
 import {read,sha,source,lockPath} from './pr211-versioned-package.mjs';
@@ -37,9 +38,16 @@ const capture=(id)=>{
     versions:Number(query(id,'SELECT count(*) FROM supabase_migrations.schema_migrations;')),
     marker:sha(query(id,'SELECT bytes FROM r3_fixture.object_version;'))};
 };
+function marker(id){
+  const bytes=randomBytes(1024);
+  writeFileSync(dir+'/object',bytes);
+  sql("UPDATE r3_fixture.object_version SET bytes=decode('"+sha(bytes)+"','hex');");
+  assert.equal(query(id,"SELECT encode(bytes,'hex') FROM r3_fixture.object_version;"),sha(bytes));
+}
 function backup(tag){
   console.log('Cold backup',tag);
   const before=capture(service);
+  writeFileSync(dir+'/'+tag+'.object',readFileSync(dir+'/object'),{flag:'wx',mode:0o600});
   const fd=openSync(dir+'/'+tag,'wx',0o600);
   try{
     docker(['stop','-t','60',service]);
@@ -62,6 +70,11 @@ function restore(tag,expected) {
     wait(clone);
     assert.equal(query(clone,'SHOW data_directory;'),data);
     assert.deepEqual(capture(clone),expected);
+    const digest=query(clone,"SELECT encode(bytes,'hex') FROM r3_fixture.object_version;");
+    const wrong=tag==='before'?'after':'before';
+    assert.notEqual(digest,sha(readFileSync(dir+'/'+wrong+'.object')));
+    writeFileSync(dir+'/object',readFileSync(dir+'/'+tag+'.object'));
+    assert.equal(digest,sha(readFileSync(dir+'/object')));
     assert.equal(query(clone,"SELECT to_regclass('public.document_operation_control') IS NULL;"),tag==='before'?'t':'f');
   } finally { docker(['rm','-fv',clone]); }
 }
@@ -86,6 +99,7 @@ try {
   for(const f of prefix)sql(record(f.version,f.path.split('/').pop().slice(15,-4),read(f.path)));
   sql(read('tests/database/pr211-impact-preflight.sql'));
   sql(read('docs/production-readiness/proposals/document-upload-chain-preflight.sql'));
+  marker(service);
   const before=backup('before');
   assert.equal(before.versions,210);
   for(const [i,row] of rows.entries()){
@@ -98,24 +112,26 @@ try {
     }
     install(row);
   }
-  const ledger=sql("SELECT version,md5(statements[1]) FROM supabase_migrations.schema_migrations ORDER BY version;");
+  const ledger=sql("SELECT version,name,md5(statements[1]) FROM supabase_migrations.schema_migrations ORDER BY version;");
   const {createHash}=await import('node:crypto');
-  assert.deepEqual(ledger.split('\n'),[...prefix.map(f=>({version:f.version,sql:read(f.path)})),...rows]
-    .map(f=>f.version+'|'+createHash('md5').update(f.sql).digest('hex')));
+  assert.deepEqual(ledger.split('\n'),[...prefix.map(f=>({version:f.version,name:f.path.split('/').pop().slice(15,-4),sql:read(f.path)})),...rows]
+    .map(f=>f.version+'|'+f.name+'|'+createHash('md5').update(f.sql).digest('hex')));
   assert.equal(sql('SELECT paused,global_units,actor_units,student_units FROM public.document_operation_control CROSS JOIN public.document_capacity_policy;'),'t|32|4|2');
   const routines=JSON.parse(read(source.routine_reference.path));
   const installed=JSON.parse(sql("SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;"));
   assert.deepEqual(installed.map(({definition,...entry})=>({...entry,sha256:sha(definition)})),routines);
-  sql("UPDATE r3_fixture.object_version SET bytes=uuid_send(gen_random_uuid());");
+  marker(service);
   const after=backup('after');
   assert.equal(after.versions,293);
   assert.notEqual(before.marker,after.marker);
   sql('DELETE FROM r3_fixture.object_version;');
+  writeFileSync(dir+'/object','lost');
   restore('after',after);
   restore('before',before);
   writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({source_commit:env.GITHUB_SHA,
     package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
+    external_fictional_objects_restored:2,mixed_checkpoints_rejected:2,provider_storage_verified:false,
     hosted_actions:false,production_access:false,ready_for_cutover:false,release_authorization_granted:false},null,2)+'\n');
 } finally {rmSync(packageDir,{recursive:true,force:true});rmSync(dir,{recursive:true,force:true});}
