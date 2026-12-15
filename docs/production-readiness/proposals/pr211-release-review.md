@@ -4,6 +4,20 @@ December 15, 2026 • Fixed gate R3 • Offline candidate only
 
 [Candidate manifest](pr211-release-candidate.json) · [Routine reference](../evidence/pr211-routines-2026-12-15.json) · [Rehearsal](../evidence/pr211-rehearsal-2026-12-15.json) · [Disposable run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49556890343)
 
+## Staging Verification on December 15
+
+[Read-only observations](../evidence/r3-staging-verification-2026-12-15.json) · [Staging checksums](r3-staging-profile.json) · [Two-version recovery run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49654280194)
+
+The hosted staging database runs PostgreSQL 17.6. Its 210 ordered migration IDs match. Five entries lack statement text. Checks confirmed the related private bucket, policy scopes, role constraint, dashboard column and selected catalog and licensing protections. The latest five statement checksums match as a group. The combined 205 recorded histories differ from the local files. Preserve the ledger and require review of the installed-state evidence before proceeding. These checks cannot reconstruct missing statements.
+
+All 112 compared routine signatures and execution settings match. Of those, 91 bodies match directly and 21 match after converting Windows line endings to LF. The original profile would reject three inputs used in 15 checks. The staging profile substitutes only their pinned raw checksums. It does not alter installed routines or remove the comparison. In disposable PostgreSQL 17.6, reproducing those 21 line endings matched all six measured summaries, including 2,118 columns, 633 constraints, 112 routines, 2,653 grants, 518 policies and 137 triggers. Both that variant and the canonical PostgreSQL 15.8 rehearsal passed all 83 entries, three forced failures, both cluster restores and paired fictional file checks.
+
+For staging review run `node tests/database/pr211-materialize.mjs --staging-review`. Compare the resulting review.json digest against the 17.6 evidence and repeat the [catalog checks](../../../tests/database/r3-staging-catalog.sql) on the confirmed staging target. Stop on drift. The generic candidate, automatic migration folder and hosted installations are unchanged. Never assume this staging-specific profile applies to production.
+
+Both stable staging endpoints still serve the same 1,190-file build with sandbox payments and passing isolation. Lovable reports managed AI and Cloudflare reports no configured AI gateway. The worker is absent. The visible setting names include LOVABLE_API_KEY and SUPABASE_SERVICE_ROLE_KEY. The worker URL binding, credentials, external scanner and runtime behavior remain untested. No secret values were collected. The database inventory found no documents, pipeline rows, storage objects, held jobs or queued HTTP requests. Both active schedules were unrelated to document work. Refresh these observations after pausing writers.
+
+**Recovery hold.** The staging dashboard shows Free with neither scheduled backups nor point-in-time recovery. No current independently recoverable staging copy was verified. Before a hosted change, obtain a protected staging-only checkpoint through an authorized backup process, capture the matching object inventory and prior components, and verify restoration in isolation. Keep backups out of Git, workflow artifacts and chat. The earlier Lovable drill covers another source. No billing changes were made.
+
 ## Versioned Package and Recovery
 
 [Versioned manifest](pr211-versioned-package.json) · [Recovery proof](../evidence/pr211-offline-recovery-2026-12-15.json) · [Isolated run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49564969781)
@@ -23,11 +37,11 @@ The cold backups contain the disposable database cluster before and after instal
 | Existing item | Completed | Still required |
 | --- | --- | --- |
 | 4.1 Chain | Pinned all 225 canonical files and the replay order of 41 original and 30 separate draft inputs. Matched each of the 30 digests to its own stage proof. Replayed all 83 versioned changes from the reconstructed baseline. | Confirm target ledger under 4.2 before use. |
-| 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Prepared and tested the impact query. | Confirm statement equivalence, investigate five missing statement histories and review fresh counts per authorized target. |
+| 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Checked the installed effects of missing history and matched all six measured staging summaries. | Review remaining historical limitations and refresh preflight under the freeze. |
 | 4.3 Identities | Captured the 1,283-file website fingerprint, four worker sources, five build/configuration inputs and 347 installed routine signatures with definitions hashed and role execution flags. | Freeze final built artifacts, runtime settings and target-specific grants after any remaining code or dependency changes. |
 | 4.4 Cutover | Documented the ordered actions and stopping conditions below. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
-| 4.5 Recovery | Restored both full disposable database snapshots and verified three transaction rollbacks. | Coordinate hosted object and component recovery with the database checkpoint. |
-| 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 31 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
+| 4.5 Recovery | Restored both full disposable database snapshots and verified three transaction rollbacks. | Blocked on a recoverable staging checkpoint and isolated restore verification. |
+| 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 36 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
 
 ## Verify Locally
 

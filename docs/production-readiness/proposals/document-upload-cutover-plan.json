@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "44c10e54f455e94b3557b692d1d87afba207d0c2d23350c8f93c28377536faf3"
+      "sha256": "f1f24ce3fcd4a90476f76aeb0ae9679e9758dbcc530fa370b4f6abdd7e0b63e5"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "35b881d58413c37f71873f76412fd0a3d56b06b53229748c7dc9edd825f4015e"
+      "sha256": "88d3d81e9adea32299f5dc9e7bc91c51160c7b6c094ad11e8b7cbe79b760797e"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "e5007d6b16afb01204a79b3279806265c59c79ce47874f46480e65009e947aac"
+      "sha256": "9afa2c68c351335386ca907020e7e9a27e3cdf5e0f91c35c1a84c39a1e672bc2"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1780,11 +1780,11 @@
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "051b36c727ea75ddc1def87d74b7afa06a36927694dbe5da303128d38ce9e6ed"
+      "sha256": "a9f0dd1db1c6c6cf2bcd42e3aba121e4a2872fd45b704ff613caf66a72df9171"
     },
     {
       "path": "tests/database/pr211-materialize.mjs",
-      "sha256": "10cf64775b75fd5aa846bb3040f1a29556564426c119727721dbb53f8a8039dd"
+      "sha256": "7a48dcc158bab4623d308c3e6c666d3863bd34736af5eff8a7d48dfc81a7d221"
     },
     {
       "path": "tests/database/pr211-materialize.test.mjs",
@@ -1797,6 +1797,30 @@
     {
       "path": "tests/database/pr211-versioned-package.mjs",
       "sha256": "42ed28c9f857e212a6f128fba8f97cdf6132ff67604a11ea548080e7c2e35548"
+    },
+    {
+      "path": "tests/database/r3-profile-check.test.mjs",
+      "sha256": "eafab562ff3f5735148251bbdbcbf0439d25e558476a044792f4e1c1a7d32b93"
+    },
+    {
+      "path": "tests/database/r3-staging-catalog.sql",
+      "sha256": "3b9feb7eb170db564d6e9e8a92f38db92ce4d0c800f758849f38440c747e5a4e"
+    },
+    {
+      "path": "tests/database/r3-staging-profile.mjs",
+      "sha256": "4d983fe752f8cdc281524cd69bc431c188191e4a7052695012a5d44ea3b21e0a"
+    },
+    {
+      "path": "tests/database/r3-staging-routines.sql",
+      "sha256": "9200b62b39b241e18227a17a0da0fa7cb3bd0fcef03f5d64f2d5a40a19994221"
+    },
+    {
+      "path": "docs/production-readiness/proposals/r3-staging-profile.json",
+      "sha256": "14f8c681b1001a22d44a5183f2a0685e55f8ce2a0aedcb512c3deb6954a66d9d"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
+      "sha256": "6165f6cb521dc4c4cbe6cfa6bdd6623de60822b1a9fbcb345147790fb31d1285"
     }
   ],
   "batch": {
@@ -2399,17 +2423,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-15",
-    "checked_against_source": "5a364634",
-    "evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "declared_entries_checked": 448,
+    "checked_against_source": "4cb39427",
+    "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
+    "declared_entries_checked": 454,
     "corrected_entries": 0,
-    "added_entries": 7,
+    "added_entries": 6,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
-    "prior_evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
-    "scope": "R3 versioned package, disposable PostgreSQL cluster and fictional file recovery. No hosted action or release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
+    "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
+    "scope": "Read-only staging observations and disposable checksum variant rehearsal. No hosted writes or release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {

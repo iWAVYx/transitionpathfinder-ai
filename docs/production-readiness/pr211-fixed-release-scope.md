@@ -1,5 +1,7 @@
 # PR #211 — Fixed Production Release Scope
 
+**December 15 — R3 staging comparison completed.** [Checklist and ordered procedure](proposals/pr211-release-review.md) cover the staging-specific checksums and both offline recovery runs. A verified hosted backup is still missing.
+
 **December 15 — R3 versioned package and offline recovery passed.** [Checklist and ordered procedure](proposals/pr211-release-review.md) cover all 83 entries, 293 ledger records, 347 routines, two full disposable database restores, paired file checks and the previous website source. Fresh target evidence and hosted recovery readiness remain open.
 
 **December 15 — R3 offline candidate prepared.** [Checklist and ordered procedure](proposals/pr211-release-review.md) record the combined installation, 347 routines and two-table recovery proof. Migration promotion, target evidence and full recovery remain open.
