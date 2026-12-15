@@ -1,0 +1,196 @@
+"""Bounded PostgreSQL 17 checkpoint. Only ciphertext can leave the hosted runner."""
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+import tempfile
+import time
+import uuid
+
+os.umask(0o077)
+secret = os.environ.pop('STAGING_PASSWORD', '')
+real = sys.argv[1:] == ['--staging']
+image = 'supabase/postgres@sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39'
+# Pin the pulled image by its local Docker image ID after checking the tag.
+tag = 'supabase/postgres:17.6.1.011'
+project = 'qgrertkqbwanerqqemph'
+schemas = ('public', 'auth', 'storage', 'supabase_migrations')
+table_names = ','.join("'"+s+"'" for s in schemas)
+phase = 'environment'
+containers = []
+client = ['psql','-XqAt','-v','ON_ERROR_STOP=1']
+recipient = Path('tests/database/r3-mac-recipient.txt')
+tools = Path(os.environ['RUNNER_TEMP'])/'r3-tools'
+sha = lambda b: hashlib.sha256(b).hexdigest()
+
+def require(condition):
+    if not condition:
+        raise ValueError('checkpoint condition failed')
+
+def run(args, data=None, env=None, timeout=150):
+    result = sp.run(args,input=data,stdout=sp.PIPE,stderr=sp.PIPE,env=env,timeout=timeout)
+    if result.returncode:
+        # Never echo SQL, stderr, credentials, server responses or record content.
+        for marker in (b'permission denied',b'authentication failed',b'certificate verify failed',
+                       b'could not translate',b'connection refused',b'does not exist',
+                       b'already exists',b'could not open extension',b'No such file',
+                       b'violates foreign key',b'could not import',b'cannot be dumped'):
+            if marker in result.stderr:
+                print('Category:',marker.decode(),flush=True)
+                break
+        match = re.search(rb'(?:role|schema|extension|relation|type|function) "[a-zA-Z_][a-zA-Z0-9_.]{0,62}" (?:does not exist|already exists)',result.stderr)
+        if match and phase in ('restore','clone setup'):
+            print('Restore dependency:',match[0].decode(),flush=True)
+        raise RuntimeError('command failed')
+    return result.stdout
+
+def start():
+    name='r3-'+uuid.uuid4().hex
+    run(['docker','run','--rm','-d','--network','none','--name',name,
+         '-e','POSTGRES_USER=supabase_admin','-e','POSTGRES_DB=postgres','-e','POSTGRES_PASSWORD=postgres',tag])
+    containers.append(name)
+    for _ in range(75):
+        try:
+            require(local(name,'SELECT 1;')==b'1')
+            return name
+        except (RuntimeError,ValueError):
+            time.sleep(1)
+    raise TimeoutError()
+
+def command(name):
+    require(name in containers)
+    return ['docker','exec','-i','-e','PGPASSWORD=postgres','-e','PGHOST=127.0.0.1',
+            '-e','PGUSER=supabase_admin','-e','PGDATABASE=postgres',name]
+
+def local(name,sql,dbname='postgres'):
+    return run(command(name)+client+['-d',dbname],sql.encode()).strip()
+
+def source_command(tool):
+    if not real:
+        return command(containers[0])+[tool],None
+    env=dict(os.environ,PGPASSWORD=secret)
+    return ['docker','run','--rm','-i','-v',str(tools/'ca.crt')+':/ca.crt:ro',
+        '-e','PGPASSWORD','-e','PGSSLMODE=verify-full','-e','PGSSLROOTCERT=/ca.crt',
+        '-e','PGHOST=aws-0-ca-central-1.pooler.supabase.com','-e','PGPORT=5432',
+        '-e','PGUSER=postgres.'+project,'-e','PGDATABASE=postgres','-e','PGCONNECT_TIMEOUT=15',
+        '--entrypoint',tool,tag],env
+
+# Return only counts and catalog hashes. No row content is output by the comparison.
+inventory = r"""
+SET LOCAL search_path=pg_catalog;
+SET LOCAL row_security=off;
+SELECT 'ledger',count(*),md5(string_agg(version,',' ORDER BY version)) FROM supabase_migrations.schema_migrations;
+SELECT 'files',count(*) FROM storage.objects;
+SELECT format('SELECT %L,count(*) FROM ONLY %I.%I;',n.nspname||'.'||c.relname,n.nspname,c.relname)
+FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+WHERE n.nspname IN (SCHEMAS) AND c.relkind='r' ORDER BY n.nspname COLLATE "C",c.relname COLLATE "C"
+\gexec
+""".replace('SCHEMAS',table_names)
+catalog=Path('tests/database/r3-staging-catalog.sql').read_text().split('SET LOCAL search_path=pg_catalog;')[1].split('COMMIT;')[0]
+checksql=inventory+catalog
+
+def capture():
+    global phase
+    phase='read-only connection'
+    args,env=source_command('psql')
+    with sp.Popen(args+client[1:],stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL,env=env) as connection:
+        try:
+            def send(text):
+                connection.stdin.write((text+'\n').encode())
+                connection.stdin.flush()
+            send("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='60s'; SET LOCAL idle_in_transaction_session_timeout='240s'; SELECT pg_export_snapshot();")
+            snapshot=connection.stdout.readline().strip().decode()
+            require(re.fullmatch('[0-9A-Fa-f]+-[0-9A-Fa-f]+-[0-9]+',snapshot))
+            phase='source inventory'
+            send(checksql+"\nSELECT 'finished-r3';")
+            lines=[]
+            for line in connection.stdout:
+                if line.strip()==b'finished-r3':
+                    break
+                lines.append(line)
+            else:
+                raise ValueError()
+            summary=b''.join(lines).strip()
+            require(lines[1].strip()==b'files|0')
+            if real:
+                require(lines[0].strip()==b'ledger|210|fb890263fc76e96318d0c53c764e7ac6')
+                import json
+                evidence=json.loads(Path('docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json').read_text())
+                require(evidence['staging_database']==project and summary.decode().splitlines()[-6:]==evidence['observed_catalog'])
+            phase='consistent archive'
+            args,env=source_command('pg_dump')
+            dump=run(args+['-Fc','--no-password','--lock-wait-timeout=10s','--snapshot='+snapshot,
+                         *['--schema='+s for s in schemas]],env=env)
+            require(dump.startswith(b'PGDMP'))
+            send('ROLLBACK;')
+            return dump,summary
+        finally:
+            connection.stdin.close()
+            connection.wait(timeout=15)
+
+def main():
+    global phase,secret
+    require(os.environ.get('GITHUB_ACTIONS')=='true' and sys.argv[1:] in (['--staging'],['--fictional']))
+    require(os.environ['GITHUB_REPOSITORY']=='iWAVYx/transitionpathfinder-ai')
+    require(os.environ['GITHUB_REF']=='refs/heads/codex/ppt-output-quality-print')
+    require(bool(secret)==real)
+    require(sha(recipient.read_bytes())=='98575cb72f43f6ea054a6da1302afd18d486e55efb76fbeb6c5da98af3c1aa57')
+    require(run(['docker','image','inspect',tag,'--format','{{.Id}}']).decode().strip()==image.split('@')[1])
+    if not real:
+        phase='fictional source'
+        src=start()
+        local(src,"""CREATE SCHEMA IF NOT EXISTS supabase_migrations;
+          CREATE TABLE supabase_migrations.schema_migrations(version text PRIMARY KEY);
+          INSERT INTO supabase_migrations.schema_migrations VALUES ('fictional');
+          CREATE TABLE public.r3_sample (id integer PRIMARY KEY, label text);
+          INSERT INTO public.r3_sample VALUES (1,'Fictional');
+          ALTER TABLE public.r3_sample ENABLE ROW LEVEL SECURITY;
+          CREATE POLICY r3_view ON public.r3_sample FOR SELECT TO authenticated USING (false);
+          GRANT SELECT ON public.r3_sample TO authenticated;""")
+    dump,summary=capture()
+    secret=''
+    phase='authenticated encryption'
+    with tempfile.TemporaryDirectory() as tmp:
+        testkey=Path(tmp)/'testkey'
+        run([str(tools/'age-keygen'),'-o',str(testkey)])
+        pub=run([str(tools/'age-keygen'),'-y',str(testkey)]).decode().strip()
+        # This ephemeral copy never leaves the runner. Only the Mac can open the export.
+        encrypted=run([str(tools/'age'),'-r',pub],dump)
+        recovered=run([str(tools/'age'),'-d','-i',str(testkey)],encrypted)
+        require(sha(dump)==sha(recovered))
+    phase='clone setup'
+    clone=start()
+    local(clone,'CREATE DATABASE r3_recovery TEMPLATE template0;')
+    local(clone,"""CREATE SCHEMA IF NOT EXISTS extensions;
+        CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+        CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA extensions;
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+        CREATE SCHEMA IF NOT EXISTS realtime;
+        CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;""",'r3_recovery')
+    phase='restore'
+    run(command(clone)+['pg_restore','--single-transaction','--exit-on-error','-d','r3_recovery'],recovered)
+    phase='restored inventory'
+    after=local(clone,'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n'+checksql+'\nROLLBACK;','r3_recovery')
+    require(after==summary)
+    phase='Mac encryption'
+    ciphertext=run([str(tools/'age'),'-R',str(recipient)],recovered)
+    require(ciphertext.startswith(b'age-encryption.org/v1'))
+    if real:
+        dest=Path(os.environ['RUNNER_TEMP'])/'r3-staging.dump.age'
+        with dest.open('xb') as f:
+            f.write(ciphertext)
+    print('Verified isolated restore. Four schemas, all table counts, ledger IDs, six catalog comparisons and empty object inventory.')
+    print('Archive SHA256',sha(recovered))
+    print('Ciphertext SHA256',sha(ciphertext))
+
+if __name__=='__main__':
+    try:
+        main()
+    except Exception as error:
+        print('Stopped during',phase,type(error).__name__)
+        sys.exit(1)
+    finally:
+        for container in containers:
+            sp.run(['docker','rm','-fv',container],stdout=sp.DEVNULL,stderr=sp.DEVNULL)
