@@ -12,8 +12,9 @@ assert.equal(env.GITHUB_ACTIONS,'true');
 assert.match(service,/^[a-f0-9]{64}$/);
 assert.deepEqual([env.PGHOST,env.PGPORT,env.PGDATABASE,env.PGUSER,env.PGPASSWORD],
   ['localhost','5432','postgres','postgres','postgres']);
-const packageDir=materialize();
-const rows=verifyFiles(packageDir);
+const staging=env.R3_IMAGE_VERSION==='17.6.1.011';
+const packageDir=materialize(staging);
+const rows=verifyFiles(packageDir,staging);
 const dir=mkdtempSync('/tmp/pr211-cold-');
 const docker=(args,opts={})=>execFileSync('docker',args,{encoding:'utf8',maxBuffer:64*1024*1024,...opts})?.trim();
 const image=docker(['inspect','--format','{{.Image}}',service]);
@@ -99,12 +100,31 @@ try {
   for(const f of prefix)sql(record(f.version,f.path.split('/').pop().slice(15,-4),read(f.path)));
   sql(read('tests/database/pr211-impact-preflight.sql'));
   sql(read('docs/production-readiness/proposals/document-upload-chain-preflight.sql'));
+  // Disposable data only. Reproduce exactly the 21 observed CRLF bodies using
+  // the canonical definitions, without taking any hosted SQL as input.
+  if(staging) {
+    sql(String.raw`SET search_path=pg_catalog;
+      DO $fixture$
+      DECLARE r record;
+      BEGIN
+        FOR r IN SELECT * FROM (
+          SELECT row_number() OVER (ORDER BY p.oid::regprocedure::text COLLATE "C")-1 AS i,
+            pg_get_functiondef(p.oid) AS ddl, prosrc
+          FROM pg_proc p WHERE pronamespace='public'::regnamespace AND prokind='f'
+          AND NOT EXISTS(SELECT FROM pg_depend d WHERE d.classid='pg_proc'::regclass AND d.objid=p.oid AND deptype='e')
+        ) f WHERE i IN(0,4,13,29,30,34,50,52,53,55,56,57,58,59,63,64,74,82,83,91,97)
+        LOOP
+          EXECUTE replace(r.ddl,r.prosrc,replace(r.prosrc,E'\n',E'\r\n'));
+        END LOOP;
+      END $fixture$;`);
+  }
   const baseline=sql(read('tests/database/r3-staging-catalog.sql'));
   assert.equal(baseline.split('\n').length,6);
   const functions=sql(read('tests/database/r3-staging-routines.sql')).split('\n');
   const server=sql('SHOW server_version_num;');
   writeFileSync('/tmp/pr211-reference.json',JSON.stringify({server,functions,baseline,image,commit:env.GITHUB_SHA}));
-  assert.ok(['150008','170006'].includes(server));
+  assert.equal(server,staging?'170006':'150008');
+  if(staging)assert.ok(baseline.split('\n').includes(JSON.parse(read(packageDir+'/staging.json')).function_catalog));
   marker(service);
   const before=backup('before');
   assert.equal(before.versions,210);
@@ -125,7 +145,7 @@ try {
   assert.equal(sql('SELECT paused,global_units,actor_units,student_units FROM public.document_operation_control CROSS JOIN public.document_capacity_policy;'),'t|32|4|2');
   const routines=JSON.parse(read(source.routine_reference.path));
   const installed=JSON.parse(sql("SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;"));
-  assert.deepEqual(installed.map(({definition,...entry})=>({...entry,sha256:sha(definition)})),routines);
+  assert.deepEqual(installed.map(({definition,...entry})=>({...entry,sha256:sha(staging?definition.replaceAll('\r\n','\n'):definition)})),routines);
   marker(service);
   const after=backup('after');
   assert.equal(after.versions,293);
@@ -135,7 +155,7 @@ try {
   restore('after',after);
   restore('before',before);
   writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({source_commit:env.GITHUB_SHA,
-    server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
+    staging_profile:staging,effective_manifest_sha256:sha(read(packageDir+'/review.json')),server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
     external_fictional_objects_restored:2,mixed_checkpoints_rejected:2,provider_storage_verified:false,
