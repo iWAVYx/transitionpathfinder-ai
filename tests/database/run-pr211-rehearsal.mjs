@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, unlinkSync, rmdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
@@ -17,10 +17,11 @@ const conn = {host:'127.0.0.1', port:5432, user:'supabase_admin',password:'postg
 const source = new Client(conn);
 const database = 'r3_restore_'+randomBytes(10).toString('hex');
 const target = new Client({...conn,database});
-const temp = mkdtempSync('/tmp/pr211-');
-const archive = temp+'/controls.dump';
-const run = (command,args) => execFileSync(command,args,{env:{PATH:env.PATH,PGHOST:conn.host,
-  PGPORT:'5432',PGUSER:conn.user,PGPASSWORD:conn.password},stdio:'inherit'});
+const container = env.R3_POSTGRES_CONTAINER;
+assert.match(container,/^[a-f0-9]{64}$/);
+// Use the service's own client tools. Keep the archive in memory only.
+const run = (command,args,input) => execFileSync('docker',['exec','-i','-e','PGPASSWORD=postgres',
+  container,command,'-h','127.0.0.1','-U',conn.user,...args],{input,stdio:['pipe','pipe','inherit']});
 const digest = value => createHash('sha256').update(value).digest('hex');
 const controls = async client => {
   const result = [];
@@ -50,11 +51,11 @@ try {
   const serialized = JSON.stringify(catalog,null,2)+'\n';
   writeFileSync(dir+'/pr211-routines.json',serialized);
   const before = await controls(source);
-  run('pg_dump',['-Fc','-d','postgres','-t','public.document_operation_control','-t','public.document_capacity_policy','-f',archive]);
+  const archive = run('pg_dump',['-Fc','-d','postgres','-t','public.document_operation_control','-t','public.document_capacity_policy']);
   await source.query('CREATE DATABASE '+database+' TEMPLATE template0');
   created = true;
   // Only the control tables and their data. No cross-schema triggers or external dependencies.
-  run('pg_restore',['--exit-on-error','--no-owner','--no-acl','--section=pre-data','--section=data','-d',database,archive]);
+  run('pg_restore',['--exit-on-error','--no-owner','--no-acl','--section=pre-data','--section=data','-d',database],archive);
   await target.connect();
   assert.deepEqual(await controls(target),before);
   await target.query('BEGIN');
@@ -72,6 +73,5 @@ try {
   await target.end();
   if (created) await source.query('DROP DATABASE '+database);
   await source.end();
-  try { unlinkSync(archive); } catch (err) { if (err.code !== 'ENOENT') throw err; }
-  rmdirSync(temp);
+
 }
