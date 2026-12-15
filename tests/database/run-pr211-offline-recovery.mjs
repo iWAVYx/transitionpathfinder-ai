@@ -101,6 +101,10 @@ try {
   sql(read('docs/production-readiness/proposals/document-upload-chain-preflight.sql'));
   const baseline=sql(read('tests/database/r3-staging-catalog.sql'));
   assert.equal(baseline.split('\n').length,6);
+  const functions=sql(read('tests/database/r3-staging-routines.sql')).split('\n');
+  const server=sql('SHOW server_version_num;');
+  writeFileSync('/tmp/pr211-reference.json',JSON.stringify({server,functions,baseline,image,commit:env.GITHUB_SHA}));
+  assert.equal(server,'170006');
   marker(service);
   const before=backup('before');
   assert.equal(before.versions,210);
@@ -131,7 +135,7 @@ try {
   restore('after',after);
   restore('before',before);
   writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({source_commit:env.GITHUB_SHA,
-    baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
+    server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
     external_fictional_objects_restored:2,mixed_checkpoints_rejected:2,provider_storage_verified:false,

@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 18
     services:
       postgres:
-        image: supabase/postgres:15.8.1.020
+        image: supabase/postgres:17.6.1.178
         env:
           POSTGRES_USER: supabase_admin
           POSTGRES_PASSWORD: postgres
@@ -43,6 +43,12 @@ jobs:
           PGPASSWORD: postgres
           PGDATABASE: postgres
         run: node tests/database/run-pr211-offline-recovery.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr211-reference
+          path: /tmp/pr211-reference.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: pr211-offline-recovery
