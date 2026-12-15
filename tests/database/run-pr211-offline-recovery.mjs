@@ -1,0 +1,119 @@
+// Disposable GitHub service only. All archives remain on the temporary runner.
+import {execFileSync} from 'node:child_process';
+import {openSync,closeSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {checkedRows,read,sha,source,lockPath} from './pr211-versioned-package.mjs';
+import {schemaStages} from './run-document-grant-full-schema.mjs';
+
+const env=process.env, service=env.R3_POSTGRES_CONTAINER;
+assert.equal(env.GITHUB_ACTIONS,'true');
+assert.match(service,/^[a-f0-9]{64}$/);
+assert.deepEqual([env.PGHOST,env.PGPORT,env.PGDATABASE,env.PGUSER,env.PGPASSWORD],
+  ['localhost','5432','postgres','postgres','postgres']);
+const rows=checkedRows();
+const dir=mkdtempSync('/tmp/pr211-cold-');
+const docker=(args,opts={})=>execFileSync('docker',args,{encoding:'utf8',maxBuffer:64*1024*1024,...opts})?.trim();
+const image=docker(['inspect','--format','{{.Image}}',service]);
+assert.match(image,/^sha256:[a-f0-9]{64}$/);
+const dbcmd=(id,user,args,input)=>docker(['exec','-i','-e','PGPASSWORD=postgres',id,...args,'-h','127.0.0.1','-U',user],{input});
+const query=(id,input,user='supabase_admin')=>dbcmd(id,user,['psql','-XqAt','-v','ON_ERROR_STOP=1','-d','postgres'],input);
+const sql=(input,user)=>query(service,input,user);
+const data=sql('SHOW data_directory;');
+assert.match(data,/^\/var\/lib\/postgresql\/[a-zA-Z0-9_/-]+$/);
+const wait=id=>{
+  for(let i=0;i<60;i++){
+    try { if(query(id,'SELECT 42;')==='42')return; }catch{}
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1000);
+  }
+  throw Error('Disposable restore did not start');
+};
+const capture=(id)=>{
+  const dump=dbcmd(id,'supabase_admin',['pg_dump','-d','postgres','--schema=public','--schema=storage',
+    '--schema=auth','--schema=supabase_migrations','--schema=r3_fixture']);
+  const roles=query(id,"SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolbypassrls FROM pg_roles ORDER BY 1; SELECT roleid,member,grantor,admin_option FROM pg_auth_members ORDER BY 1,2,3;");
+  return {dump:sha(dump.replace(/^\\(un)?restrict .*$/gm,'')),roles:sha(roles),
+    versions:Number(query(id,'SELECT count(*) FROM supabase_migrations.schema_migrations;')),
+    marker:sha(query(id,'SELECT bytes FROM r3_fixture.object_version;'))};
+};
+function backup(tag){
+  console.log('Cold backup',tag);
+  const before=capture(service);
+  const fd=openSync(dir+'/'+tag,'wx',0o600);
+  try{
+    docker(['stop','-t','60',service]);
+    assert.equal(docker(['inspect','--format','{{.State.ExitCode}}',service]),'0');
+    docker(['cp','-a',service+':'+data+'/.','-'],{stdio:['ignore',fd,'inherit']});
+  } finally { closeSync(fd); docker(['start',service]);wait(service); }
+  assert.deepEqual(capture(service),before);
+  return before;
+}
+function restore(tag,expected) {
+  console.log('Restoring',tag);
+  const clone=docker(['create','--network','none','-e','POSTGRES_PASSWORD=postgres',
+    '-e','POSTGRES_USER=supabase_admin','-e','POSTGRES_DB=postgres',image]);
+  assert.match(clone,/^[a-f0-9]{64}$/);
+  try{
+    const fd=openSync(dir+'/'+tag,'r');
+    try { docker(['cp','-a','-',clone+':'+data],{stdio:[fd,'ignore','inherit']}); }
+    finally { closeSync(fd); }
+    docker(['start',clone]);
+    wait(clone);
+    assert.equal(query(clone,'SHOW data_directory;'),data);
+    assert.deepEqual(capture(clone),expected);
+    assert.equal(query(clone,"SELECT to_regclass('public.document_operation_control') IS NULL;"),tag==='before'?'t':'f');
+  } finally { docker(['rm','-fv',clone]); }
+}
+const literal=s=>"'"+s.replaceAll("'","''")+"'";
+function record(version,name,text){
+  return 'INSERT INTO supabase_migrations.schema_migrations(version,name,statements) VALUES ('+
+    literal(version)+','+literal(name)+',ARRAY['+literal(text)+']);\n';
+}
+function install(row,abort=false) {
+  const role=row.executor==='admin_as_postgres'?'SET ROLE postgres;\n':'';
+  const replacement=record(row.version,row.name,row.sql)+(abort?"DO $$ BEGIN RAISE EXCEPTION 'R3 forced rollback'; END $$;\n":'')+'COMMIT;\n';
+  sql(role+row.sql.replace(/\nCOMMIT;\s*$/,()=>'\n'+replacement),
+    row.executor==='postgres'?'postgres':'supabase_admin');
+}
+try {
+  const [bootstrap]=schemaStages(read('.github/workflows/migration-replay.yml'));
+  execFileSync('bash',['-euc',bootstrap.run],{stdio:'inherit'});
+  console.log('Replaying 210 canonical inputs');
+  const prefix=source.canonical.slice(0,210);
+  for(const f of prefix)sql(read(f.path),'postgres');
+  sql('CREATE SCHEMA IF NOT EXISTS supabase_migrations; CREATE TABLE IF NOT EXISTS supabase_migrations.schema_migrations(version text PRIMARY KEY,name text,statements text[]); GRANT USAGE ON SCHEMA supabase_migrations TO postgres; GRANT SELECT,INSERT ON supabase_migrations.schema_migrations TO postgres; CREATE SCHEMA r3_fixture; CREATE TABLE r3_fixture.object_version(bytes bytea); INSERT INTO r3_fixture.object_version VALUES (uuid_send(gen_random_uuid()));');
+  for(const f of prefix)sql(record(f.version,f.path.split('/').pop().slice(15,-4),read(f.path)));
+  sql(read('tests/database/pr211-impact-preflight.sql'));
+  sql(read('docs/production-readiness/proposals/document-upload-chain-preflight.sql'));
+  const before=backup('before');
+  assert.equal(before.versions,210);
+  for(const [i,row] of rows.entries()){
+    console.log('Review entry',i+1,row.name);
+    if(i===34)sql(read('docs/production-readiness/proposals/atomic-extraction-preflight.sql'));
+    if([0,35,82].includes(i)){
+      const previous=capture(service);
+      assert.throws(()=>install(row,true),e=>String(e.stderr).includes('R3 forced rollback'));
+      assert.deepEqual(capture(service),previous);
+    }
+    install(row);
+  }
+  const ledger=sql("SELECT version,md5(statements[1]) FROM supabase_migrations.schema_migrations ORDER BY version;");
+  const {createHash}=await import('node:crypto');
+  assert.deepEqual(ledger.split('\n'),[...prefix.map(f=>({version:f.version,sql:read(f.path)})),...rows]
+    .map(f=>f.version+'|'+createHash('md5').update(f.sql).digest('hex')));
+  assert.equal(sql('SELECT paused,global_units,actor_units,student_units FROM public.document_operation_control CROSS JOIN public.document_capacity_policy;'),'t|32|4|2');
+  const routines=JSON.parse(read(source.routine_reference.path));
+  const installed=JSON.parse(sql("SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;"));
+  assert.deepEqual(installed.map(({definition,...entry})=>({...entry,sha256:sha(definition)})),routines);
+  sql("UPDATE r3_fixture.object_version SET bytes=uuid_send(gen_random_uuid());");
+  const after=backup('after');
+  assert.equal(after.versions,293);
+  assert.notEqual(before.marker,after.marker);
+  sql('DELETE FROM r3_fixture.object_version;');
+  restore('after',after);
+  restore('before',before);
+  writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({source_commit:env.GITHUB_SHA,
+    package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
+    routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
+    database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
+    hosted_actions:false,production_access:false,ready_for_cutover:false,release_authorization_granted:false},null,2)+'\n');
+} finally {rmSync(dir,{recursive:true,force:true});}
