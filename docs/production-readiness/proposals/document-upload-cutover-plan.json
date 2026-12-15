@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "cfa50324da7d461c86a2d5d05cf756f341dca5efe5a4b25da5420fdbf675d5f0"
+      "sha256": "506f63bb3a7802f164fef3a165e0ed03f77f2bfde46006caf39fa9bdecc4a233"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "84d338e9a1f27cb93e9fe2cdbf52625a5ae2909e18837b0f48e67aeec0b4dd81"
+      "sha256": "72e7c2e799a1130a8882c950188ddafd75d9f8b79be894e018d3187f614d2704"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1716,7 +1716,23 @@
     },
     {
       "path": "docs/production-readiness/proposals/document-interruption-review.md",
-      "sha256": "d20103b3a3264cfda6c7fd0d8c0ecd3ad487c58e9d594363e57cc3bf8a36c942"
+      "sha256": "2a8b5495d138c6623ff347fca8e856863eebf2454578e5b49a7a8a36020b2de6"
+    },
+    {
+      "path": "docs/production-readiness/evidence/document-staging-inventory-2026-12-15.json",
+      "sha256": "e30a19c4a8ea7eb9c6e51bfe6bf843034f6b75355e328ac8fc73bb9a636480c6"
+    },
+    {
+      "path": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
+      "sha256": "d3e116f7436f54550c2843c894c4e2f79bf8ec7ee9dc6f28013914155f767a8d"
+    },
+    {
+      "path": "docs/database-proposals/document-writer-privileges/restrict-document-writers.review.sql",
+      "sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97"
+    },
+    {
+      "path": "tests/database/document-writer-privileges-native.test.mjs",
+      "sha256": "03df2c869ce75201832cd3484d60167a2cc153ee05af9f744418bef5a9bdb318"
     }
   ],
   "batch": {
@@ -2318,18 +2334,18 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-14",
-    "checked_against_source": "31997356",
-    "evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
-    "declared_entries_checked": 428,
+    "date": "2026-12-15",
+    "checked_against_source": "1a228659",
+    "evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
+    "declared_entries_checked": 432,
     "corrected_entries": 0,
-    "added_entries": 7,
+    "added_entries": 4,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
-    "prior_evidence": "docs/production-readiness/evidence/planning-release-package-verified-2026-11-16.json",
-    "scope": "R2 interrupted worker and scanner verification only. Hosted inventory and provider acceptance remain open. No release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
+    "prior_evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
+    "scope": "Read-only staging inventory and disposable privilege proof. Prior offline verification is separate. No release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
     "removed_superseded_entries": []
   },
   "automatic_counted_worker_handoff_preparation": {

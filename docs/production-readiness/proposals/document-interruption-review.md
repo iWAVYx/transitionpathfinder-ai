@@ -2,6 +2,20 @@
 
 December 14, 2026 · PR #211 · Review scope only
 
+## December 15 Staging Inventory
+
+- [x] Verified the isolated project in the Supabase dashboard and checked both stable staging sites again. Their shared website fingerprint is unchanged. The project showed **no deployed Edge Functions**, including the summary worker. There is no existing worker version to compare or stop in this project.
+- [x] Confirmed two active database schedules, channel retention and license allocation expiry. Neither routine showed direct document, job, HTTP or dynamic execution references. No worker invocation was found in tracked GitHub schedules or the staging Wrangler configuration. This does not cover arbitrary external callers.
+- [x] Checked one read-only, repeatable-read snapshot at 13:27 UTC. All seven sources were unfiltered. Documents, summary jobs, unfinished jobs of any type, files in both private buckets and queued outbound requests were all zero. There were no recorded jobs to reconcile. Upload attempts, operation leases, pause controls, capacity policy, text completions and summary bindings were absent. Missing controls cannot be counted as empty ledgers.
+- [x] Compared the ordered migration version list with the repository. All 210 IDs matched the first 210 files. The next 15 canonical files are documented in the [inventory](../evidence/document-staging-inventory-2026-12-15.json). Five earlier entries have no statement text. Verify actual definitions in R3 without replaying old migrations on the basis of missing text.
+- [x] Verified [draft 30](../../database-proposals/document-writer-privileges/restrict-document-writers.review.sql) on [disposable PostgreSQL](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49550835629). It removes table-wide truncation and trigger creation from client and service roles on the two tables. The 14 test results include the suite wrapper, 12 privilege checks and one comparison covering existing policies, triggers and ordinary table and column grants. Staging still has the observed administrative grants. This finding describes database permissions only.
+
+### Remaining R2 Acceptance
+
+- [ ] Confirm any services outside the inspected project and check independent scanner and model activity before rollout. The database snapshot alone cannot confirm that a provider has stopped. Refresh the counts at the actual release boundary.
+- [ ] Package the four worker files with the schema, reviewed drafts and website. The worker requires its own configuration. A website gateway indicator cannot establish worker readiness. No automatic schedule is assumed. The current service handler selects up to five jobs across all types. Isolate the authorized test job from other producers and refuse a run if unrelated jobs could be picked up.
+- [ ] After separate staging authorization, verify the deployed grants, admission limits, file identity, scanner results, summary generation, recovery and provider cessation as specified below. No new release gate is introduced.
+
 ## What Changed
 
 - The [pre-install inventory](../../../tests/database/document-preinstall-inventory.sql) works without the proposed capacity tables. It reports grouped document scan and summary states, upload holds if present, database writer grants, and a count of possible scheduled calls. No document content, command text, names, IDs or paths appear in the result. Absent controls and missing schedules stay unknown. Incomplete visibility stops the query.
@@ -15,8 +29,8 @@ December 14, 2026 · PR #211 · Review scope only
 
 Use isolated project `qgrertkqbwanerqqemph` only. Both stable public health pages returned fingerprint `c95a008f5ae678a66311b906fffd8983ca790f9fb6738c24daa60f4a906ae5c8` across 1,190 files, staging labels, sandbox payments and passing isolation. Cloudflare reported `7814afa7` and no managed gateway. Lovable reported a managed gateway. Neither website proves the separately deployed worker version.
 
-- [ ] Confirm the deployed version and entry points for `ai-job-processor` in the isolated project. Compare its source to the reviewed worker files. Check external schedulers, service callbacks, retired clients and any outstanding invocations. Record only aggregate status and release identity.
-- [ ] Run the pre-install inventory on that verified staging project using a trusted read-only transaction. Stop on incomplete access. A null schedule count means visibility or configuration is unconfirmed. Inspect active schedule targets privately, including jobs using indirect calls. Counts alone cannot identify every writer. A grant indicates capability, not a successful write through policies and triggers.
+- [x] Checked project-side worker deployment and database schedules. External checks remain listed above.
+- [x] Ran the aggregate pre-install checks on the verified staging project in read-only transactions. Stop on incomplete access. A null schedule count means visibility or configuration is unconfirmed. Inspect active schedule targets privately, including jobs using indirect calls. Counts alone cannot identify every writer. A grant indicates capability, not a successful write through policies and triggers.
 - [ ] Before a coordinated rollout, separately authorize any writer pause or change. Preserve old queued, processing, failed, held, reserved and pending work for individual reconciliation. Never delete jobs or infer a clean installation from an empty new ledger.
 
 ### 2. Resolve Interrupted Work
