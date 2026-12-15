@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "506f63bb3a7802f164fef3a165e0ed03f77f2bfde46006caf39fa9bdecc4a233"
+      "sha256": "d75691d5640e4caff2683d7f251e9a67c20785bdb9c4bfc1bfa255386a832bea"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "72e7c2e799a1130a8882c950188ddafd75d9f8b79be894e018d3187f614d2704"
+      "sha256": "7ec9f38a62f5d0a53e01025e3aa3716227426836f9e2e56b0a32c21a8a800e63"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1708,6 +1708,42 @@
     {
       "path": "tests/database/document-writer-privileges-native.test.mjs",
       "sha256": "03df2c869ce75201832cd3484d60167a2cc153ee05af9f744418bef5a9bdb318"
+    },
+    {
+      "path": "docs/production-readiness/proposals/pr211-release-review.md",
+      "sha256": "058684d4e78643ae503130e7517f6ec70a12a13242cb614fffc4ef3daef6a85d"
+    },
+    {
+      "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
+      "sha256": "d0504628b1a26e70881400411366b5348c7b912d36449ff2f47545256c377099"
+    },
+    {
+      "path": "docs/production-readiness/evidence/pr211-routines-2026-12-15.json",
+      "sha256": "dff3c7b12295337682f94f2e8b091cb7a618257208afae20235ad082cdaa1071"
+    },
+    {
+      "path": "docs/production-readiness/proposals/pr211-release-candidate.json",
+      "sha256": "818ab9671ab2d3753f052a3e42e0ab571dd114d133fb9dee521e9f8602c3cf7b"
+    },
+    {
+      "path": "tests/database/run-pr211-rehearsal.mjs",
+      "sha256": "c2a7045a52f6daa40da6fb542e0d30c7ecc279d45bcdd4cc2348af974534f48d"
+    },
+    {
+      "path": "tests/database/pr211-impact-pglite.mjs",
+      "sha256": "78a90e48adfaf01b6ce2ca26b136a63a61599ce3a18386edbfc62910ea0875a3"
+    },
+    {
+      "path": "tests/database/pr211-impact-preflight.sql",
+      "sha256": "758098477a631e3cceedc77c0c817fae87a30f363d796b1e6d02542374fc13f6"
+    },
+    {
+      "path": "tests/database/pr211-release-package.mjs",
+      "sha256": "a895767885fb76c68fe9fa4a132aeb355fa558267d41d9fc9faeab1fc36338a7"
+    },
+    {
+      "path": "tests/database/pr211-release-package.test.mjs",
+      "sha256": "aae570ca03b94a364670847729e7444324644ba1347495e8d626b276e730e08a"
     }
   ],
   "adapter_contract": {
@@ -2614,17 +2650,17 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-15",
-    "checked_against_source": "1a228659",
-    "evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
-    "declared_entries_checked": 426,
+    "checked_against_source": "2a45ec3f",
+    "evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
+    "declared_entries_checked": 435,
     "corrected_entries": 0,
-    "added_entries": 4,
+    "added_entries": 9,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
-    "prior_evidence": "docs/production-readiness/evidence/document-interruption-2026-12-14.json",
-    "scope": "Read-only staging inventory and disposable privilege proof. Prior offline verification is separate. No release authority.",
-    "latest_component_evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
+    "prior_evidence": "docs/production-readiness/evidence/document-writer-privileges-2026-12-15.json",
+    "scope": "R3 offline review and disposable PostgreSQL control recovery. No hosted action or release authority.",
+    "latest_component_evidence": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
     "removed_superseded_entries": []
   },
   "manual_review_save_preparation": {

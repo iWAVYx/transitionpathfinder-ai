@@ -1,5 +1,7 @@
 # PR #211 — Fixed Production Release Scope
 
+**December 15 — R3 offline candidate prepared.** [Checklist and ordered procedure](proposals/pr211-release-review.md) record the combined installation, 347 routines and two-table recovery proof. Migration promotion, target evidence and full recovery remain open.
+
 **December 15 — R2 staging inventory complete.** [Results and remaining checks](proposals/document-interruption-review.md) show no recorded document backlog, two unrelated database schedules and no deployed summary worker. All 210 installed migration IDs matched the repository prefix. The administrative privilege restriction passed isolated tests only. R2 stays open for external reconciliation and coordinated staging acceptance.
 
 **December 14 — R2 interruption and scanner checks passed in isolation.** [Results and operator steps](proposals/document-interruption-review.md) cover the older database inventory and three stopped worker processes. Unknown work kept its slot and blocked duplicate claims and resume. The shared scanner now rejects malformed clean responses and keeps its timeout through response parsing. All 7,484 unit tests and 82 focused checks passed. R2 stays open for deployed writer and outstanding work reconciliation, actual Storage, scanner and worker acceptance. R1 remains complete in source and disposable tests.
