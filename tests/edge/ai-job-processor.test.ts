@@ -28,6 +28,11 @@ globalThis.fetch=async(input:RequestInfo|URL,init?:RequestInit)=>{
     if (providerFailure==="timeout") throw new DOMException("PRIVATE timeout","TimeoutError");
     if (providerFailure==="redirect") return new Response(null,{status:307});
     if (providerFailure==="gateway") return json({error:"PRIVATE error"},503);
+    if (providerFailure==="denied") return json({error:"PRIVATE"},401);
+    if (providerFailure==="limited") return new Response("PRIVATE",{status:429,headers:{"Retry-After":"1"}});
+    if (providerFailure==="no-content") return new Response(null,{status:204});
+    if (providerFailure==="empty-choices") return json({choices:[]});
+    if (providerFailure==="refused") return json({choices:[{message:{refusal:"PRIVATE"}}]});
     if (providerFailure==="lost-body") return new Response("{");
     prompt=JSON.stringify(body);return json({choices:[{message:{content:JSON.stringify(scenario==="bad-model"?{raw:"Unstructured"}:output())}}]});
   }
@@ -193,7 +198,7 @@ isolated("uncertain targeted claim stops without a success response",async()=>{
   reset("lost-atomic-claim");
   assert((await selected()).status===409&&claims===1&&operationState==="active"&&ai===0&&files===0,"Hold lost claim");
 });
-for(const kind of ["timeout","redirect","gateway","lost-body"])isolated("staging holds provider "+kind+" without dispatching again",async()=>{
+for(const kind of ["timeout","redirect","gateway","lost-body","denied","limited","no-content","empty-choices","refused"])isolated("staging holds provider "+kind+" without dispatching again",async()=>{
   providerFailure=kind;
   const res=await selected();
   const result=await res.json();
@@ -280,5 +285,63 @@ for (const [stage, changes] of [
       assert(status === "needs_review" && operationState === "needs_review", "Preserve both holds");
       assert((await selected()).status === 409 && claims === 1 && infoReads === stage, "No repeat claim or file request");
     } finally { globalThis.fetch = intercepted; }
+  });
+}
+
+// The gateway can deliver a valid body after the caller has stopped waiting.
+// Simulate that boundary without real time, network access or a second dispatch.
+isolated("late valid summary stays held when the provider ignores cancellation", async () => {
+  const intercepted = globalThis.fetch;
+  const timeout = AbortSignal.timeout;
+  const deadline = new AbortController();
+  let late = false;
+  try {
+    AbortSignal.timeout = ms => ms === 60_000 ? deadline.signal : timeout.call(AbortSignal, ms);
+    globalThis.fetch = async (input, init) => {
+      const response = await intercepted(input, init);
+      if (String(input) === "https://ai.gateway.lovable.dev/v1/chat/completions") {
+        assert(init?.signal === deadline.signal, "Deadline must reach the gateway");
+        const read = response.json.bind(response);
+        response.json = async () => {
+          const body = await read();
+          deadline.abort();
+          late = true;
+          return body;
+        };
+      }
+      return response;
+    };
+    const result = await selected();
+    assert(late && result.status === 409 && commits === 0 && stored === null, "No late save");
+    assert(status === "needs_review" && operationState === "needs_review", "Retain the hold");
+    assert((await selected()).status === 409 && claims === 1 && ai === 1, "No replay");
+  } finally {
+    AbortSignal.timeout = timeout;
+    globalThis.fetch = intercepted;
+  }
+});
+
+for (const variable of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "LOVABLE_API_KEY"]) {
+  isolated("missing " + variable + " stops staging before queue access", async () => {
+    const original = Deno.env.get(variable)!;
+    const previous = handler;
+    const transport = globalThis.fetch;
+    let requests = 0;
+    try {
+      Deno.env.set("SUPABASE_URL", stagingURL);
+      Deno.env.set(variable, " ");
+      globalThis.fetch = () => { requests++; throw Error("Unexpected request"); };
+      if (variable === "SUPABASE_URL") await import("../../supabase/functions/ai-job-processor/index.ts?missing=url");
+      else if (variable === "SUPABASE_SERVICE_ROLE_KEY") await import("../../supabase/functions/ai-job-processor/index.ts?missing=service");
+      else await import("../../supabase/functions/ai-job-processor/index.ts?missing=gateway");
+      const result = await invoke();
+      assert(result.status === 503 && requests === 0, "Configuration failure must precede all requests");
+      assert(!(await result.text()).includes("fictional"), "Keep credentials private");
+    } finally {
+      Deno.env.set(variable, original);
+      Deno.env.set("SUPABASE_URL", fixtureURL);
+      handler = previous;
+      globalThis.fetch = transport;
+    }
   });
 }

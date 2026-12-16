@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "b67f89470ce925357901d07d991429dfa9d6a44a88018a75ed409a167db1ae92"
+      "sha256": "45da60b535fdeae781633f989df1d4582692758ccac0da5a96fe092e08d874ac"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "36911a3de53404f95e4aa914901a2c5fe8ab79e4557d662f8e2ff177cfef97f0"
+      "sha256": "a03e8192995b8f5ef12304ca82684c95e9d47fd0cea971cf377124b51298a2d6"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1716,7 +1716,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/document-interruption-review.md",
-      "sha256": "6e4d0667b59ec8da0e01c6b502ebd1bb778edd537d236dd3275c9e8418349df3"
+      "sha256": "a676cb8ba44daa32ecfdc27656e077503a68cd0f10fd869f7b14295af68ea3af"
     },
     {
       "path": "docs/production-readiness/evidence/document-staging-inventory-2026-12-15.json",
@@ -1860,7 +1860,7 @@
     },
     {
       "path": "tests/edge/ai-job-processor.test.ts",
-      "sha256": "86751a7752d1cce9eebd51528334fff043bca5e1ca0ca062d047fcff2d45ebe9"
+      "sha256": "184254358d4ffb75d5c0b828050bc4d68e1e811e63e08fc31bd324272b24a0cd"
     }
   ],
   "batch": {
@@ -2463,7 +2463,7 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "b2d014a778358b00c8cf9c95eb508db2f680528d",
+    "checked_against_source": "f291f185bbf18a368667db7dafbc4b5174322983",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "declared_entries_checked": 464,
     "corrected_entries": 0,
