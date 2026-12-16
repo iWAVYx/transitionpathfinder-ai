@@ -16,7 +16,21 @@ For staging review run `node tests/database/pr211-materialize.mjs --staging-revi
 
 Both stable staging endpoints still serve the same 1,190-file build with sandbox payments and passing isolation. Lovable reports managed AI and Cloudflare reports no configured AI gateway. The worker is absent. The visible setting names include LOVABLE_API_KEY and SUPABASE_SERVICE_ROLE_KEY. The worker URL binding, credentials, external scanner and runtime behavior remain untested. No secret values were collected. The database inventory found no documents, pipeline rows, storage objects, held jobs or queued HTTP requests. Both active schedules were unrelated to document work. Refresh these observations after pausing writers.
 
-**Recovery hold.** The staging dashboard shows Free with neither scheduled backups nor point-in-time recovery. No current independently recoverable staging copy was verified. Before a hosted change, obtain a protected staging-only checkpoint through an authorized backup process, capture the matching object inventory and prior components, and verify restoration in isolation. Keep backups out of Git, workflow artifacts and chat. The earlier Lovable drill covers another source. No billing changes were made.
+**Recovery hold.** The staging plan has no scheduled backups or point-in-time recovery. The earlier Lovable drill covers a different build. Keep the matching object inventory and previous components available before a hosted change.
+
+## Independent Staging Checkpoint
+
+The [fictional rehearsal](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49657756132) passed after correcting the empty public schema collision in the isolated database. The hosted job uses the protected staging password only in the capture step and checks the project-specific username, TLS trust chain, ordered ledger, six catalog summaries and empty storage before transfer.
+
+The recovery scope covers the public, authentication, storage and migration schemas. A repeatable-read snapshot binds the inventory and logical dump. The runner tests an encrypted round trip with a temporary key and restores the recovered bytes in a network-isolated PostgreSQL 17.6 clone. It compares table counts and schema summaries. The only transfer file uses the Mac recipient. The private key stays outside the repository. Object bytes, platform-managed roles, provider settings, extension services and deployment credentials require separate recovery handling. Any stored object stops this procedure.
+
+Acceptance requires an authenticated local decryption matching the restored archive checksum, removal of the one temporary artifact, and an independent check that the run has no remaining artifacts. Keep the recovery identity separate from the backup and retain access to both. Refresh the checkpoint if the staging state changes before release.
+
+The [first protected run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49658139333) stopped at a missing grant target in the isolated restore. Transfer was skipped and GitHub listed zero artifacts. The [corrected run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49659386116) creates a non-login stand-in for that role in the disposable clone. The fictional rehearsal exercises the grant. No staging role changes are required.
+
+The second protected attempt restored all four schemas and matched row counts, but the constraint and policy summaries differed. No file was uploaded. The [full fictional comparison](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49714719526) replayed the first 210 migrations and identified three differences in how PostgreSQL prints nested AND expressions. They affect the first-name length check on contact submissions, the organization-name length check on partner applications and the task-key length constraint on student workflow drafts.
+
+The [revised checkpoint](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49715011119) checks raw output first. Only the isolated copy can use the three exact grouping substitutions. The entire comparison must then match the original, including the remaining predicates and all six catalog summaries. Neither the archive nor the source definitions are modified. The full fictional restore passed on PostgreSQL 17.6. The protected transfer still requires a separate human review.
 
 ## Versioned Package and Recovery
 
@@ -40,7 +54,7 @@ The cold backups contain the disposable database cluster before and after instal
 | 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Checked the installed effects of missing history and matched all six measured staging summaries. | Review remaining historical limitations and refresh preflight under the freeze. |
 | 4.3 Identities | Captured the 1,283-file website fingerprint, four worker sources, five build/configuration inputs and 347 installed routine signatures with definitions hashed and role execution flags. | Freeze final built artifacts, runtime settings and target-specific grants after any remaining code or dependency changes. |
 | 4.4 Cutover | Documented the ordered actions and stopping conditions below. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
-| 4.5 Recovery | Restored both full disposable database snapshots and verified three transaction rollbacks. | Blocked on a recoverable staging checkpoint and isolated restore verification. |
+| 4.5 Recovery | Restored both full disposable database snapshots and verified three transaction rollbacks. | Verify the staging restore, authenticate the Mac copy and confirm temporary artifact deletion. |
 | 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 36 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
 
 ## Verify Locally

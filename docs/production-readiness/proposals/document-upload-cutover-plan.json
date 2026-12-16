@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "f1f24ce3fcd4a90476f76aeb0ae9679e9758dbcc530fa370b4f6abdd7e0b63e5"
+      "sha256": "4dde3f4e25314803957c88cbbf9ba19d8eadf9b46b20120101fac38866210e9d"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "88d3d81e9adea32299f5dc9e7bc91c51160c7b6c094ad11e8b7cbe79b760797e"
+      "sha256": "c4b7aea692f75c8a8e1b94684f13993150ed9bc9197e5bc176191926c227d695"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "9afa2c68c351335386ca907020e7e9a27e3cdf5e0f91c35c1a84c39a1e672bc2"
+      "sha256": "87ce23ab4be0a0898f263c1571c3b14b4ff9fa550cf266138095df05dcbc4301"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1821,6 +1821,22 @@
     {
       "path": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
       "sha256": "6165f6cb521dc4c4cbe6cfa6bdd6623de60822b1a9fbcb345147790fb31d1285"
+    },
+    {
+      "path": "tests/database/r3-checkpoint-contract.test.mjs",
+      "sha256": "59a45a50f6853806da178b767a8d594868781393481e473a48ddbebb0e58c985"
+    },
+    {
+      "path": "tests/database/r3-checkpoint-request.txt",
+      "sha256": "d68c039970a1a17401773053600e2fa4ad2be0597033454b8d73ad1e78f3d873"
+    },
+    {
+      "path": "tests/database/r3-checkpoint.py",
+      "sha256": "6622d22d07dcbe39f911089965e9511eaaba4898a6cf3691a1c6fa6db950045b"
+    },
+    {
+      "path": "tests/database/r3-mac-recipient.txt",
+      "sha256": "98575cb72f43f6ea054a6da1302afd18d486e55efb76fbeb6c5da98af3c1aa57"
     }
   ],
   "batch": {
@@ -2423,16 +2439,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-15",
-    "checked_against_source": "4cb39427",
+    "checked_against_source": "b8b0d8c9d83d50d145f59ceb4872f2aa2ec9ac5a",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 454,
+    "declared_entries_checked": 458,
     "corrected_entries": 0,
-    "added_entries": 6,
+    "added_entries": 4,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "Read-only staging observations and disposable checksum variant rehearsal. No hosted writes or release authority.",
+    "scope": "Checkpoint tooling and review documentation. The linked offline evidence remains limited to the earlier staging comparison. No release authority.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

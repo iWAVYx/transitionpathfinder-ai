@@ -1,6 +1,6 @@
 # TransitionForward — Readiness Roadmap
 
-**December 15 — R3 staging comparison completed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover the staging-specific checksums and both offline recovery runs. A verified hosted backup is still missing.
+**December 15 — R3 staging comparison completed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover the staging-specific checksums and both offline recovery runs. Two protected attempts stopped before transfer. Both have zero artifacts. Mac verification and transfer cleanup remain open.
 
 **December 15 — R3 versioned package and offline recovery passed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover all 83 entries, 293 ledger records, 347 routines, two full disposable database restores, paired file checks and the previous website source. Fresh target evidence and hosted recovery readiness remain open.
 
