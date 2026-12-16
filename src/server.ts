@@ -39,6 +39,24 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Temporary isolated staging build only. Reject before invoking the router.
+    const url = new URL(request.url);
+    const trusted = url.origin === "https://transitionforward-staging.caysi101.workers.dev" ||
+      url.origin === "https://gentle-forward-reach.lovable.app";
+    const check = trusted && request.method === "GET" &&
+      url.pathname === "/api/public/env-health" && !url.search;
+    if (!check) {
+      return new Response("TransitionForward staging is temporarily paused for an update. Please try again later.", {
+        status: 503,
+        headers: {
+          "Cache-Control": "no-store",
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-TransitionForward-Staging": "paused",
+        },
+      });
+    }
+    // Do not pass cookies, action headers, or method overrides into the application.
+    request = new Request(url.origin + "/api/public/env-health", { method: "GET" });
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
