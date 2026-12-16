@@ -45,17 +45,17 @@ function marker(id){
   sql("UPDATE r3_fixture.object_version SET bytes=decode('"+sha(bytes)+"','hex');");
   assert.equal(query(id,"SELECT encode(bytes,'hex') FROM r3_fixture.object_version;"),sha(bytes));
 }
-function backup(tag){
+function backup(tag,id=service){
   console.log('Cold backup',tag);
-  const before=capture(service);
+  const before=capture(id);
   writeFileSync(dir+'/'+tag+'.object',readFileSync(dir+'/object'),{flag:'wx',mode:0o600});
   const fd=openSync(dir+'/'+tag,'wx',0o600);
   try{
-    docker(['stop','-t','60',service]);
-    assert.equal(docker(['inspect','--format','{{.State.ExitCode}}',service]),'0');
-    docker(['cp','-a',service+':'+data,'-'],{stdio:['ignore',fd,'inherit']});
-  } finally { closeSync(fd); docker(['start',service]);wait(service); }
-  assert.deepEqual(capture(service),before);
+    docker(['stop','-t','60',id]);
+    assert.equal(docker(['inspect','--format','{{.State.ExitCode}}',id]),'0');
+    docker(['cp','-a',id+':'+data,'-'],{stdio:['ignore',fd,'inherit']});
+  } finally { closeSync(fd); docker(['start',id]);wait(id); }
+  assert.deepEqual(capture(id),before);
   return before;
 }
 const routineSQL="SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;";
@@ -67,6 +67,12 @@ function compareOrdinaryInstall(clone) {
   assert.notEqual(clone,service);
   const run=input=>query(clone,input,'postgres');
   assert.equal(run("SELECT session_user,current_user,rolsuper FROM pg_roles WHERE rolname=current_user;"),"postgres|postgres|f");
+  // Recreate the separate Storage owner on the isolated 17.6 restore only.
+  assert.equal(docker(['inspect','--format','{{.HostConfig.NetworkMode}}',clone]),'none');
+  query(clone,"ALTER TABLE storage.objects OWNER TO supabase_storage_admin; GRANT TRIGGER ON storage.objects TO postgres;");
+  const flags=JSON.parse(run(read('tests/database/r34-role-inspection.sql')));
+  const hosted=JSON.parse(read('docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json'));
+  assert.deepEqual(flags,hosted.flags);
   const catalog=read('tests/database/r3-staging-catalog.sql');
   assert.equal(query(clone,catalog),baselineForComparison);
   for(const [i,row] of rows.entries()) {
@@ -104,7 +110,21 @@ function compareOrdinaryInstall(clone) {
   assert.equal(changed,4);
   const actual=JSON.parse(query(clone,routineSQL)).map(({definition,...row})=>({...row,sha256:sha(definition.replaceAll('\r\n','\n'))}));
   assert.deepEqual(actual,ordinary);
-  singleRoleProof={entries:rows.length,session:'postgres',superuser:false,ledger:293,rollback:[1,16,36,83],
+  const storageSQL=`SET search_path=pg_catalog;
+    SELECT polname,polcmd,polpermissive,polroles,pg_get_expr(polqual,polrelid),pg_get_expr(polwithcheck,polrelid)
+      FROM pg_policy WHERE polrelid='storage.objects'::regclass ORDER BY polname;
+    SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE tgrelid='storage.objects'::regclass AND NOT tgisinternal ORDER BY tgname;`;
+  assert.equal(query(clone,storageSQL),sql(storageSQL));
+  const policyCount=query(clone,"SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass AND polname IN ('student_document_no_client_replace','student_document_no_client_delete','student_document_no_blocked_read','student_document_reserved_insert','student_document_original_read_boundary','student_document_registered_delete_boundary');");
+  assert.equal(policyCount,'6');
+  assert.equal(query(clone,"SELECT count(*) FROM pg_trigger WHERE tgrelid='storage.objects'::regclass AND tgname='student_document_registered_delete_guard' AND tgenabled='O';"),'1');
+  const bytes=randomBytes(1024);
+  writeFileSync(dir+'/object',bytes);
+  query(clone,"UPDATE r3_fixture.object_version SET bytes=decode('"+sha(bytes)+"','hex');");
+  const saved=backup('ordinary',clone);
+  assert.equal(saved.versions,293);
+  restore('ordinary',saved);
+  singleRoleProof={managedOwner:true,permissionFlags:20,storagePolicies:6,storageTriggers:1,postInstallRestore:true,entries:rows.length,session:'postgres',superuser:false,ledger:293,rollback:[1,16,36,83],
     ownerTables,ownerFunctions,reference_sha256:sha(JSON.stringify(actual)),catalog:query(clone,catalog).split('\n')};
   console.log("Ordinary comparison passed",JSON.stringify(singleRoleProof));
 }
