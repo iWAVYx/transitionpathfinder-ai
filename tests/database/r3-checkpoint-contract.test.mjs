@@ -38,3 +38,15 @@ test('The missing grant target exists only in disposable databases without login
   assert.ok(script.includes("has_table_privilege('staging_billing_verifier','public.r3_sample','SELECT')"));
   assert.doesNotMatch(script.slice(script.indexOf('def source_command'),script.indexOf('def main')), /CREATE ROLE|GRANT /);
 });
+test('Only the clone can reconcile the three PostgreSQL grouping variants',()=>{
+  const capture=script.slice(script.indexOf('def capture():'),script.indexOf('def main():'));
+  assert.ok(capture.includes("send(checksql+"));
+  assert.ok(capture.includes("==evidence['observed_catalog']"));
+  assert.doesNotMatch(capture,/clone_checks/);
+  assert.equal(script.match(/clone_checks\(\)/g)?.length,2);
+  assert.match(script,/after=local\(clone,.*clone_checks\(\)/);
+  assert.match(script,/nested=header\+'\('\+terms\+'\) AND '/);
+  assert.match(script,/WHEN starts_with\(v,.*substr\(v,\{len\(flat\)\+1\}\)/);
+  assert.match(script,/ELSE v END AS v/);
+  assert.ok(script.indexOf('require(after==summary)')>script.lastIndexOf('clone_checks()'));
+});
