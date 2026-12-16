@@ -1,0 +1,45 @@
+name: PR211 staging role metadata
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths: ["tests/database/r34-role-request.txt"]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Request one staging role metadata check' && github.run_attempt == 1
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify certificate and PostgreSQL client
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o ca.crt
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  ca.crt" | sha256sum -c -
+          docker pull supabase/postgres:17.6.1.011
+          test "$(docker image inspect --format '{{.Id}}' supabase/postgres:17.6.1.011)" = sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39
+      - name: Read staging permission flags only
+        env:
+          PGPASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$PGPASSWORD"
+          echo "f726ed86419abc272eb04418b4d1393462e7e1f3f1f6ff51699380fa7d249837  tests/database/r34-role-inspection.sql" | sha256sum -c -
+          docker run --rm -i -v "$RUNNER_TEMP/ca.crt:/ca.crt:ro" -e PGPASSWORD \
+            -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/ca.crt -e PGCONNECT_TIMEOUT=15 \
+            -e PGHOST=aws-0-ca-central-1.pooler.supabase.com -e PGPORT=5432 \
+            -e PGUSER=postgres.qgrertkqbwanerqqemph -e PGDATABASE=postgres \
+            --entrypoint psql sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39 \
+            -XqAt -v ON_ERROR_STOP=1 < tests/database/r34-role-inspection.sql 2>/dev/null | \
+            env -u PGPASSWORD python3 -c '
+          import json,sys
+          data=json.load(sys.stdin)
+          keys="read_only expected_server expected_login ordinary admin_session public_usage public_create ledger_usage ledger_read ledger_insert storage_usage storage_policy_owner storage_trigger storage_rls storage_columns new_controls_absent expected_prefix".split()
+          if set(data)!=set(keys) or any(type(v)!=bool for v in data.values()): sys.exit(1)
+          print(json.dumps(data,sort_keys=True))
+          if any(data[k]!=(k!="admin_session") for k in keys): sys.exit(1)'

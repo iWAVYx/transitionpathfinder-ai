@@ -1,0 +1,1 @@
+2026-12-16 • One staging role metadata snapshot for PR 211. Boolean results only.
