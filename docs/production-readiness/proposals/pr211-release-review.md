@@ -4,6 +4,13 @@ December 16, 2026 • Fixed gate R3 • Offline candidate only
 
 [Candidate manifest](pr211-release-candidate.json) · [Routine reference](../evidence/pr211-routines-2026-12-15.json) · [Rehearsal](../evidence/pr211-rehearsal-2026-12-15.json) · [Disposable run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49556890343)
 
+## December 16 Freeze Inspection and Vite Patch
+
+- [x] [Protected inspection](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49925262427) at 23:02 UTC confirmed all five baseline groups and six activity checks. No unfinished or locked jobs or queued outbound requests were visible. Both expected schedules were enabled. This is a pre-freeze observation.
+- [x] [Maintenance branch audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49927662805) flagged [Vite 7.3.7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7). Updated only Vite to 7.3.8. The frozen install passed. Bun checked 1,119 packages with zero high or critical findings and 21 below the threshold.
+- [x] The revised website fingerprint is `bf23e0db46e0f11eda0eb4939f043b38c088b31dd6e932251ba8dc7e1d1639ef`. Compared all 83 transaction files and four worker files byte for byte against the previous package. Only website inputs and derived package hashes changed. Use the updated order digest below.
+- [ ] Verify hosted maintenance, provider activity, independent frozen receipts and recovery coverage before entry 1. The private maintenance overlay is separate from the candidate.
+
 ## Staging Readiness Review on December 16
 
 - [x] **4.1 and 4.6** Verified [118c0260](https://github.com/iWAVYx/transitionpathfinder-ai/commit/118c0260fd3ad8370eb830ff518385ea01a0dacc) with 86 successful checks and seven skips. The [full disposable replay](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831784995) and [both recovery proofs](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831764385) passed. Both manifests matched their expected hashes, all 83 entries, 293 ledger rows, 347 routines and both restore points. The staging rehearsal reproduced the delegated Storage result.
@@ -25,7 +32,7 @@ node tests/database/r3-ordered-review.mjs prepare BUNDLE_DIRECTORY
 node tests/database/r3-ordered-review.mjs verify BUNDLE_DIRECTORY ORDER_DIRECTORY
 ```
 
-The expected order digest is `bab066a6d74492fd5e8124fe5b880322246da93b94eb5ef30fdd430e10a3124e`. Compare it before use. The index binds the bundle, staging plan, session and each source and transaction checksum. The numbered copies end in `.sql.review` to keep them outside automatic migration discovery. Do not concatenate files or apply both raw and wrapped copies.
+The expected order digest is `717206981b502d0e33c07da52d741a85271f12818afb47db79eebc42cbd327f7`. Compare it before use. The index binds the bundle, staging plan, session and each source and transaction checksum. The numbered copies end in `.sql.review` to keep them outside automatic migration discovery. Do not concatenate files or apply both raw and wrapped copies.
 
 After the freeze checks and separate authorization, use one ordinary postgres session context per reviewed entry. Check the before receipt at the index's before count, run the read-only extraction review before entry 35, and keep entry 36 intact. Only after a successful comparison may the corresponding transaction run. Check the after receipt at the index's after count before advancing. Stop on any error or lost response and reconcile independently. Never append a second ledger insert. The alternate multi-session rehearsal is separate.
 
@@ -33,7 +40,7 @@ After the freeze checks and separate authorization, use one ordinary postgres se
 
 The [earlier audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49826604535) flagged three cross-spawn advisories and one each for DOMPurify and ws. The [new local build record](../evidence/r6-dependency-builds-2026-12-16.json) covers cross-spawn 7.1.2, DOMPurify 3.5.1 and ws 8.23.2. The 24-hour package age rule and the existing TanStack patch are unchanged. A clean frozen install and an in-place frozen install preserved both dependency files. Bun checked 1,119 packages and found zero high or critical advisories and 21 lower-severity findings.
 
-Both staging profiles built with fictional client settings. The Cloudflare packaging dry run passed. The current website fingerprint is `8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7`. Earlier rehearsal records keep their original website and package hashes. Historical comparisons reconstruct the prior three changed website inputs and verify every SQL and worker input. Use the current plan for the candidate and refresh target evidence before any installation. The local builds are for verification only.
+Both staging profiles built with fictional client settings. The Cloudflare packaging dry run passed. The earlier website fingerprint was `8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7`. Earlier rehearsal records keep their original website and package hashes. Historical comparisons reconstruct the prior three changed website inputs and verify every SQL and worker input. Use the current plan for the candidate and refresh target evidence before any installation. The local builds are for verification only.
 
 ## Coordinated Staging Review on December 16
 
@@ -159,7 +166,7 @@ From the repository root with Node 22, run `node tests/database/pr211-release-pa
 
 Run `node --test tests/database/pr211-release-package.test.mjs tests/database/pr211-impact-pglite.mjs` with the disposable PGlite 0.5.8 module available through PATHWAY_HISTORY_PGLITE_MODULE. The SQL test uses fictional tables in memory. It rejects filtered visibility, partial installation and an unfamiliar ledger. Keep the staging-prefix query scoped to the recorded staging target.
 
-The current website fingerprint starts with 8adddb90. The December 15 rehearsal used 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
+The current website fingerprint starts with bf23e0db. The December 15 rehearsal used 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
 
 ## Ordered Release Procedure for Review
 

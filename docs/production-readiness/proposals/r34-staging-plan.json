@@ -24,13 +24,13 @@
   "hosted_authorized": false,
   "ready_for_cutover": false,
   "transaction_sha256": "a403e104260f3ede402222c5d415b058460649f7e14d66dd399515ee600d54cd",
-  "staging_manifest_sha256": "64865234f2aea75c05fbfd2ac04fe2e75576c76ce38780cdd87fa30b5467dfe9",
+  "staging_manifest_sha256": "69677e461ec35351abb37be620527d239fccbe55692767dccc66142301aeb722",
   "previous_manifest_sha256": "49d8c9fa74247877ce049bed5f209c63ac016569b5a5e519db69cf58281a78c9",
-  "profile_sha256": "e3a50f17d2209b28df0e528823d21f65cc8ba2b185a822cce962196df682dc75",
+  "profile_sha256": "82814047a59b79af7a847a6364ca174a7a3240717594509cc743b4965bd1d88f",
   "website": {
     "schema": "transitionforward-runtime-source-v1",
     "algorithm": "sha256",
-    "fingerprint": "8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7",
+    "fingerprint": "bf23e0db46e0f11eda0eb4939f043b38c088b31dd6e932251ba8dc7e1d1639ef",
     "fileCount": 1283
   },
   "worker": [
@@ -66,11 +66,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "f2336421d1f066560870e4d556709bf2614174f59edbd6e9d2b6972ec595787a"
+      "sha256": "47ba4966acacf1213e88422b41d0519be5142d1fa988c7aa50060d0a99cad0a1"
     },
     {
       "path": "bun.lock",
-      "sha256": "dfa42e2153e5a873ed01e57e35d3eb9818494dc37325454221584d6d67644776"
+      "sha256": "e683940c1e8d1fc0d229ee9cce84b8b8d7cba42306f6bef76ed0d654b38b825e"
     }
   ],
   "checks": [
