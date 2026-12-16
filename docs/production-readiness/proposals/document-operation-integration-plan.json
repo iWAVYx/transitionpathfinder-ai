@@ -35,7 +35,7 @@
     },
     {
       "path": "supabase/functions/ai-job-processor/index.ts",
-      "sha256": "2c73d6949a6d87df084146f5f401b100f27ada142324637b54c5a1b477de51c8"
+      "sha256": "76b082c241342cd45c6d70561a1d884c40cd9b97ff4fcf5a35aa810fb8c2a307"
     },
     {
       "path": "supabase/functions/ai-job-processor/verified-document-summary.ts",
@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "6490b7d00d4fe42d39126fbdf9ebd64483a204c88b0e7b2e7a4cfc2881a2292e"
+      "sha256": "0a704a2dff9b01ba826c4435293430359ef377396b8da7820b53e367e0b615af"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "61a81795346e79221fcb62af762db9b7892b83a390174fe425dbc2cb1e2aa101"
+      "sha256": "f0575a256f66b19fb4be579c0386798bbdb23e5beda4f1403b07e2264b1b7ba2"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1635,7 +1635,7 @@
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
-      "sha256": "c4136909389183d6b5fa106345c385a5be530a416538984f3583989d8abff302"
+      "sha256": "8730a553b4f82b8fe6d1c9a1483bd4d376387c3f5889b63e342d96b889dfb163"
     },
     {
       "path": "tests/database/planning-document-boundary-native.test.mjs",
@@ -1691,7 +1691,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/document-interruption-review.md",
-      "sha256": "2a8b5495d138c6623ff347fca8e856863eebf2454578e5b49a7a8a36020b2de6"
+      "sha256": "61ced94e4fcf8bebbdb10fb629132bc0df6fb3142d5b0da57a3ce30d41e4386e"
     },
     {
       "path": "docs/production-readiness/evidence/document-staging-inventory-2026-12-15.json",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "f33d597bbf35d8b8daa69df4fea623de0b46b38942dd9955122b8d6e64834ff3"
+      "sha256": "31bd1497bbd1221cbff595384de6f8e98c678bd239615358c8eca4c6b4f0561f"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1723,7 +1723,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-candidate.json",
-      "sha256": "818ab9671ab2d3753f052a3e42e0ab571dd114d133fb9dee521e9f8602c3cf7b"
+      "sha256": "0562e1071c0ec5779c3f8edd0801dae5ccf0e00558d00e6902f50684517a096c"
     },
     {
       "path": "tests/database/run-pr211-rehearsal.mjs",
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "tests/database/pr211-release-package.mjs",
-      "sha256": "a895767885fb76c68fe9fa4a132aeb355fa558267d41d9fc9faeab1fc36338a7"
+      "sha256": "291866da33bb4ebf2c9d6c5ce7f25e3fa38500b4bc2eee0d04c2e7c209da1327"
     },
     {
       "path": "tests/database/pr211-release-package.test.mjs",
@@ -1751,7 +1751,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-versioned-package.json",
-      "sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f"
+      "sha256": "7d507e2705a28b53bae4757ebaa5cdef95090b061ca2dfacf50964b01b215766"
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "tests/database/r3-profile-check.test.mjs",
-      "sha256": "eafab562ff3f5735148251bbdbcbf0439d25e558476a044792f4e1c1a7d32b93"
+      "sha256": "ee3108386acd123f83e21e27556269aa88eeabaa7be5e285e2ff7dcfa5f60bb6"
     },
     {
       "path": "tests/database/r3-staging-catalog.sql",
@@ -1791,7 +1791,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/r3-staging-profile.json",
-      "sha256": "14f8c681b1001a22d44a5183f2a0685e55f8ce2a0aedcb512c3deb6954a66d9d"
+      "sha256": "640a8c601bda1f6d94d10e07f0f12f00df6eb4ed039664ae7a79c7ebf3f5afb8"
     },
     {
       "path": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
@@ -1812,6 +1812,30 @@
     {
       "path": "tests/database/r3-mac-recipient.txt",
       "sha256": "98575cb72f43f6ea054a6da1302afd18d486e55efb76fbeb6c5da98af3c1aa57"
+    },
+    {
+      "path": "tests/database/r2-staging-bundle.mjs",
+      "sha256": "c446f824ebb02e0d3c2a9f698605f67a46249bf4702341c69d411b31a8532312"
+    },
+    {
+      "path": "tests/database/r2-staging-bundle.test.mjs",
+      "sha256": "a9da99850daf34cc2070e94fd99d045d52e280fd9cac5b271dd2bbb4d24308eb"
+    },
+    {
+      "path": "tests/database/r2-scan-probe.mjs",
+      "sha256": "0f1cc04f4596c54f260d882c0976a71aaccf6712154164fc4e8d2076b92c0500"
+    },
+    {
+      "path": "tests/database/r2-scan-probe.test.mjs",
+      "sha256": "b6fcf586d588be8f5a5591848362815c9e9114fbbdc54d9ad0f277d3298b1099"
+    },
+    {
+      "path": "tests/unit/document-scan-transport.test.ts",
+      "sha256": "c40a1f74b94c2a51e55ab760ddced7f409079c07f9f9036a0e05a45e09c88afd"
+    },
+    {
+      "path": "tests/edge/ai-job-processor.test.ts",
+      "sha256": "386954d051e938e7596f7d2186ce10dc15cc274a5beb01e4ac455df0e80c11ea"
     }
   ],
   "adapter_contract": {
@@ -2720,14 +2744,14 @@
     "date": "2026-12-16",
     "checked_against_source": "c6cf109f2f347d4567a678d8c478e7c1ced53fca",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 452,
+    "declared_entries_checked": 458,
     "corrected_entries": 0,
-    "added_entries": 0,
+    "added_entries": 6,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "Recovery receipt and release checklist update. Earlier offline evidence remains scoped to the staging comparison. No release authority.",
+    "scope": "R2 worker, scanner and isolated source bundle. Prior comparison evidence covers the December 15 baseline only. No hosted worker or scanner acceptance.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

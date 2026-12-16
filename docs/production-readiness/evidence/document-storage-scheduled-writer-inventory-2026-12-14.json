@@ -156,10 +156,12 @@
     },
     {
       "path": "supabase/functions/ai-job-processor/index.ts",
-      "sha256": "2c73d6949a6d87df084146f5f401b100f27ada142324637b54c5a1b477de51c8",
+      "sha256": "76b082c241342cd45c6d70561a1d884c40cd9b97ff4fcf5a35aa810fb8c2a307",
       "classification": "privileged-summary-worker",
-      "finding": "Document summary branch requires admitted claim, reads verified source and downloads bytes, then commits through exact summary RPC. Other job types retain separate handling.",
-      "remaining_boundary": "The header claims a one-minute pg_cron invocation, but no matching schedule declaration was found in checked-in canonical SQL/config. Deployed scheduler/function/version/provider state is unknown."
+      "finding": "The isolated staging endpoint requires one exact queued document summary with zero previous attempts. All other selected targets are refused. The admitted claim and verified commit remain mandatory.",
+      "remaining_boundary": "Other backends retain untargeted batches. Confirm the hosted URL and keep external producers paused for acceptance. The worker and providers have not been invoked on staging.",
+      "previous_sha256": "2c73d6949a6d87df084146f5f401b100f27ada142324637b54c5a1b477de51c8",
+      "review_date": "2026-12-16"
     },
     {
       "path": "supabase/functions/ai-job-processor/verified-document-summary.ts",

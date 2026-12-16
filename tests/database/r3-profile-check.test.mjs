@@ -65,7 +65,16 @@ test('Observed staging history, schema and effective package remain bound to the
   assert.ok(staged.baseline_catalog.includes(target.function_catalog));
   for(const r of e.rehearsals){
     const dir=materialize(r.staging_profile);
-    try {assert.equal(sha(read(join(dir,'review.json'))),r.effective_manifest_sha256);}
+    try {
+      // Reconstruct the exact prior manifest using the previously observed worker.
+      // The earlier rehearsal covered the SQL only. No other field can change.
+      const oldWorker=JSON.parse(read(source.inventory.path)).undeployed_worker_files;
+      const previous={...source,worker:oldWorker};
+      const manifest=JSON.parse(read(join(dir,'review.json')));
+      assert.equal(manifest.candidate_sha256,sha(JSON.stringify(source)));
+      const prior={...manifest,candidate_sha256:sha(JSON.stringify(previous))};
+      assert.equal(sha(JSON.stringify(prior,null,2)+'\n'),r.effective_manifest_sha256);
+    }
     finally {rmSync(dir,{recursive:true,force:true});}
     assert.equal(r.ledger_verified,293);
     assert.deepEqual(r.restored_clusters,['after','before']);

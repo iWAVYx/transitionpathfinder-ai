@@ -74,7 +74,14 @@ export function build() {
   const prefix = checkPrefix(canonical,inventory);
   const worker = readdirSync('supabase/functions/ai-job-processor',{recursive:true,withFileTypes:true})
     .filter(f=>f.isFile()).map(f=>f.parentPath+'/'+f.name).sort().map(pin);
-  assert.deepEqual(worker,inventory.undeployed_worker_files);
+  // Preserve the historical staging observation. Only the reviewed entrypoint
+  // moved since then. The three helper files must still match byte for byte.
+  const review=JSON.parse(read(base+'evidence/document-storage-scheduled-writer-inventory-2026-12-14.json'));
+  const change=review.entries.find(row=>row.path==='supabase/functions/ai-job-processor/index.ts');
+  assert.equal(change.review_date,'2026-12-16');
+  assert.equal(change.previous_sha256,inventory.undeployed_worker_files.find(f=>f.path===change.path).sha256);
+  assert.deepEqual(worker,inventory.undeployed_worker_files.map(f=>
+    f.path===change.path ? {...f,sha256:change.sha256} : f));
   const units = replayOrder();
   const proofPath = base+'evidence/pr211-rehearsal-2026-12-15.json';
   const catalogPath = base+'evidence/pr211-routines-2026-12-15.json';

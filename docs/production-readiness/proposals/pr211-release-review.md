@@ -4,6 +4,12 @@ December 15, 2026 • Fixed gate R3 • Offline candidate only
 
 [Candidate manifest](pr211-release-candidate.json) · [Routine reference](../evidence/pr211-routines-2026-12-15.json) · [Rehearsal](../evidence/pr211-rehearsal-2026-12-15.json) · [Disposable run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49556890343)
 
+## Staging Source Package on December 16
+
+Run `node tests/database/r2-staging-bundle.mjs` from the repository root. It writes a private temporary review directory and verifies its website fingerprint, worker files and staging SQL against the current source. The bundle manifest SHA-256 is `dd2cdfe3ef0658dade81c4470b92ab95e09e6a5be86794ca0ef62ff8aced650a`. Configuration digests identify review inputs. The default Supabase project configuration is intentionally excluded from the worker directory. Only the isolated staging project is in scope.
+
+This is a source package. Final build identities, external runtime dependencies, target settings, grants and hosted checks remain open. The worker change updates the candidate and wrapper digests. The prior SQL rehearsal remains applicable to the unchanged SQL entries. See [R2 scanner and worker checks](document-interruption-review.md#december-16-scanner-and-worker-checks).
+
 ## Staging Verification on December 15
 
 [Read-only observations](../evidence/r3-staging-verification-2026-12-15.json) · [Staging checksums](r3-staging-profile.json) · [Two-version recovery run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49654280194)
@@ -12,7 +18,7 @@ The hosted staging database runs PostgreSQL 17.6. Its 210 ordered migration IDs 
 
 All 112 compared routine signatures and execution settings match. Of those, 91 bodies match directly and 21 match after converting Windows line endings to LF. The original profile would reject three inputs used in 15 checks. The staging profile substitutes only their pinned raw checksums. It does not alter installed routines or remove the comparison. In disposable PostgreSQL 17.6, reproducing those 21 line endings matched all six measured summaries, including 2,118 columns, 633 constraints, 112 routines, 2,653 grants, 518 policies and 137 triggers. Both that variant and the canonical PostgreSQL 15.8 rehearsal passed all 83 entries, three forced failures, both cluster restores and paired fictional file checks.
 
-For staging review run `node tests/database/pr211-materialize.mjs --staging-review`. Compare the resulting review.json digest against the 17.6 evidence and repeat the [catalog checks](../../../tests/database/r3-staging-catalog.sql) on the confirmed staging target. Stop on drift. The generic candidate, automatic migration folder and hosted installations are unchanged. Never assume this staging-specific profile applies to production.
+For staging review run `node tests/database/pr211-materialize.mjs --staging-review`. Use the R3 profile test to reconstruct the original 17.6 review digest with the prior worker identity, then repeat the [catalog checks](../../../tests/database/r3-staging-catalog.sql) on the confirmed staging target. Stop on drift. The generic candidate, automatic migration folder and hosted installations are unchanged. Never assume this staging-specific profile applies to production.
 
 Both stable staging endpoints still serve the same 1,190-file build with sandbox payments and passing isolation. Lovable reports managed AI and Cloudflare reports no configured AI gateway. The worker is absent. The visible setting names include LOVABLE_API_KEY and SUPABASE_SERVICE_ROLE_KEY. The worker URL binding, credentials, external scanner and runtime behavior remain untested. No secret values were collected. The database inventory found no documents, pipeline rows, storage objects, held jobs or queued HTTP requests. Both active schedules were unrelated to document work. Refresh these observations after pausing writers.
 

@@ -18,7 +18,7 @@
     },
     {
       "path": "supabase/functions/ai-job-processor/index.ts",
-      "sha256": "2c73d6949a6d87df084146f5f401b100f27ada142324637b54c5a1b477de51c8"
+      "sha256": "76b082c241342cd45c6d70561a1d884c40cd9b97ff4fcf5a35aa810fb8c2a307"
     },
     {
       "path": "supabase/functions/ai-job-processor/sensitive-text-redaction.ts",

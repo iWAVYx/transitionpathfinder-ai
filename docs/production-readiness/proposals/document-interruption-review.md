@@ -2,6 +2,19 @@
 
 December 14, 2026 · PR #211 · Review scope only
 
+## December 16 Scanner and Worker Checks
+
+- [x] Both stable staging endpoints matched the December 15 website identity and passed isolation with sandbox payments. Cloudflare still reported an unconfigured AI gateway and Lovable reported managed AI. GitHub lists the staging scanner credential name and the Cloudflare release workflow maps it to the scanner. No key value was read. The [September document](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/35810041318) and [attachment](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/35521640583) checks predate the stricter verdict rules.
+- [x] Intercepted scanner requests confirmed exact file bytes, a generic filename, blocked redirects, no automatic retry, and quarantine on missing credentials, invalid or late responses, and policy blocks. No file went to Cloudmersive.
+- [x] The Deno entrypoint passed 38 tests with network access disabled. Queue mismatches and ambiguous claims stopped before file or provider work. Model errors, late or missing responses and failed checks kept the job under review. A caller timeout does not prove that a provider stopped processing.
+- [x] The [review bundle](../../../tests/database/r2-staging-bundle.mjs) checks the 1,283 website files, four worker sources and 83 ordered SQL entries for the staging profile. The website and SQL bytes are unchanged. Only the worker entrypoint changed in the runtime package. Earlier database rehearsal evidence is verified against its original worker identity. The new worker requires its own hosted acceptance.
+
+### Bounded Check Procedure
+
+1. The [single scanner check](../../../.github/workflows/pr211-scanner-check.yml) is prepared only. After explicit authorization, change only the request marker at `tests/database/r2-scan-request.txt` on the approved branch with the exact workflow subject. Review the protected staging job. The script uses one fixed fictional text file, one application request and zero application retries. It reports only the call count, boolean category, threat-list shape, verdict code and pass flag. No application database, storage or model is involved. Stop if the threat list is absent, null or nonempty, or if completion is uncertain. Provider-side retries and billing are outside this check.
+2. Before any worker test, verify the effective staging service URL and worker identity separately. The repository default Supabase project is different. The review bundle excludes that configuration. Never use the default target. Require an approved fictional job, verified document binding and idle producers. Use a service-authorized POST with the exact job UUID in `X-Document-Summary-Job`. The staging handler accepts only a queued document summary with zero prior attempts. An unselected staging batch is refused. Other backends retain the ordinary batch path and refuse the staging selector.
+3. Check the durable job and operation receipts after any unexpected outcome, including HTTP 409. Do not resend. Confirm completion or cessation with the provider before releasing any held capacity. Keep the current 32/4/2 limits. A successful scanner check alone cannot authorize enabling uploads or prove the storage, model or worker paths.
+
 ## December 15 Staging Inventory
 
 - [x] Verified the isolated project in the Supabase dashboard and checked both stable staging sites again. Their shared website fingerprint is unchanged. The project showed **no deployed Edge Functions**, including the summary worker. There is no existing worker version to compare or stop in this project.
@@ -13,7 +26,8 @@ December 14, 2026 · PR #211 · Review scope only
 ### Remaining R2 Acceptance
 
 - [ ] Confirm any services outside the inspected project and check independent scanner and model activity before rollout. The database snapshot alone cannot confirm that a provider has stopped. Refresh the counts at the actual release boundary.
-- [ ] Package the four worker files with the schema, reviewed drafts and website. The worker requires its own configuration. A website gateway indicator cannot establish worker readiness. No automatic schedule is assumed. The current service handler selects up to five jobs across all types. Isolate the authorized test job from other producers and refuse a run if unrelated jobs could be picked up.
+- [x] Packaged and checked the four worker sources, website and ordered staging SQL together. The isolated staging worker now requires a single selected summary. The candidate has not been deployed.
+- [ ] Confirm the deployed URL, worker version, worker-specific credentials, scanner response and model activity. Website health cannot verify these. Keep unrelated producers stopped during acceptance.
 - [ ] After separate staging authorization, verify the deployed grants, admission limits, file identity, scanner results, summary generation, recovery and provider cessation as specified below. No new release gate is introduced.
 
 ## What Changed

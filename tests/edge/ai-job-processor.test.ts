@@ -1,7 +1,8 @@
 // Real entrypoint, fully intercepted IO. Run without --allow-net; neither a
 // provider nor a hosted database/storage request is permitted by Deno.
-const url="https://fictional-staging.invalid",key="fictional-service-token";
+let url="https://fictional-staging.invalid",key="fictional-service-token";
 Deno.env.set("SUPABASE_URL",url);Deno.env.set("SUPABASE_SERVICE_ROLE_KEY",key);Deno.env.set("LOVABLE_API_KEY","fictional-gateway-token");
+let queueReads=0, bounded=false, mismatch="", providerFailure="", transportFaults=0;
 let handler:(req:Request)=>Promise<Response>;
 Object.defineProperty(Deno,"serve",{configurable:true,value:(fn:typeof handler)=>{handler=fn;return {};}});
 const uuid=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
@@ -18,14 +19,37 @@ const output=()=>({key_findings:["Reported progress on 4 of 5 tasks."],strengths
 function source(){return {schema:"verified-document-summary-source-v1",job_id:uuid(1),claim_at:at,claim_attempt:attempt,document_id:uuid(2),student_id:uuid(3),actor_id:uuid(4),object_id:uuid(5),object_version:"version-one",storage_path:path,content_sha256:hash,context:{studentFirstName:"Jamie",studentLastName:"Example",schoolName:null,dateOfBirth:null}};}
 globalThis.fetch=async(input:RequestInfo|URL,init?:RequestInit)=>{
   const target=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url),method=init?.method??"GET";
+  if(init?.redirect!=="error")transportFaults++;
   const body=init?.body?JSON.parse(String(init.body)):null;
   if(target.href==="https://ai.gateway.lovable.dev/v1/chat/completions"){
     if(operationState!=="active")throw Error("Provider work outside admitted operation");
-    ai++;prompt=JSON.stringify(body);return json({choices:[{message:{content:JSON.stringify(scenario==="bad-model"?{raw:"Unstructured"}:output())}}]});
+    ai++;
+    if (!init?.signal) transportFaults++;
+    if (providerFailure==="timeout") throw new DOMException("PRIVATE timeout","TimeoutError");
+    if (providerFailure==="redirect") return new Response(null,{status:307});
+    if (providerFailure==="gateway") return json({error:"PRIVATE error"},503);
+    if (providerFailure==="lost-body") return new Response("{");
+    prompt=JSON.stringify(body);return json({choices:[{message:{content:JSON.stringify(scenario==="bad-model"?{raw:"Unstructured"}:output())}}]});
   }
   if(target.origin!==url){unexpected.push(target.origin);throw Error("Unexpected network destination");}
   if(target.pathname==="/rest/v1/ai_jobs"){
-    if(method==="GET")return json(status==="queued"?[{id:uuid(1),student_id:uuid(3),triggered_by_user_id:uuid(4),job_type:"document_summary",input_source:{document_id:uuid(2),title:"UNTRUSTED TITLE",document_text:"UNTRUSTED QUEUED TEXT",storage_path:"untrusted/path"},attempts:attempt}]:[]);
+    if(method==="GET"){
+      queueReads++;
+      const match=target.searchParams;
+      if (match.get("status")!=="eq.queued" || (bounded ?
+        match.get("id")!=="eq."+uuid(1)||match.get("job_type")!=="eq.document_summary"||
+        match.get("attempts")!=="eq.0"||match.get("limit")!=="1" :
+        match.get("limit")!=="5")) unexpected.push("incorrect queue selection");
+      const row={status,...{id:uuid(1),student_id:uuid(3),triggered_by_user_id:uuid(4),job_type:"document_summary",input_source:{document_id:uuid(2),title:"UNTRUSTED TITLE",document_text:"UNTRUSTED QUEUED TEXT",storage_path:"untrusted/path"},attempts:attempt}};
+      if(mismatch==="empty"||status!=="queued") return json([]);
+      if(mismatch==="multiple") return json([row,row]);
+      if(mismatch==="error") return json({message:"PRIVATE queue error"},500);
+      if(mismatch==="id") row.id=uuid(9);
+      if(mismatch==="type") row.job_type="other";
+      if(mismatch==="attempt") row.attempts=1;
+      if(mismatch==="state") row.status="processing";
+      return json([row]);
+    }
     if(method==="PATCH"&&body.status==="processing"){unexpected.push("legacy summary claim");throw Error("Legacy PATCH claim is forbidden");}
     if(method==="PATCH"){
       if(target.searchParams.get("status")!=="eq.processing"||target.searchParams.get("locked_at")!==`eq.${at}`||target.searchParams.get("attempts")!==`eq.${attempt}`)throw Error("Missing completion-race filters");
@@ -68,6 +92,14 @@ globalThis.fetch=async(input:RequestInfo|URL,init?:RequestInit)=>{
   unexpected.push(`${method} ${target.pathname}`);throw Error("Unexpected request");
 };
 await import("../../supabase/functions/ai-job-processor/index.ts");
+const batchHandler=handler!;
+const fixtureURL=url;
+const stagingURL="https://qgrertkqbwanerqqemph.supabase.co";
+Deno.env.set("SUPABASE_URL",stagingURL);
+await import("../../supabase/functions/ai-job-processor/index.ts?isolated");
+const selectedHandler=handler!;
+handler=batchHandler;
+Deno.env.set("SUPABASE_URL",fixtureURL);
 const invoke=()=>handler(new Request("https://worker.invalid",{method:"POST",headers:{Authorization:`Bearer ${key}`}}));
 function assert(value:unknown,message:string){if(!value)throw Error(message);}
 Deno.test("actual handler submits verified redacted text and commits once",async()=>{
@@ -125,4 +157,54 @@ for(const next of ["foreign-actor-claim","foreign-student-claim","extra-claim-fi
 });
 Deno.test("actual handler holds source mismatch after claim without reading files",async()=>{
  reset("changed-source-after-claim");const result=await(await invoke()).json();assert(result.processed[0]?.ok===false&&reads===1&&files===0&&ai===0&&commits===0,"Source must match atomic binding before file IO");assert(begins===1&&finishes===1&&operationState==="needs_review"&&status==="needs_review","Retain both work and job for review");assert(unexpected.length===0,"Unexpected IO");
+});
+
+function selected(id:string|null=uuid(1), method="POST"){
+  const headers=new Headers({Authorization:"Bearer "+key});
+  if(id!==null)headers.set("X-Document-Summary-Job",id);
+  return selectedHandler(new Request("https://worker.invalid",{headers,method}));
+}
+function isolated(name:string, check:()=>Promise<void>){
+  Deno.test(name,async()=>{
+    reset("success");url=stagingURL;bounded=true;queueReads=0;transportFaults=0;
+    try {
+      await check();
+      assert(transportFaults===0 && unexpected.length===0,"Unexpected transport or queue scope");
+    } finally {url=fixtureURL;bounded=false;mismatch="";providerFailure="";}
+  });
+}
+isolated("staging requires an explicit first-attempt summary selector before reading the queue",async()=>{
+  for(const id of [null,"","bad-id",uuid(1)+","+uuid(2)]) assert((await selected(id)).status===400,"Invalid selector");
+  assert((await selected(uuid(1),"GET")).status===405,"Only POST may dispatch");
+  assert(queueReads===0&&claims===0&&files===0&&ai===0,"No work before selection");
+});
+for(const kind of ["empty","multiple","error","id","type","attempt","state"])isolated("staging refuses queue mismatch "+kind,async()=>{
+  mismatch=kind;
+  const res=await selected();
+  assert(res.status===(kind==="error"?503:409)&&!(await res.text()).includes("PRIVATE"),"Queue rejection");
+  assert(queueReads===1&&claims===0&&files===0&&ai===0&&commits===0,"No fallback or mutation");
+});
+isolated("staging dispatches only the requested job once",async()=>{
+  const res=await selected();
+  assert(res.ok&&status==="completed"&&ai===1&&commits===1&&claims===1&&finishes===1,"One complete operation");
+  assert((await selected()).status===409&&claims===1&&ai===1,"No replay");
+});
+isolated("uncertain targeted claim stops without a success response",async()=>{
+  reset("lost-atomic-claim");
+  assert((await selected()).status===409&&claims===1&&operationState==="active"&&ai===0&&files===0,"Hold lost claim");
+});
+for(const kind of ["timeout","redirect","gateway","lost-body"])isolated("staging holds provider "+kind+" without dispatching again",async()=>{
+  providerFailure=kind;
+  const res=await selected();
+  const result=await res.json();
+  assert(res.status===409&&!JSON.stringify(result).includes("PRIVATE")&&!result.processed,"No private or successful response");
+  assert(status==="needs_review"&&operationState==="needs_review"&&ai===1&&commits===0&&finishes===1,"Retain uncertain work");
+  assert((await selected()).status===409&&claims===1&&ai===1,"No automatic repeat");
+});
+
+Deno.test("targeted acceptance refuses a different backend without falling back to batch",async()=>{
+  reset("success");queueReads=0;
+  const res=await batchHandler(new Request("https://worker.invalid",{method:"POST",
+    headers:{Authorization:"Bearer "+key,"X-Document-Summary-Job":uuid(1)}}));
+  assert(res.status===403&&queueReads===0&&claims===0&&ai===0,"Incorrect backend");
 });

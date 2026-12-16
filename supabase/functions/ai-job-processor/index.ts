@@ -2,9 +2,8 @@
 // Picks up queued ai_jobs rows, dispatches them to Lovable AI, writes the
 // result back, and emits a feed_event so families/teams see the update.
 //
-// Invoked by pg_cron every minute (see scheduled insert). Can also be hit
-// directly by an authenticated server function via supabase.functions.invoke
-// to trigger immediate processing after a queue insert.
+// Scheduling is external. Isolated staging accepts only a server-selected
+// summary job, never the general batch queue during bounded acceptance.
 
 import {
   createClient,
@@ -63,10 +62,13 @@ function systemPromptFor(jobType: Job["job_type"]) {
 
 async function callLovableAI(systemPrompt: string, user: string) {
   if (!LOVABLE_API_KEY?.trim()) throw new Error("The AI service is not configured.");
+  const deadline = AbortSignal.timeout(60_000);
   const res = await fetch(
     "https://ai.gateway.lovable.dev/v1/chat/completions",
     {
       method: "POST",
+      redirect: "error",
+      signal: deadline,
       headers: {
         "Content-Type": "application/json",
         "Lovable-API-Key": LOVABLE_API_KEY,
@@ -82,11 +84,9 @@ async function callLovableAI(systemPrompt: string, user: string) {
     },
   );
 
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AI gateway ${res.status}: ${text.slice(0, 500)}`);
-  }
+  if (!res.ok) throw new Error("The AI service could not confirm a result.");
   const data = await res.json();
+  deadline.throwIfAborted();
   const content: string = data?.choices?.[0]?.message?.content ?? "{}";
   try {
     return JSON.parse(content);
@@ -241,7 +241,7 @@ async function processJob(supabase: SupabaseClient<any, "public", any>, job: Job
       info: async (path) => {
         const encoded = path.split("/").map(encodeURIComponent).join("/");
         const response = await fetch(`${SUPABASE_URL}/storage/v1/object/info/student-documents/${encoded}`, {
-          headers: { Authorization: `Bearer ${SERVICE_ROLE}`, apikey: SERVICE_ROLE, "Cache-Control": "no-cache" }, cache: "no-store",
+          headers: { Authorization: `Bearer ${SERVICE_ROLE}`, apikey: SERVICE_ROLE, "Cache-Control": "no-cache" }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(30_000),
         });
         if (!response.ok) return { data: null, error: "Source metadata unavailable" };
         return { data: await response.json(), error: null };
@@ -297,22 +297,37 @@ Deno.serve(async (req) => {
     });
   }
 
-  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const refuse = (status: number) => new Response(
+    JSON.stringify({ error: "The requested job could not be confirmed." }),
+    { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
+  if (req.method !== "POST") return refuse(405);
 
-  // Claim up to 5 queued jobs.
-  const { data: jobs, error } = await supabase
-    .from("ai_jobs")
-    .select("*")
-    .eq("status", "queued")
-    .order("created_at", { ascending: true })
-    .limit(5);
-
-  if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  const target = req.headers.get("X-Document-Summary-Job");
+  const staging = new URL(SUPABASE_URL).hostname === "qgrertkqbwanerqqemph.supabase.co";
+  if (staging && target === null) return refuse(400);
+  if (target !== null && SUPABASE_URL.replace(/\/$/, "") !== "https://qgrertkqbwanerqqemph.supabase.co") {
+    return refuse(403);
   }
+  if (target !== null && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(target)) {
+    return refuse(400);
+  }
+
+  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, redirect: "error" }) },
+  });
+  const queued = supabase.from("ai_jobs").select("*").eq("status", "queued");
+  const { data: jobs, error } = await (target === null
+    ? queued.order("created_at", { ascending: true }).limit(5)
+    : queued.eq("id", target).eq("job_type", "document_summary").eq("attempts", 0).limit(1));
+
+  if (error || !Array.isArray(jobs)) return refuse(503);
+  // Verify the returned row independently before any claim. Never fall back
+  // to a batch on a lost response, previous attempt or wrong job identity.
+  if (target !== null && (jobs.length !== 1 || jobs[0]?.id !== target ||
+      jobs[0].job_type !== "document_summary" || jobs[0].status !== "queued" ||
+      jobs[0].attempts !== 0)) return refuse(409);
 
   const processed: { id: string; ok: boolean; error?: string }[] = [];
 
@@ -326,6 +341,7 @@ Deno.serve(async (req) => {
       } catch {
         // The atomic claim may have committed. No fallback PATCH/begin, finish,
         // source/file IO or automatic reattachment of an unknown capability.
+        if (target !== null) return refuse(409);
         continue;
       }
     } else {
@@ -365,6 +381,7 @@ Deno.serve(async (req) => {
     }
   }
 
+  if (target !== null && processed[0]?.ok !== true) return refuse(409);
   return new Response(
     JSON.stringify({ processed, count: processed.length }),
     { headers: { ...corsHeaders, "Content-Type": "application/json" } },
