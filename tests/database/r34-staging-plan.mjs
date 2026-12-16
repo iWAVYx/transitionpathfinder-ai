@@ -16,7 +16,11 @@ assert.equal(rows[35].paths.length,4);
 assert.equal(rows[35].name,"document_apply_atomic");
 const expected = rows.map(row => [row.version,row.name,sha(row.sql)]);
 const proofPath="docs/production-readiness/evidence/r34-single-role-2026-12-16.json";
-const checks = [proofPath,"tests/database/run-pr211-offline-recovery.mjs","tests/database/r34-role-inspection.sql",
+const permissionPath="docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json";
+const restorePath="docs/production-readiness/evidence/r34-managed-restore-2026-12-16.json";
+const permissions=JSON.parse(read(permissionPath));
+const restored=JSON.parse(read(restorePath));
+const checks = [permissionPath,restorePath,proofPath,"tests/database/run-pr211-offline-recovery.mjs","tests/database/r34-role-inspection.sql",
   ".github/workflows/pr211-staging-roles.yml","tests/database/r34-worker-review.lock","tests/database/r34-staging-plan.mjs","tests/database/r34-staging-receipt.sql","tests/database/r3-staging-catalog.sql",
   "tests/database/r3-staging-routines.sql",".github/workflows/deploy-staging.yml",
   "tests/database/r2-website-preflight.mjs","tests/database/r2-staging-bundle.mjs"];
@@ -36,13 +40,27 @@ export function plan() {
     r.owner="postgres";
   }
   assert.equal(sha(JSON.stringify(routines)),comparison.reference_sha256);
+  assert.equal(permissions.project,project);
+  assert.equal(permissions.release_authorized,false);
+  assert.equal(permissions.hosted_ddl_tested,false);
+  assert.equal(Object.keys(permissions.flags).length,20);
+  for(const [key,value] of Object.entries(permissions.flags))
+    assert.equal(value,!["storage_policy_owner","admin_session"].includes(key));
+  assert.equal(restored.effective_manifest_sha256,stagedHash);
+  assert.equal(restored.server,evidence.server);
+  assert.deepEqual(restored.baseline_catalog,evidence.observed_catalog);
+  assert.deepEqual(restored.singleRoleProof,{...comparison,managedOwner:true,versionVisible:false,
+    delegationRollback:true,matchingFlags:19,storagePolicies:6,storageTriggers:1,postInstallRestore:true});
+  assert.deepEqual([restored.staging_profile,restored.hosted_actions,restored.production_access,
+    restored.release_authorization_granted,restored.ready_for_cutover],[true,false,false,false,false]);
   const transitions = [];
   for (const [i,row] of rows.entries()) {
     if (row.executor !== rows[i-1]?.executor) transitions.push({first:i+1,last:i+1,executor:row.executor});
     else transitions.at(-1).last++;
   }
   return {
-    single_role_review:{executor:"postgres",first:1,last:83,owner_tables:comparison.ownerTables,
+    recommended_staging_profile:"ordinary",
+    single_role_review:{permission_run:permissions.run,restore_run:49817032456,executor:"postgres",first:1,last:83,owner_tables:comparison.ownerTables,
       owner_functions:comparison.ownerFunctions,routine_digest:comparison.reference_sha256,hosted_authorized:false},
     project, hosted_authorized:false, ready_for_cutover:false,
     staging_manifest_sha256:sha(JSON.stringify(lock(rows),null,2)+"\n"),
@@ -103,6 +121,18 @@ export function verifyBoundary(frozen, current, committed, phase, profile="origi
   return {committed,phase,ledgerVerified:true};
 }
 
+// Compare independent snapshots at the freeze and after installation.
+// No replay, repair or permissions can be triggered by this verifier.
+export function verifyOrdinarySnapshot(phase,frozen,current,catalog,flags) {
+  assert.ok(phase==="freeze" || phase==="installed");
+  const first=phase==="freeze";
+  verifyBoundary(frozen,current,first?0:83,first?"before":"after","ordinary");
+  assert.deepEqual(catalog,first?restored.baseline_catalog:restored.singleRoleProof.catalog);
+  if(first)assert.deepEqual(flags,permissions.flags);
+  else assert.equal(flags,undefined);
+  return {phase,ledgerEntries:current.total,catalogChecks:6,hosted_authorized:false};
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const args=process.argv.slice(2);
   if (args.length===1 && args[0]==="--print") console.log(JSON.stringify(plan(),null,2));
@@ -111,16 +141,24 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
     if (!args.length) console.log("Staging plan verified offline. No hosted action.");
     else {
       try {
-        const ordinary=args[0]==="--ordinary";
-        if(ordinary)args.shift();
-        assert.equal(args.length,4);
-        const [phase,count,baseline,observed]=args;
-
         const receipt = path => JSON.parse(readFileSync(path,"utf8"));
-        if (!ordinary && phase==="sessions") console.log(verifySessions(receipt(count),receipt(baseline),receipt(observed)));
-        else {
-          assert.match(count,/^(0|[1-9][0-9]?)$/);
-          console.log(verifyBoundary(receipt(baseline),receipt(observed),Number(count),phase,ordinary?"ordinary":"original"));
+        if (args[0]==="freeze" || args[0]==="installed") {
+          const [phase,frozen,current,catalog,flags]=args;
+          assert.equal(args.length,phase==="freeze"?5:4);
+          const lines=readFileSync(catalog,"utf8").trim().split(/\r?\n/);
+          console.log(verifyOrdinarySnapshot(phase,receipt(frozen),receipt(current),lines,
+            flags===undefined?undefined:receipt(flags)));
+        } else {
+          const ordinary=args[0]==="--ordinary";
+          if(ordinary)args.shift();
+          assert.equal(args.length,4);
+          const [phase,count,baseline,observed]=args;
+
+          if (!ordinary && phase==="sessions") console.log(verifySessions(receipt(count),receipt(baseline),receipt(observed)));
+          else {
+            assert.match(count,/^(0|[1-9][0-9]?)$/);
+            console.log(verifyBoundary(receipt(baseline),receipt(observed),Number(count),phase,ordinary?"ordinary":"original"));
+          }
         }
       } catch {
         console.error("Stop. Staging ledger or session could not be confirmed. Do not retry a write.");

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {source,read} from "./pr211-versioned-package.mjs";
 import {stagingRows} from "./r3-staging-profile.mjs";
-import {verifySessions,verifyBoundary,verifyPlan,plan} from "./r34-staging-plan.mjs";
+import {verifyOrdinarySnapshot,verifySessions,verifyBoundary,verifyPlan,plan} from "./r34-staging-plan.mjs";
 const {PGlite}=await import(process.env.PATHWAY_HISTORY_PGLITE_MODULE
   ? pathToFileURL(process.env.PATHWAY_HISTORY_PGLITE_MODULE).href : "@electric-sql/pglite");
 const rows=stagingRows();
@@ -51,6 +51,17 @@ test("Disposable ledger receipts and interrupted rollout",async t=>{
     // This fixture account is a superuser. Simulate only the restricted
     // receipt here. The actual non-superuser replay is recorded separately.
     const standard={...frozen,ordinary:true};
+    const {flags}=JSON.parse(read("docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json"));
+    const proof=JSON.parse(read("docs/production-readiness/evidence/r34-managed-restore-2026-12-16.json"));
+    const freeze=(f,c=proof.baseline_catalog)=>verifyOrdinarySnapshot("freeze",standard,standard,c,f);
+    assert.equal(freeze(flags).hosted_authorized,false);
+    for(const key of Object.keys(flags)) await t.test("stop on changed "+key,()=>{
+      assert.throws(()=>freeze({...flags,[key]:!flags[key]}));
+      const partial={...flags};
+      delete partial[key];
+      assert.throws(()=>freeze(partial));
+    });
+    assert.throws(()=>freeze(flags,proof.singleRoleProof.catalog));
     assert.throws(()=>verifyBoundary(frozen,frozen,0,"before","ordinary"));
     assert.throws(()=>verifyBoundary(standard,standard,0,"before","other"));
     assert.doesNotMatch(JSON.stringify(frozen),/private|Fictional history/);
@@ -88,6 +99,13 @@ test("Disposable ledger receipts and interrupted rollout",async t=>{
     }
     const final=await select();
     assert.equal(final.total,293);
+    const installed=(c)=>verifyOrdinarySnapshot("installed",standard,{...final,ordinary:true},c);
+    assert.equal(installed(proof.singleRoleProof.catalog).ledgerEntries,293);
+    assert.throws(()=>installed(proof.baseline_catalog));
+    for(let i=0;i<6;i++)await t.test("reject catalog mismatch "+i,()=>{
+      assert.throws(()=>freeze(flags,proof.baseline_catalog.with(i,"drift")));
+      assert.throws(()=>installed(proof.singleRoleProof.catalog.with(i,"drift")));
+    });
     for(const [key,value] of Object.entries({ledger_access:false,role:"unverified",server:"150008",versions:"",missing:[],total:292}))
       await t.test("refuse unexpected "+key,()=>assert.throws(()=>verifyBoundary(frozen,{...final,[key]:value},83,"after")));
     for(const [label,change] of Object.entries({

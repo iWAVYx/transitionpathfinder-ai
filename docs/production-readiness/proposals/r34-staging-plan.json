@@ -1,5 +1,8 @@
 {
+  "recommended_staging_profile": "ordinary",
   "single_role_review": {
+    "permission_run": 49772488441,
+    "restore_run": 49817032456,
     "executor": "postgres",
     "first": 1,
     "last": 83,
@@ -70,12 +73,20 @@
   ],
   "checks": [
     {
+      "path": "docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json",
+      "sha256": "6665f8f303a55241e225cd3a0d8c97a9f92a468b610e0e0a96ad96d11c05ef52"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r34-managed-restore-2026-12-16.json",
+      "sha256": "74ef65e017faa1097216ea2044cd5515a7c39a7b5c40957c3493c60a13c6fa37"
+    },
+    {
       "path": "docs/production-readiness/evidence/r34-single-role-2026-12-16.json",
       "sha256": "d88c089d457c622d6bf6ebf25820334ab30648c87848ef7afeb736a748e1d7e3"
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "1ab42e0ca1ada47e6e25c843dce19a92591fc1c90893147441dc75034ab072a5"
+      "sha256": "a6440e81ae118b537a5aa02a947995c8a6bc3264a37f9c0d7c043185a3e3100b"
     },
     {
       "path": "tests/database/r34-role-inspection.sql",
@@ -91,7 +102,7 @@
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "6ba26abb5ddfcef4119dbf73ea492491d853125d8cc58eede93e9058732ef5eb"
+      "sha256": "1268e6ebb5077a0458c85da8d4a5b3229d12a6e8470e0cce611b8ec28b80406a"
     },
     {
       "path": "tests/database/r34-staging-receipt.sql",

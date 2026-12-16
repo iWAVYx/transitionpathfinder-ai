@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "05d457be16ebf88b6c92a985a549b06be68c2204c91ae3ff5191992b1fc46f50"
+      "sha256": "e2056f37bc1ea1a158596e3b4e6fb2097f6fc3ad47f335ad40e65c48b69ec851"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "04799429583beff642d759cf489485b87add1ad9272d56d17791f7dce975ad56"
+      "sha256": "46d1970d7ddb535a2eb88a8b6988a81fc1bac8b987a3bec666843c7a0c5a20b4"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "7cb6426d67ffe13ae05b4bea7790ebc9bf262f0aed53de3c92b5a9287b8ab6cb"
+      "sha256": "bc9438b2eea440ca937b3091a56f131bc5bd4a31634af50f863cf6fc35bd1362"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1755,7 +1755,7 @@
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "1ab42e0ca1ada47e6e25c843dce19a92591fc1c90893147441dc75034ab072a5"
+      "sha256": "a6440e81ae118b537a5aa02a947995c8a6bc3264a37f9c0d7c043185a3e3100b"
     },
     {
       "path": "tests/database/pr211-materialize.mjs",
@@ -1851,15 +1851,15 @@
     },
     {
       "path": "docs/production-readiness/proposals/r34-staging-plan.json",
-      "sha256": "9f2ea38082a4420742357f8b267b2d6a3fde44aada104e8f3ea80888088079ee"
+      "sha256": "5146612887b743961d2c0184d8bc50234bbe21a2b46ffdc2c22298114a3d1254"
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "6ba26abb5ddfcef4119dbf73ea492491d853125d8cc58eede93e9058732ef5eb"
+      "sha256": "1268e6ebb5077a0458c85da8d4a5b3229d12a6e8470e0cce611b8ec28b80406a"
     },
     {
       "path": "tests/database/r34-staging-plan.test.mjs",
-      "sha256": "c86780d7dd372b2b09e7dc56aa94e758e6b247e39a92f7b3f1adae32e94bf17e"
+      "sha256": "d2b3bc54911e4173f40bb164b9bdbfda719d382a664d1d6b794cea87eb9af6a9"
     },
     {
       "path": "tests/database/r34-staging-receipt.sql",
@@ -1880,6 +1880,14 @@
     {
       "path": "tests/database/r34-role-inspection.test.mjs",
       "sha256": "842ee734849ff081f90065e9a3fc6b81ab793233c20110015c68ce8d73e207c7"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json",
+      "sha256": "6665f8f303a55241e225cd3a0d8c97a9f92a468b610e0e0a96ad96d11c05ef52"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r34-managed-restore-2026-12-16.json",
+      "sha256": "74ef65e017faa1097216ea2044cd5515a7c39a7b5c40957c3493c60a13c6fa37"
     }
   ],
   "adapter_contract": {
@@ -2786,16 +2794,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "6ba3f8f50367f83c3a0f779f0ffc887bd2941bed",
+    "checked_against_source": "4fec99afdebd7cf708d588d752fddb0a8dca3d2f",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 469,
+    "declared_entries_checked": 471,
     "corrected_entries": 0,
-    "added_entries": 3,
+    "added_entries": 2,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R3 and R4 staging preparation. Single-role comparison on restored staging reconstruction and read-only staging metadata review. No migration or deployment.",
+    "scope": "R3 and R4 staging preparation. Managed Storage delegation confirmed read-only and rehearsed with single-account restore in isolation. No migration or deployment.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },
