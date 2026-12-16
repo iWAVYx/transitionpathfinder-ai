@@ -139,8 +139,23 @@ def main():
     require(sha(recipient.read_bytes())=='98575cb72f43f6ea054a6da1302afd18d486e55efb76fbeb6c5da98af3c1aa57')
     require(run(['docker','image','inspect',tag,'--format','{{.Id}}']).decode().strip()==image.split('@')[1])
     if not real:
-        phase='fictional source'
+        phase='canonical rehearsal'
+        import json
         src=start()
+        bootstrap=run(['node','--input-type=module','-e',"""
+          import {schemaStages} from './tests/database/run-document-grant-full-schema.mjs';
+          import {readFileSync} from 'node:fs';
+          console.log(schemaStages(readFileSync('.github/workflows/migration-replay.yml','utf8'))[0].run);
+        """])
+        run(command(src)+['bash','-eu'],bootstrap)
+        prefix=json.loads(Path('docs/production-readiness/proposals/pr211-release-candidate.json').read_text())['canonical'][:210]
+        require(len(prefix)==210)
+        for i,row in enumerate(prefix):
+            phase='canonical migration '+str(i+1)
+            content=Path(row['path']).read_bytes()
+            require(sha(content)==row['sha256'])
+            run(command(src)+client+['-U','postgres'],content)
+        phase='fixture'
         local(src,"""CREATE SCHEMA IF NOT EXISTS supabase_migrations;
           CREATE TABLE supabase_migrations.schema_migrations(version text PRIMARY KEY);
           INSERT INTO supabase_migrations.schema_migrations VALUES ('fictional');
@@ -189,6 +204,16 @@ def main():
         for i,label in enumerate(('cols','constraints','fn','grants','pol','trg')):
             if before_lines[-6:][i:i+1]!=after_lines[-6:][i:i+1]:
                 print('Category: catalog mismatch',label)
+        if not real:
+            import difflib
+            details="SET search_path=pg_catalog; WITH items AS ("+catalog.split("WITH items AS (")[1].split("SELECT k,count")[0]+"SELECT encode(convert_to(v,'UTF8'),'hex') FROM items WHERE k IN ('pol','constraints') ORDER BY v COLLATE \"C\";"
+            def definitions(name,db):
+                return [bytes.fromhex(x).decode() for x in local(name,details,db).decode().splitlines()]
+            a,b=definitions(src,'postgres'),definitions(clone,'r3_recovery')
+            changes=list(difflib.unified_diff(a,b,n=0))
+            print('Fictional schema changes',len(changes))
+            for line in changes[:32]:
+                print('DDL:',repr(line)[:1400])
     require(after==summary)
     phase='Mac encryption'
     ciphertext=run([str(tools/'age'),'-R',str(recipient)],recovered)
