@@ -23,6 +23,7 @@ WITH history AS (
 )
 SELECT to_jsonb(state) || jsonb_build_object(
   'server',current_setting('server_version_num'),
+  'ordinary',NOT (SELECT rolsuper FROM pg_roles WHERE rolname=current_user),
   'role',CASE
     WHEN session_user='postgres' AND current_user='postgres' THEN 'postgres'
     WHEN session_user='supabase_admin' AND current_user='supabase_admin' THEN 'supabase_admin'

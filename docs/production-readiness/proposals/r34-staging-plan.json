@@ -1,4 +1,22 @@
 {
+  "single_role_review": {
+    "executor": "postgres",
+    "first": 1,
+    "last": 83,
+    "owner_tables": [
+      "document_operation_control",
+      "document_operation_control_events",
+      "document_operation_leases"
+    ],
+    "owner_functions": [
+      "begin_document_operation",
+      "finish_document_operation",
+      "inspect_document_operation_drain",
+      "set_document_operation_pause"
+    ],
+    "routine_digest": "539db593e1209fd5576d712130fd3920110d5e4a7718cb60a5ebca1839843e4d",
+    "hosted_authorized": false
+  },
   "project": "qgrertkqbwanerqqemph",
   "hosted_authorized": false,
   "ready_for_cutover": false,
@@ -52,16 +70,32 @@
   ],
   "checks": [
     {
+      "path": "docs/production-readiness/evidence/r34-single-role-2026-12-16.json",
+      "sha256": "d88c089d457c622d6bf6ebf25820334ab30648c87848ef7afeb736a748e1d7e3"
+    },
+    {
+      "path": "tests/database/run-pr211-offline-recovery.mjs",
+      "sha256": "1ab42e0ca1ada47e6e25c843dce19a92591fc1c90893147441dc75034ab072a5"
+    },
+    {
+      "path": "tests/database/r34-role-inspection.sql",
+      "sha256": "96ce99d8370338eb6dd6782089c9bf9bb19cf8d9f75e7ba0adad61ca1a87e426"
+    },
+    {
+      "path": ".github/workflows/pr211-staging-roles.yml",
+      "sha256": "f0329b5d6b0a45e5a0cc593d41b1edcdc7e424c6d9993c78de4ca844a6b0a549"
+    },
+    {
       "path": "tests/database/r34-worker-review.lock",
       "sha256": "18fff17d5c450329ca6daa576c6fee21fd84fe3424692dcd879a638b8eba8617"
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "632bbbca0435bc9c618a18280c332f28e96d42def09c2d7364a0939b647976ec"
+      "sha256": "6ba26abb5ddfcef4119dbf73ea492491d853125d8cc58eede93e9058732ef5eb"
     },
     {
       "path": "tests/database/r34-staging-receipt.sql",
-      "sha256": "869db2dd4fada77d79bfb9a75d4d8e18ab1f6e7a932100f65137e38df4887286"
+      "sha256": "53d9709d95edf7254a983599ba00e04ddde01e4c2540ecc00e5b7971d5a04706"
     },
     {
       "path": "tests/database/r3-staging-catalog.sql",

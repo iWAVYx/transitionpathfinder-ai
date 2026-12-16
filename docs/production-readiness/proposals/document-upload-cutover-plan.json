@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "0c96c8216247206e03f7519167bbbc3dee95610e12c24e8a529633e3d3536f4c"
+      "sha256": "05d457be16ebf88b6c92a985a549b06be68c2204c91ae3ff5191992b1fc46f50"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "fb321265be3ca076dba8f1e68e1e9e5529e45ec66c912609e06fe467031fc78d"
+      "sha256": "04799429583beff642d759cf489485b87add1ad9272d56d17791f7dce975ad56"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "561c0e88cc360611d2cdcf08f38893e203237f6427815ffddfd9ae684d6381d4"
+      "sha256": "7cb6426d67ffe13ae05b4bea7790ebc9bf262f0aed53de3c92b5a9287b8ab6cb"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1780,7 +1780,7 @@
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "a9f0dd1db1c6c6cf2bcd42e3aba121e4a2872fd45b704ff613caf66a72df9171"
+      "sha256": "1ab42e0ca1ada47e6e25c843dce19a92591fc1c90893147441dc75034ab072a5"
     },
     {
       "path": "tests/database/pr211-materialize.mjs",
@@ -1876,23 +1876,35 @@
     },
     {
       "path": "docs/production-readiness/proposals/r34-staging-plan.json",
-      "sha256": "79320f7f5c5ac02eaac39ff9bb8d8f3d7cc6ceb1d49e47898387c7c55f5f2577"
+      "sha256": "9f2ea38082a4420742357f8b267b2d6a3fde44aada104e8f3ea80888088079ee"
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "632bbbca0435bc9c618a18280c332f28e96d42def09c2d7364a0939b647976ec"
+      "sha256": "6ba26abb5ddfcef4119dbf73ea492491d853125d8cc58eede93e9058732ef5eb"
     },
     {
       "path": "tests/database/r34-staging-plan.test.mjs",
-      "sha256": "a70a50cc66dc2693e9af1394914559176d7d58159be847ed63e536689c55942c"
+      "sha256": "c86780d7dd372b2b09e7dc56aa94e758e6b247e39a92f7b3f1adae32e94bf17e"
     },
     {
       "path": "tests/database/r34-staging-receipt.sql",
-      "sha256": "869db2dd4fada77d79bfb9a75d4d8e18ab1f6e7a932100f65137e38df4887286"
+      "sha256": "53d9709d95edf7254a983599ba00e04ddde01e4c2540ecc00e5b7971d5a04706"
     },
     {
       "path": "tests/database/r34-worker-review.lock",
       "sha256": "18fff17d5c450329ca6daa576c6fee21fd84fe3424692dcd879a638b8eba8617"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r34-single-role-2026-12-16.json",
+      "sha256": "d88c089d457c622d6bf6ebf25820334ab30648c87848ef7afeb736a748e1d7e3"
+    },
+    {
+      "path": "tests/database/r34-role-inspection.sql",
+      "sha256": "96ce99d8370338eb6dd6782089c9bf9bb19cf8d9f75e7ba0adad61ca1a87e426"
+    },
+    {
+      "path": "tests/database/r34-role-inspection.test.mjs",
+      "sha256": "842ee734849ff081f90065e9a3fc6b81ab793233c20110015c68ce8d73e207c7"
     }
   ],
   "batch": {
@@ -2495,16 +2507,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "cdbb33d42881d2e6b33f745a8d4cf50d028601ba",
+    "checked_against_source": "6ba3f8f50367f83c3a0f779f0ffc887bd2941bed",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 472,
+    "declared_entries_checked": 475,
     "corrected_entries": 0,
-    "added_entries": 6,
+    "added_entries": 3,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R3 and R4 staging preparation. Offline package, session, receipt and build checks only. Hosted execution contexts unverified.",
+    "scope": "R3 and R4 staging preparation. Single-role comparison on restored staging reconstruction and read-only staging metadata review. No migration or deployment.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

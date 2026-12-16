@@ -48,6 +48,11 @@ test("Disposable ledger receipts and interrupted rollout",async t=>{
         [version,source.prefix.missing_statement_text.includes(version)]);
     }
     const frozen=await select();
+    // This fixture account is a superuser. Simulate only the restricted
+    // receipt here. The actual non-superuser replay is recorded separately.
+    const standard={...frozen,ordinary:true};
+    assert.throws(()=>verifyBoundary(frozen,frozen,0,"before","ordinary"));
+    assert.throws(()=>verifyBoundary(standard,standard,0,"before","other"));
     assert.doesNotMatch(JSON.stringify(frozen),/private|Fictional history/);
     await session("supabase_admin");
     const admin=await select();
@@ -63,6 +68,8 @@ test("Disposable ledger receipts and interrupted rollout",async t=>{
       await session(row.executor);
       const before=await select();
       verifyBoundary(frozen,before,i,"before");
+      verifyBoundary(standard,{...before,ordinary:true,role:"postgres"},i,"before","ordinary");
+      if (row.executor!=="postgres") assert.throws(()=>verifyBoundary(standard,{...before,ordinary:true},i,"before","ordinary"));
       if ([0,35,82].includes(i)) {
         await db.exec("BEGIN");
         await insert(row);
@@ -73,6 +80,8 @@ test("Disposable ledger receipts and interrupted rollout",async t=>{
       await insert(row);
       const after=await select();
       verifyBoundary(frozen,after,i+1,"after");
+      verifyBoundary(standard,{...after,ordinary:true,role:"postgres"},i+1,"after","ordinary");
+      assert.throws(()=>verifyBoundary(standard,{...after,role:"postgres",ordinary:false},i+1,"after","ordinary"));
       assert.throws(()=>verifyBoundary(frozen,after,i,"before"));
       if (i<82 && rows[i+1].executor!==row.executor)
         assert.throws(()=>verifyBoundary(frozen,after,i+1,"before"));

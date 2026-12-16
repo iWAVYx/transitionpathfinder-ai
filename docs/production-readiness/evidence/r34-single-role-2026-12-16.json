@@ -1,0 +1,39 @@
+{
+  "run": 49771563494,
+  "commit": "a8bf6a34072b8c373262df0be33ff18af8d21071",
+  "server": "170006",
+  "hosted_authorized": false,
+  "staging_manifest_sha256": "49d8c9fa74247877ce049bed5f209c63ac016569b5a5e519db69cf58281a78c9",
+  "comparison": {
+    "entries": 83,
+    "session": "postgres",
+    "superuser": false,
+    "ledger": 293,
+    "rollback": [
+      1,
+      16,
+      36,
+      83
+    ],
+    "ownerTables": [
+      "document_operation_control",
+      "document_operation_control_events",
+      "document_operation_leases"
+    ],
+    "ownerFunctions": [
+      "begin_document_operation",
+      "finish_document_operation",
+      "inspect_document_operation_drain",
+      "set_document_operation_pause"
+    ],
+    "reference_sha256": "539db593e1209fd5576d712130fd3920110d5e4a7718cb60a5ebca1839843e4d",
+    "catalog": [
+      "cols|2426|3d8f4870753067c634a9d308b1cd23d4",
+      "constraints|847|20c5b0b568d2bc2db9f01ea373952a67",
+      "fn|312|ef4be631854596aeaab312b5ab82c69f",
+      "grants|2510|6ffcd235eb9f664d4f01af98c0df0da3",
+      "pol|553|66c5e66ecb4265b0a575819fb634ed84",
+      "trg|225|45ee9c9a5a93f4cecf6cbc6005e8422b"
+    ]
+  }
+}
