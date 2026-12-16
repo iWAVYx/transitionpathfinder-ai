@@ -18,6 +18,11 @@ SELECT json_build_object(
  'ledger_insert',has_table_privilege(current_user,'supabase_migrations.schema_migrations','INSERT'),
  'storage_usage',has_schema_privilege(current_user,'storage','USAGE'),
  'storage_policy_owner',pg_has_role(current_user,(SELECT relowner FROM pg_class WHERE oid='storage.objects'::regclass),'USAGE'),
+ 'policy_module',coalesce(nullif(current_setting('supautils.version',true),'') IS NOT NULL,false),
+ 'policy_setting',nullif(current_setting('supautils.policy_grants',true),'') IS NOT NULL,
+ 'policy_delegation',coalesce(
+    (nullif(current_setting('supautils.policy_grants',true),'')::jsonb -> current_user::text)
+      @> '["storage.objects"]'::jsonb,false),
  'storage_trigger',has_table_privilege(current_user,'storage.objects','TRIGGER'),
  'storage_rls',(SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass),
  'storage_columns', (SELECT count(*)=3 FROM pg_attribute

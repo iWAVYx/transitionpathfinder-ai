@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   inspect:
-    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Request one staging role metadata check' && github.run_attempt == 1
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Request one staging policy delegation check' && github.run_attempt == 1
     environment: staging
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$PGPASSWORD"
-          echo "f726ed86419abc272eb04418b4d1393462e7e1f3f1f6ff51699380fa7d249837  tests/database/r34-role-inspection.sql" | sha256sum -c -
+          echo "96ce99d8370338eb6dd6782089c9bf9bb19cf8d9f75e7ba0adad61ca1a87e426  tests/database/r34-role-inspection.sql" | sha256sum -c -
           docker run --rm -i -v "$RUNNER_TEMP/ca.crt:/ca.crt:ro" -e PGPASSWORD \
             -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/ca.crt -e PGCONNECT_TIMEOUT=15 \
             -e PGHOST=aws-0-ca-central-1.pooler.supabase.com -e PGPORT=5432 \
@@ -39,7 +39,9 @@ jobs:
             env -u PGPASSWORD python3 -c '
           import json,sys
           data=json.load(sys.stdin)
-          keys="read_only expected_server expected_login ordinary admin_session public_usage public_create ledger_usage ledger_read ledger_insert storage_usage storage_policy_owner storage_trigger storage_rls storage_columns new_controls_absent expected_prefix".split()
+          keys="read_only expected_server expected_login ordinary admin_session public_usage public_create ledger_usage ledger_read ledger_insert storage_usage storage_policy_owner policy_module policy_setting policy_delegation storage_trigger storage_rls storage_columns new_controls_absent expected_prefix".split()
           if set(data)!=set(keys) or any(type(v)!=bool for v in data.values()): sys.exit(1)
           print(json.dumps(data,sort_keys=True))
-          if any(data[k]!=(k!="admin_session") for k in keys): sys.exit(1)'
+          policy=["policy_module","policy_setting","policy_delegation"]
+          if not data["storage_policy_owner"] and not all(data[k] for k in policy): sys.exit(1)
+          if any(data[k]!=(k!="admin_session") for k in keys if k not in policy+["storage_policy_owner"]): sys.exit(1)'

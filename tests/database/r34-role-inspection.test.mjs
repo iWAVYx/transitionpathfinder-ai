@@ -33,13 +33,27 @@ test("Separate policy ownership from trigger grants using only boolean output",a
       await db.exec("SET ROLE inspector");
       const result=(await db.exec(query)).flatMap(x=>x.rows)[0].json_build_object;
       await db.exec("RESET ROLE");
-      assert.equal(Object.keys(result).length,17);
+      assert.equal(Object.keys(result).length,20);
       assert.ok(Object.values(result).every(x=>typeof x==="boolean"));
       assert.ok(result.read_only && result.ordinary && !result.expected_login && result.storage_rls);
       return result;
     }
     const first=await inspect();
     assert.ok(first.expected_prefix && first.storage_trigger && !first.storage_policy_owner && !first.ledger_insert);
+    assert.ok(!first.policy_module && !first.policy_setting && !first.policy_delegation);
+    // Synthetic configuration only. This tests exact parsing, never policy creation.
+    for(const [mapping,allowed] of [
+      [{inspector:["storage.objects"]},true],
+      [{postgres:["storage.objects"]},false],
+      [{inspector:["storage.objects_backup"]},false],
+      [{inspector:["storage.buckets"]},false],
+      [{inspector:"storage.objects"},false]
+    ]){
+      await db.query("SELECT set_config('supautils.policy_grants',$1,false)",[JSON.stringify(mapping)]);
+      const observed=await inspect();
+      assert.equal(observed.policy_delegation,allowed);
+      assert.equal(observed.policy_module,false);
+    }
     await db.exec("ALTER TABLE storage.objects OWNER TO inspector; GRANT INSERT ON supabase_migrations.schema_migrations TO inspector; INSERT INTO supabase_migrations.schema_migrations VALUES ('unexpected')");
     const next=await inspect();
     assert.ok(next.storage_policy_owner && next.ledger_insert && !next.expected_prefix);
