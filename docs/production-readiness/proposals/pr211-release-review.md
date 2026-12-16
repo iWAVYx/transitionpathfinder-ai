@@ -16,7 +16,7 @@ For staging review run `node tests/database/pr211-materialize.mjs --staging-revi
 
 Both stable staging endpoints still serve the same 1,190-file build with sandbox payments and passing isolation. Lovable reports managed AI and Cloudflare reports no configured AI gateway. The worker is absent. The visible setting names include LOVABLE_API_KEY and SUPABASE_SERVICE_ROLE_KEY. The worker URL binding, credentials, external scanner and runtime behavior remain untested. No secret values were collected. The database inventory found no documents, pipeline rows, storage objects, held jobs or queued HTTP requests. Both active schedules were unrelated to document work. Refresh these observations after pausing writers.
 
-**Recovery hold.** The staging plan has no scheduled backups or point-in-time recovery. The earlier Lovable drill covers a different build. Keep the matching object inventory and previous components available before a hosted change.
+**Recovery coverage.** The staging plan has no scheduled backups or point-in-time recovery. The earlier Lovable drill covers a different build. Keep the matching object inventory and previous components available before a hosted change.
 
 ## Independent Staging Checkpoint
 
@@ -30,7 +30,26 @@ The [first protected run](https://github.com/iWAVYx/transitionpathfinder-ai/acti
 
 The second protected attempt restored all four schemas and matched row counts, but the constraint and policy summaries differed. No file was uploaded. The [full fictional comparison](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49714719526) replayed the first 210 migrations and identified three differences in how PostgreSQL prints nested AND expressions. They affect the first-name length check on contact submissions, the organization-name length check on partner applications and the task-key length constraint on student workflow drafts.
 
-The [revised checkpoint](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49715011119) checks raw output first. Only the isolated copy can use the three exact grouping substitutions. The entire comparison must then match the original, including the remaining predicates and all six catalog summaries. Neither the archive nor the source definitions are modified. The full fictional restore passed on PostgreSQL 17.6. The protected transfer still requires a separate human review.
+The [revised checkpoint](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49715011119) checks raw output first. Only the isolated copy can use the three exact grouping substitutions. The entire comparison must then match the original, including the remaining predicates and all six catalog summaries. Neither the archive nor the source definitions are modified. The full fictional restore passed on PostgreSQL 17.6. GitHub recorded the required human review before the protected capture.
+
+### December 16 Recovery Result
+
+- [x] [Protected run 49715011119](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49715011119) at `b8b0d8c9` passed at 05:29 UTC. PostgreSQL 17.6 restored the four staging schemas in a network-isolated database. All table counts, 210 ledger IDs and six public catalog summaries matched after the documented grouping comparison. Storage contained zero objects. The checks compare counts and selected schema properties, not individual row contents.
+- [x] The Mac verified the ciphertext SHA-256, authenticated decryption, PostgreSQL archive signature and decrypted SHA-256 against the exact archive restored by the runner. The encrypted archive and local verification receipt are outside Git. The Mac did not persist a plaintext dump.
+- [x] The temporary encrypted artifact was deleted immediately after local verification. Two subsequent GitHub inventory reads returned zero artifacts for this run. No production resources were accessed.
+
+### Recovery Responsibilities for Review
+
+| Decision or action | Responsible role | Stop condition |
+| --- | --- | --- |
+| Authorize a target change and select the recovery point | Release owner | No explicit approval or missing inventory of writes since capture |
+| Pause admissions, stop workers and verify provider status | Application operator | Any unaccounted work or uncertain provider outcome |
+| Verify the private key and backup receipt, then test recovery in isolation | Backup custodian | Missing key, changed checksum, missing object versions or failed restore |
+| Perform approved database repair or coordinated restore | Authorized database and storage operators | Unknown commit state, unresolved later writes or unverified grants |
+| Restore the compatible website and worker state | Application operator | Incompatible schema or unverified source. The recorded staging baseline had no worker |
+| Independently check access, queues, ledger and application compatibility before reopening | Release reviewer and release owner | Any failed check or missing authorization to resume |
+
+These proposed responsibilities confer no permissions. Record named operators and approvals for the actual target before execution. A staging checkpoint cannot establish production recovery readiness. Repeat the inventory at the freeze and refresh the backup if state has changed.
 
 ## Versioned Package and Recovery
 
@@ -54,7 +73,7 @@ The cold backups contain the disposable database cluster before and after instal
 | 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Checked the installed effects of missing history and matched all six measured staging summaries. | Review remaining historical limitations and refresh preflight under the freeze. |
 | 4.3 Identities | Captured the 1,283-file website fingerprint, four worker sources, five build/configuration inputs and 347 installed routine signatures with definitions hashed and role execution flags. | Freeze final built artifacts, runtime settings and target-specific grants after any remaining code or dependency changes. |
 | 4.4 Cutover | Documented the ordered actions and stopping conditions below. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
-| 4.5 Recovery | Restored both full disposable database snapshots and verified three transaction rollbacks. | Verify the staging restore, authenticate the Mac copy and confirm temporary artifact deletion. |
+| 4.5 Recovery | Restored both disposable snapshots, verified three transaction rollbacks and completed the independent staging checkpoint. | Staging restore, verified Mac copy and transfer cleanup complete. Confirm named operators and checkpoint freshness at the freeze. |
 | 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 36 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
 
 ## Verify Locally
@@ -63,7 +82,7 @@ From the repository root with Node 22, run `node tests/database/pr211-release-pa
 
 Run `node --test tests/database/pr211-release-package.test.mjs tests/database/pr211-impact-pglite.mjs` with the disposable PGlite 0.5.8 module available through PATHWAY_HISTORY_PGLITE_MODULE. The SQL test uses fictional tables in memory. It rejects filtered visibility, partial installation and an unfamiliar ledger. Keep the staging-prefix query scoped to the recorded staging target.
 
-The website fingerprint starts with 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump is retained.
+The website fingerprint starts with 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
 
 ## Ordered Release Procedure for Review
 

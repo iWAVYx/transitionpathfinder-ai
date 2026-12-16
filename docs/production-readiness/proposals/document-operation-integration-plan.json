@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "4dde3f4e25314803957c88cbbf9ba19d8eadf9b46b20120101fac38866210e9d"
+      "sha256": "6490b7d00d4fe42d39126fbdf9ebd64483a204c88b0e7b2e7a4cfc2881a2292e"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "c4b7aea692f75c8a8e1b94684f13993150ed9bc9197e5bc176191926c227d695"
+      "sha256": "61a81795346e79221fcb62af762db9b7892b83a390174fe425dbc2cb1e2aa101"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1711,7 +1711,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "87ce23ab4be0a0898f263c1571c3b14b4ff9fa550cf266138095df05dcbc4301"
+      "sha256": "f33d597bbf35d8b8daa69df4fea623de0b46b38942dd9955122b8d6e64834ff3"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -2717,17 +2717,17 @@
     "verified_evidence": "docs/production-readiness/evidence/document-completion-marker-fence-verified-2026-11-13.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-15",
-    "checked_against_source": "b8b0d8c9d83d50d145f59ceb4872f2aa2ec9ac5a",
+    "date": "2026-12-16",
+    "checked_against_source": "c6cf109f2f347d4567a678d8c478e7c1ced53fca",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "declared_entries_checked": 452,
     "corrected_entries": 0,
-    "added_entries": 4,
+    "added_entries": 0,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "Checkpoint tooling and review documentation. The linked offline evidence remains limited to the earlier staging comparison. No release authority.",
+    "scope": "Recovery receipt and release checklist update. Earlier offline evidence remains scoped to the staging comparison. No release authority.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

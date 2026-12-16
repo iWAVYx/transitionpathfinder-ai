@@ -1,6 +1,8 @@
 # TransitionForward — Readiness Roadmap
 
-**December 15 — R3 staging comparison completed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover the staging-specific checksums and both offline recovery runs. Two protected attempts stopped before transfer. Both have zero artifacts. Mac verification and transfer cleanup remain open.
+**December 16 — R3 4.5 staging backup verified.** The [isolated restore, Mac verification and GitHub cleanup](production-readiness/proposals/pr211-release-review.md#december-16-recovery-result) passed. Confirm the recovery team and refresh the checkpoint if staging changes before release. R2 provider checks and the final R3 package review remain open.
+
+**December 15 — R3 staging comparison completed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover the staging-specific checksums and both offline recovery runs. Two protected attempts stopped before transfer. Both have zero artifacts. The December 16 run completed verification and cleanup.
 
 **December 15 — R3 versioned package and offline recovery passed.** [Checklist and ordered procedure](production-readiness/proposals/pr211-release-review.md) cover all 83 entries, 293 ledger records, 347 routines, two full disposable database restores, paired file checks and the previous website source. Fresh target evidence and hosted recovery readiness remain open.
 
@@ -183,7 +185,7 @@ Completed preparation: all156 declared cutover hashes match current source. Six 
 - [ ] **4.2 — Prepare the metadata preflight.** Check actual target schema/ledger and legacy counts under separately authorized access. Existing paused/processing/unknown work and data collisions must produce an explicit stop or reviewed resolution.
 - [ ] **4.3 — Freeze release identities.** Record exact source commit, website fingerprint/file count, separate worker manifest/hash, migration/ledger hashes and required environment settings.
 - [ ] **4.4 — Write the ordered cutover procedure.** Specify pause, external-work drain, preflight, schema, website, worker and isolated Lovable updates; cover old tabs/workers and explicit stop conditions.
-- [ ] **4.5 — Prepare recovery and rollback.** Define compatible application/worker rollback and database forward-repair/rollback limits, backup/restore requirements and who may execute each recovery action.
+- [ ] **4.5 — Prepare recovery and rollback.** Staging backup, isolated restore, application rollback rehearsal and recovery roles documented. Confirm named operators and the final recovery point at the freeze.
 - [ ] **4.6 — Verify the complete package.** Run final clean builds, exact migration replay/preflight and affected tests; retain evidence tied to all release identities. An inventory or website build alone does not certify the separate worker/schema.
 
 ### 5. Security and Product Consistency
