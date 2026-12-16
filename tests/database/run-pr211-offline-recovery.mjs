@@ -72,7 +72,18 @@ function compareOrdinaryInstall(clone) {
   query(clone,"ALTER TABLE storage.objects OWNER TO supabase_storage_admin; GRANT TRIGGER ON storage.objects TO postgres;");
   const flags=JSON.parse(run(read('tests/database/r34-role-inspection.sql')));
   const hosted=JSON.parse(read('docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json'));
-  assert.deepEqual(flags,hosted.flags);
+  // The pinned 17.6 image may lack the version setting. Prove delegation
+  // directly, as the non-owner, in a rolled-back transaction on this clone.
+  const {policy_module:versionVisible,...observed}=flags;
+  const {policy_module:hostedVersionVisible,...required}=hosted.flags;
+  assert.equal(hostedVersionVisible,true);
+  assert.equal(flags.storage_policy_owner,false);
+  assert.equal(flags.policy_delegation,true);
+  assert.deepEqual(observed,required);
+  const probe="SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass AND polname='pr211_disposable_policy';";
+  assert.equal(run(probe),'0');
+  assert.equal(run("BEGIN; CREATE POLICY pr211_disposable_policy ON storage.objects AS RESTRICTIVE FOR SELECT USING (false); "+probe+" ROLLBACK;"),'1');
+  assert.equal(run(probe),'0');
   const catalog=read('tests/database/r3-staging-catalog.sql');
   assert.equal(query(clone,catalog),baselineForComparison);
   for(const [i,row] of rows.entries()) {
@@ -124,7 +135,7 @@ function compareOrdinaryInstall(clone) {
   const saved=backup('ordinary',clone);
   assert.equal(saved.versions,293);
   restore('ordinary',saved);
-  singleRoleProof={managedOwner:true,permissionFlags:20,storagePolicies:6,storageTriggers:1,postInstallRestore:true,entries:rows.length,session:'postgres',superuser:false,ledger:293,rollback:[1,16,36,83],
+  singleRoleProof={managedOwner:true,versionVisible,delegationRollback:true,matchingFlags:versionVisible?20:19,storagePolicies:6,storageTriggers:1,postInstallRestore:true,entries:rows.length,session:'postgres',superuser:false,ledger:293,rollback:[1,16,36,83],
     ownerTables,ownerFunctions,reference_sha256:sha(JSON.stringify(actual)),catalog:query(clone,catalog).split('\n')};
   console.log("Ordinary comparison passed",JSON.stringify(singleRoleProof));
 }
