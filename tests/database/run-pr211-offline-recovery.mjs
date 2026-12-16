@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {readFileSync,openSync,closeSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {transaction,transactionDigest} from './pr211-materialize-transactions.mjs';
 import {materialize,verifyFiles} from './pr211-materialize.mjs';
 import {read,sha,source,lockPath} from './pr211-versioned-package.mjs';
 import {schemaStages} from './run-document-grant-full-schema.mjs';
@@ -89,7 +90,7 @@ function compareOrdinaryInstall(clone) {
   for(const [i,row] of rows.entries()) {
     console.log("Isolated postgres-only entry",i+1,row.name);
     if(i===34)run(read('docs/production-readiness/proposals/atomic-extraction-preflight.sql'));
-    const statement=row.sql.replace(/\nCOMMIT;\s*$/,()=> '\n'+record(row.version,row.name,row.sql)+'COMMIT;\n');
+    const statement=transaction(row);
     assert.notEqual(statement,row.sql);
     if([0,15,35,82].includes(i)){
       const previous=capture(clone);
@@ -170,8 +171,8 @@ function record(version,name,text){
 }
 function install(row,abort=false) {
   const role=row.executor==='admin_as_postgres'?'SET ROLE postgres;\n':'';
-  const replacement=record(row.version,row.name,row.sql)+(abort?"DO $$ BEGIN RAISE EXCEPTION 'R3 forced rollback'; END $$;\n":'')+'COMMIT;\n';
-  sql(role+row.sql.replace(/\nCOMMIT;\s*$/,()=>'\n'+replacement),
+  const statement=transaction(row);
+  sql(role+(abort?statement.replace(/COMMIT;\n$/,()=> "DO $$ BEGIN RAISE EXCEPTION 'R3 forced rollback'; END $$; COMMIT;\n"):statement),
     row.executor==='postgres'?'postgres':'supabase_admin');
 }
 try {
@@ -240,7 +241,7 @@ try {
   restore('after',after);
   restore('before',before);
   writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({singleRoleProof,source_commit:env.GITHUB_SHA,
-    staging_profile:staging,effective_manifest_sha256:sha(read(packageDir+'/review.json')),server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
+    transaction_sha256:transactionDigest(rows),staging_profile:staging,effective_manifest_sha256:sha(read(packageDir+'/review.json')),server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
     external_fictional_objects_restored:2,mixed_checkpoints_rejected:2,provider_storage_verified:false,

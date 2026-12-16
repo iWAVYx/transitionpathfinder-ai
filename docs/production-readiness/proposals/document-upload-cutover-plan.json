@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "4ccbf59f52ab0c12d60a569e3cb9fbe68bac9a032af389ccd3da8bd80a76bfc9"
+      "sha256": "208b85b399b103d3b0adc8ac528fe0f6408db0a63a278e7f12b03ac72c8c402e"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "40cf24e249f9ed376ea2348ffb4cd1f99f496a675894c06479347bec2f78c4ee"
+      "sha256": "2360dacfe15979dc622bd5158be7912dee65504c9b9d4a6649bb44a94cafed2c"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1780,7 +1780,7 @@
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "a6440e81ae118b537a5aa02a947995c8a6bc3264a37f9c0d7c043185a3e3100b"
+      "sha256": "94906905c8a19beabf22961b139fec89455a5d5c9aa4f3ef14f8a6784cf448ec"
     },
     {
       "path": "tests/database/pr211-materialize.mjs",
@@ -1876,11 +1876,11 @@
     },
     {
       "path": "docs/production-readiness/proposals/r34-staging-plan.json",
-      "sha256": "f49fed54e5ff7a1fe8ed3492da566a797dd0c57ee530f43050121ee3b6da89fd"
+      "sha256": "8e5809349c96177ac5264b188494e028bfe709011d97239b7aa7d4c89b0f3be0"
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "1c3806c2dfe17cc6ea4da6e04c1746be885ad90bdb00fcd6326e7d92b2d1b97f"
+      "sha256": "fcf2fdc7e7120c824256996d8e28aea901851bb0eb421ea00ab19928b30f5708"
     },
     {
       "path": "tests/database/r34-staging-plan.test.mjs",
@@ -1917,6 +1917,30 @@
     {
       "path": "docs/production-readiness/evidence/r6-dependency-builds-2026-12-16.json",
       "sha256": "b450178f1c138cbd24ffcebb9591b4fd886e2f94c081ce9fbc968547167929bc"
+    },
+    {
+      "path": "tests/database/r3-final-review.mjs",
+      "sha256": "08ed7159407c21b1aaa1180d0a93e69eb87e7629ba45d6db3883bcb69c2b79ec"
+    },
+    {
+      "path": "tests/database/r3-final-review.test.mjs",
+      "sha256": "561237018defdc99fce5e4dd95fdc628fb8ce638a17e423fa0bdb70ea242faa7"
+    },
+    {
+      "path": "tests/database/pr211-materialize-transactions.mjs",
+      "sha256": "b12e28e1ba1cd47ad57ecbaf7026702380ed932ae585d83b674483578245f494"
+    },
+    {
+      "path": "tests/database/r3-ordered-review.mjs",
+      "sha256": "63d3e48526e9adfaebf277e57851ff632bb5014c194fe2812ffb3bc100dcfdb6"
+    },
+    {
+      "path": "tests/database/r3-ordered-review.test.mjs",
+      "sha256": "73f3265dfab872db4b27583dc0c2a9741225bea0376e9bace44d1cd624323379"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r3-staging-observation-2026-12-16.json",
+      "sha256": "f82d287231a97c1fa9d1999cf7bc9bb6a6b66eee2a6f3c3273d804c5c566f39c"
     }
   ],
   "batch": {
@@ -2519,16 +2543,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "41fd3c692fc029ebea9bba14e6c6f4d15aaa78d4",
+    "checked_against_source": "47e40c974ceef89fc31ccf1acb1ef215ed2d25ad",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 478,
-    "corrected_entries": 0,
-    "added_entries": 1,
+    "declared_entries_checked": 484,
+    "corrected_entries": 5,
+    "added_entries": 6,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R6 dependency corrections and R3 repackaging. Website dependencies only. No hosted changes.",
+    "scope": "R3 pre-freeze observation and ordered transaction copies. No hosted writes or release approval.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

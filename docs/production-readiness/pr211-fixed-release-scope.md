@@ -1,6 +1,6 @@
 # PR #211 — Fixed Production Release Scope
 
-**December 16 — R3 staging readiness.** [Review checklist](proposals/pr211-release-review.md#staging-readiness-review-on-december-16) records the successful candidate replay, both recovery proofs, rollback site identities, backup integrity and assigned responsibilities. The protected observation, actual freeze checks and hosted rollout remain separate. No additional release scope.
+**December 16 — R3 staging readiness.** [Review checklist](proposals/pr211-release-review.md#staging-readiness-review-on-december-16) records the successful candidate replay, both recovery proofs, rollback site identities, backup integrity and assigned responsibilities. All five [protected observation groups](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49843389605) passed. The [ordered transaction package](proposals/pr211-release-review.md#ordered-transaction-review) includes ledger writes for all 83 steps. The actual freeze and hosted rollout remain open. No additional release scope.
 
 **December 16 — R6 dependency fixes and R3 package refresh.** [Five high and critical findings cleared locally](proposals/pr211-release-review.md#dependency-refresh-on-december-16). Both staging profiles rebuilt and the staging package was regenerated without changing the worker or SQL. Confirm CI, target checks and recovery freshness before R4. No release authority is implied.
 

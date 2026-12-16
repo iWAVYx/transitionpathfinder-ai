@@ -23,6 +23,7 @@
   "project": "qgrertkqbwanerqqemph",
   "hosted_authorized": false,
   "ready_for_cutover": false,
+  "transaction_sha256": "a403e104260f3ede402222c5d415b058460649f7e14d66dd399515ee600d54cd",
   "staging_manifest_sha256": "64865234f2aea75c05fbfd2ac04fe2e75576c76ce38780cdd87fa30b5467dfe9",
   "previous_manifest_sha256": "49d8c9fa74247877ce049bed5f209c63ac016569b5a5e519db69cf58281a78c9",
   "profile_sha256": "e3a50f17d2209b28df0e528823d21f65cc8ba2b185a822cce962196df682dc75",
@@ -74,6 +75,22 @@
   ],
   "checks": [
     {
+      "path": "tests/database/pr211-materialize-transactions.mjs",
+      "sha256": "b12e28e1ba1cd47ad57ecbaf7026702380ed932ae585d83b674483578245f494"
+    },
+    {
+      "path": "tests/database/r3-ordered-review.mjs",
+      "sha256": "63d3e48526e9adfaebf277e57851ff632bb5014c194fe2812ffb3bc100dcfdb6"
+    },
+    {
+      "path": "tests/database/r3-final-review.mjs",
+      "sha256": "08ed7159407c21b1aaa1180d0a93e69eb87e7629ba45d6db3883bcb69c2b79ec"
+    },
+    {
+      "path": ".github/workflows/pr211-staging-review.yml",
+      "sha256": "b159d906f60ce5a301edf8153202e004b660a89b655a6c1aa6a015537817c261"
+    },
+    {
       "path": "docs/production-readiness/evidence/r34-storage-permissions-2026-12-16.json",
       "sha256": "6665f8f303a55241e225cd3a0d8c97a9f92a468b610e0e0a96ad96d11c05ef52"
     },
@@ -87,7 +104,7 @@
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
-      "sha256": "a6440e81ae118b537a5aa02a947995c8a6bc3264a37f9c0d7c043185a3e3100b"
+      "sha256": "94906905c8a19beabf22961b139fec89455a5d5c9aa4f3ef14f8a6784cf448ec"
     },
     {
       "path": "tests/database/r34-role-inspection.sql",
@@ -103,7 +120,7 @@
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
-      "sha256": "1c3806c2dfe17cc6ea4da6e04c1746be885ad90bdb00fcd6326e7d92b2d1b97f"
+      "sha256": "fcf2fdc7e7120c824256996d8e28aea901851bb0eb421ea00ab19928b30f5708"
     },
     {
       "path": "tests/database/r34-staging-receipt.sql",

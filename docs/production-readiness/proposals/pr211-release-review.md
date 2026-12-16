@@ -9,8 +9,25 @@ December 16, 2026 • Fixed gate R3 • Offline candidate only
 - [x] **4.1 and 4.6** Verified [118c0260](https://github.com/iWAVYx/transitionpathfinder-ai/commit/118c0260fd3ad8370eb830ff518385ea01a0dacc) with 86 successful checks and seven skips. The [full disposable replay](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831784995) and [both recovery proofs](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831764385) passed. Both manifests matched their expected hashes, all 83 entries, 293 ledger rows, 347 routines and both restore points. The staging rehearsal reproduced the delegated Storage result.
 - [x] **4.3** Both stable sites still match the earlier 1,190-file rollback baseline, with sandbox payments and isolation passing. Neither serves the candidate. Reviewed the protected staging setting names and required reviewer policy. The Cloudflare workflow writes CRON_WEBHOOK_SECRET and CLOUDMERSIVE_API_KEY before application deployment. Include both in a future scoped authorization. Names do not establish valid values.
 - [x] **4.5** Recorded owner, backup, assisted operations and review responsibilities privately outside Git. Rechecked Mac file permissions, recipient, authenticated archive and ciphertext hashes, archive header and zero transfer artifacts. No plaintext copy was saved.
-- [ ] **4.2** The [protected observation](../../../.github/workflows/pr211-staging-review.yml) runs one repeatable-read, read-only transaction. It compares 20 permission flags, ordered history and five known gaps, six catalog summaries, impact counts and unfinished summary work. Only pass/fail groups leave the runner. This cannot establish equality of historical statement bodies, prevent new writes or confirm external provider inactivity.
+- [x] **4.2 before the freeze** All five groups passed in [run 49843389605](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49843389605). The [read-only observation](../evidence/r3-staging-observation-2026-12-16.json) matched 20 permission flags, 210 ordered versions with five known gaps and six catalog summaries. All seven impact counts were zero. The documents, pipeline and object inventories were empty. No unfinished or locked document summaries appeared. No artifacts remained. Only pass/fail groups leave the runner. This cannot establish equality of historical statement bodies, prevent new writes or confirm external provider inactivity.
 - [ ] **4.4 and 4.5** Before entry 1, obtain separate approval for the pause and hosted actions. Confirm writer, schedule, queue and external provider status. Capture independent frozen receipts. Verify changes since capture and refresh the recovery point if changes cannot be excluded. Any new object requires separate file recovery coverage. No automatic resume.
+
+### Ordered Transaction Review
+
+- [x] **4.4 offline preparation** The ordinary staging procedure and disposable replay now use one [transaction builder](../../../tests/database/pr211-materialize-transactions.mjs). Every transaction saves the exact original staging SQL in the migration ledger before committing. A duplicate ledger version must roll back the change. The original website, worker and 83 source entries are unchanged.
+- [ ] **4.6** Compare the new PostgreSQL 17.6 recovery proof's transaction digest to the [staging plan](r34-staging-plan.json). Require the separate canonical proof as well. Keep the historical runs above as prior evidence.
+
+To prepare an offline copy, run these commands from the reviewed checkout with Node 22. Substitute the private directories printed by the previous steps. These commands cannot connect to the database.
+
+```sh
+node tests/database/r2-staging-bundle.mjs
+node tests/database/r3-ordered-review.mjs prepare BUNDLE_DIRECTORY
+node tests/database/r3-ordered-review.mjs verify BUNDLE_DIRECTORY ORDER_DIRECTORY
+```
+
+The expected order digest is `bab066a6d74492fd5e8124fe5b880322246da93b94eb5ef30fdd430e10a3124e`. Compare it before use. The index binds the bundle, staging plan, session and each source and transaction checksum. The numbered copies end in `.sql.review` to keep them outside automatic migration discovery. Do not concatenate files or apply both raw and wrapped copies.
+
+After the freeze checks and separate authorization, use one ordinary postgres session context per reviewed entry. Check the before receipt at the index's before count, run the read-only extraction review before entry 35, and keep entry 36 intact. Only after a successful comparison may the corresponding transaction run. Check the after receipt at the index's after count before advancing. Stop on any error or lost response and reconcile independently. Never append a second ledger insert. The alternate multi-session rehearsal is separate.
 
 ## Dependency Refresh on December 16
 
@@ -132,7 +149,7 @@ The cold backups contain the disposable database cluster before and after instal
 | 4.1 Chain | Pinned all 225 canonical files and the replay order of 41 original and 30 separate draft inputs. Matched each of the 30 digests to its own stage proof. Replayed all 83 versioned changes from the reconstructed baseline. | Confirm target ledger under 4.2 before use. |
 | 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Checked the installed effects of missing history and matched all six measured staging summaries. | Review remaining historical limitations and refresh preflight under the freeze. |
 | 4.3 Identities | Captured the 1,283-file website fingerprint, four worker sources, five build/configuration inputs and 347 installed routine signatures with definitions hashed and role execution flags. | Freeze final built artifacts, runtime settings and target-specific grants after any remaining code or dependency changes. |
-| 4.4 Cutover | Documented the ordered actions and stopping conditions below. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
+| 4.4 Cutover | Prepared 83 ordered transaction copies with ledger writes, receipt boundaries and the preflight at entry 35. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
 | 4.5 Recovery | Restored both disposable snapshots, verified three transaction rollbacks and completed the independent staging checkpoint. | Staging restore, verified Mac copy and transfer cleanup complete. Responsibilities recorded privately. Confirm checkpoint freshness at the freeze. |
 | 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 36 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
 

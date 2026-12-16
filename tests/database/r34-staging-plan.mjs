@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {readFileSync} from "node:fs";
 import {source, read, sha, lock} from "./pr211-versioned-package.mjs";
+import {transactionDigest} from "./pr211-materialize-transactions.mjs";
 import {beforeDependencyPatch,stagingRows, profilePath} from "./r3-staging-profile.mjs";
 
 const evidence = JSON.parse(read("docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json"));
@@ -20,7 +21,8 @@ const permissionPath="docs/production-readiness/evidence/r34-storage-permissions
 const restorePath="docs/production-readiness/evidence/r34-managed-restore-2026-12-16.json";
 const permissions=JSON.parse(read(permissionPath));
 const restored=JSON.parse(read(restorePath));
-const checks = [permissionPath,restorePath,proofPath,"tests/database/run-pr211-offline-recovery.mjs","tests/database/r34-role-inspection.sql",
+const checks = ["tests/database/pr211-materialize-transactions.mjs","tests/database/r3-ordered-review.mjs",
+  "tests/database/r3-final-review.mjs",".github/workflows/pr211-staging-review.yml",permissionPath,restorePath,proofPath,"tests/database/run-pr211-offline-recovery.mjs","tests/database/r34-role-inspection.sql",
   ".github/workflows/pr211-staging-roles.yml","tests/database/r34-worker-review.lock","tests/database/r34-staging-plan.mjs","tests/database/r34-staging-receipt.sql","tests/database/r3-staging-catalog.sql",
   "tests/database/r3-staging-routines.sql",".github/workflows/deploy-staging.yml",
   "tests/database/r2-website-preflight.mjs","tests/database/r2-staging-bundle.mjs"];
@@ -65,7 +67,7 @@ export function plan() {
     single_role_review:{permission_run:permissions.run,restore_run:49817032456,executor:"postgres",first:1,last:83,owner_tables:comparison.ownerTables,
       owner_functions:comparison.ownerFunctions,routine_digest:comparison.reference_sha256,hosted_authorized:false},
     project, hosted_authorized:false, ready_for_cutover:false,
-    staging_manifest_sha256:stagedHash,previous_manifest_sha256:historicalHash,
+    transaction_sha256:transactionDigest(rows), staging_manifest_sha256:stagedHash,previous_manifest_sha256:historicalHash,
     profile_sha256:sha(read(profilePath)), website:source.website,
     worker:source.worker, configuration:source.configuration,
     checks:checks.map(path=>({path,sha256:sha(read(path))})),
