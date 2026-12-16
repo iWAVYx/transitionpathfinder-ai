@@ -58,6 +58,58 @@ function backup(tag){
   assert.deepEqual(capture(service),before);
   return before;
 }
+const routineSQL="SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;";
+
+// Only run on the network-isolated, disposable restore of the original prefix.
+// Keep the normal rehearsal and its ownership reference intact.
+let singleRoleProof=null;
+function compareOrdinaryInstall(clone) {
+  assert.notEqual(clone,service);
+  const run=input=>query(clone,input,'postgres');
+  assert.equal(run("SELECT session_user,current_user,rolsuper FROM pg_roles WHERE rolname=current_user;"),"postgres|postgres|f");
+  const catalog=read('tests/database/r3-staging-catalog.sql');
+  assert.equal(query(clone,catalog),baselineForComparison);
+  for(const [i,row] of rows.entries()) {
+    console.log("Isolated postgres-only entry",i+1,row.name);
+    if(i===34)run(read('docs/production-readiness/proposals/atomic-extraction-preflight.sql'));
+    const statement=row.sql.replace(/\nCOMMIT;\s*$/,()=> '\n'+record(row.version,row.name,row.sql)+'COMMIT;\n');
+    assert.notEqual(statement,row.sql);
+    if([0,15,35,82].includes(i)){
+      const previous=capture(clone);
+      assert.throws(()=>run(statement.replace(/COMMIT;\n$/, ()=> "DO $$ BEGIN RAISE EXCEPTION 'ordinary rollback'; END $$; COMMIT;\n")),
+        e=>String(e.stderr).includes('ordinary rollback'));
+      assert.deepEqual(capture(clone),previous);
+    }
+    run(statement);
+    assert.equal(run("SELECT count(*) FROM supabase_migrations.schema_migrations;"),String(211+i));
+  }
+  const ledgerCheck="SELECT version,name,md5(statements::text) FROM supabase_migrations.schema_migrations ORDER BY version;";
+  assert.equal(run(ledgerCheck),sql(ledgerCheck));
+  assert.equal(run("SELECT paused,global_units,actor_units,student_units FROM public.document_operation_control CROSS JOIN public.document_capacity_policy;"),"t|32|4|2");
+  assert.equal(query(clone,catalog),sql(catalog));
+  const ownerTables=['document_operation_control','document_operation_control_events','document_operation_leases'];
+  const ownerFunctions=['begin_document_operation','finish_document_operation','inspect_document_operation_drain','set_document_operation_pause'];
+  const tableSQL="SELECT relname,pg_get_userbyid(relowner),relrowsecurity,relforcerowsecurity FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind IN ('r','p') ORDER BY relname;";
+  const original=sql(tableSQL).split('\n');
+  assert.equal(original.filter(x=>ownerTables.includes(x.split('|')[0])&&x.endsWith('|supabase_admin|t|f')).length,3);
+  assert.deepEqual(query(clone,tableSQL).split('\n'),original.map(x=>ownerTables.includes(x.split('|')[0])?x.replace('|supabase_admin|','|postgres|'):x));
+  const routines=JSON.parse(read(source.routine_reference.path));
+  let changed=0;
+  const ordinary=routines.map(row=>{
+    if(row.schema!=='public'||!ownerFunctions.includes(row.routine))return row;
+    assert.equal(row.owner,'supabase_admin');
+    changed++;
+    return {...row,owner:'postgres'};
+  });
+  assert.equal(changed,4);
+  const actual=JSON.parse(query(clone,routineSQL)).map(({definition,...row})=>({...row,sha256:sha(definition.replaceAll('\r\n','\n'))}));
+  assert.deepEqual(actual,ordinary);
+  singleRoleProof={entries:rows.length,session:'postgres',superuser:false,ledger:293,rollback:[1,16,36,83],
+    ownerTables,ownerFunctions,reference_sha256:sha(JSON.stringify(actual)),catalog:query(clone,catalog).split('\n')};
+  console.log("Ordinary comparison passed",JSON.stringify(singleRoleProof));
+}
+let baselineForComparison;
+
 function restore(tag,expected) {
   console.log('Restoring',tag);
   const clone=docker(['create','--network','none','-e','POSTGRES_PASSWORD=postgres',
@@ -77,6 +129,7 @@ function restore(tag,expected) {
     writeFileSync(dir+'/object',readFileSync(dir+'/'+tag+'.object'));
     assert.equal(digest,sha(readFileSync(dir+'/object')));
     assert.equal(query(clone,"SELECT to_regclass('public.document_operation_control') IS NULL;"),tag==='before'?'t':'f');
+    if(staging && tag==='before')compareOrdinaryInstall(clone);
   } finally { docker(['rm','-fv',clone]); }
 }
 const literal=s=>"'"+s.replaceAll("'","''")+"'";
@@ -119,6 +172,7 @@ try {
       END $fixture$;`);
   }
   const baseline=sql(read('tests/database/r3-staging-catalog.sql'));
+  baselineForComparison=baseline;
   assert.equal(baseline.split('\n').length,6);
   const functions=sql(read('tests/database/r3-staging-routines.sql')).split('\n');
   const server=sql('SHOW server_version_num;');
@@ -144,7 +198,7 @@ try {
     .map(f=>f.version+'|'+f.name+'|'+createHash('md5').update(f.sql).digest('hex')));
   assert.equal(sql('SELECT paused,global_units,actor_units,student_units FROM public.document_operation_control CROSS JOIN public.document_capacity_policy;'),'t|32|4|2');
   const routines=JSON.parse(read(source.routine_reference.path));
-  const installed=JSON.parse(sql("SET search_path=pg_catalog; SELECT json_agg(x) FROM (SELECT n.nspname AS schema,p.proname AS routine,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS definer,p.provolatile AS volatility,has_function_privilege('anon',p.oid,'EXECUTE') AS anon,has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','storage') AND p.prokind IN ('f','p') ORDER BY 1,2,3) x;"));
+  const installed=JSON.parse(sql(routineSQL));
   assert.deepEqual(installed.map(({definition,...entry})=>({...entry,sha256:sha(staging?definition.replaceAll('\r\n','\n'):definition)})),routines);
   marker(service);
   const after=backup('after');
@@ -154,7 +208,7 @@ try {
   writeFileSync(dir+'/object','lost');
   restore('after',after);
   restore('before',before);
-  writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({source_commit:env.GITHUB_SHA,
+  writeFileSync('/tmp/pr211-offline-proof.json',JSON.stringify({singleRoleProof,source_commit:env.GITHUB_SHA,
     staging_profile:staging,effective_manifest_sha256:sha(read(packageDir+'/review.json')),server,baseline_catalog:baseline.split('\n'),package_sha256:sha(read(lockPath)),image,canonical_prefix:210,versioned_entries:83,ledger_verified:293,
     routines:routines.length,rollback_entries:[1,36,83],restored_clusters:['after','before'],
     database_scopes:['public','auth','storage','supabase_migrations','r3_fixture'],role_metadata_verified:true,
