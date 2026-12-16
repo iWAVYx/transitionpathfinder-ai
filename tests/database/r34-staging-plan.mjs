@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {pathToFileURL} from "node:url";
 import {readFileSync} from "node:fs";
 import {source, read, sha, lock} from "./pr211-versioned-package.mjs";
-import {stagingRows, profilePath} from "./r3-staging-profile.mjs";
+import {beforeDependencyPatch,stagingRows, profilePath} from "./r3-staging-profile.mjs";
 
 const evidence = JSON.parse(read("docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json"));
 const rows = stagingRows();
@@ -28,7 +28,9 @@ const checks = [permissionPath,restorePath,proofPath,"tests/database/run-pr211-o
 export function plan() {
   const proof=JSON.parse(read(proofPath));
   const stagedHash=sha(JSON.stringify(lock(rows),null,2)+"\n");
-  assert.equal(proof.staging_manifest_sha256,stagedHash);
+  const priorLock={...lock(rows),candidate_sha256:sha(JSON.stringify(beforeDependencyPatch(source)))};
+  const historicalHash=sha(JSON.stringify(priorLock,null,2)+"\n");
+  assert.equal(proof.staging_manifest_sha256,historicalHash);
   assert.equal(proof.hosted_authorized,false);
   const comparison=proof.comparison;
   assert.deepEqual([comparison.entries,comparison.ledger,comparison.session,comparison.superuser],[83,293,"postgres",false]);
@@ -46,7 +48,7 @@ export function plan() {
   assert.equal(Object.keys(permissions.flags).length,20);
   for(const [key,value] of Object.entries(permissions.flags))
     assert.equal(value,!["storage_policy_owner","admin_session"].includes(key));
-  assert.equal(restored.effective_manifest_sha256,stagedHash);
+  assert.equal(restored.effective_manifest_sha256,historicalHash);
   assert.equal(restored.server,evidence.server);
   assert.deepEqual(restored.baseline_catalog,evidence.observed_catalog);
   assert.deepEqual(restored.singleRoleProof,{...comparison,managedOwner:true,versionVisible:false,
@@ -63,7 +65,7 @@ export function plan() {
     single_role_review:{permission_run:permissions.run,restore_run:49817032456,executor:"postgres",first:1,last:83,owner_tables:comparison.ownerTables,
       owner_functions:comparison.ownerFunctions,routine_digest:comparison.reference_sha256,hosted_authorized:false},
     project, hosted_authorized:false, ready_for_cutover:false,
-    staging_manifest_sha256:sha(JSON.stringify(lock(rows),null,2)+"\n"),
+    staging_manifest_sha256:stagedHash,previous_manifest_sha256:historicalHash,
     profile_sha256:sha(read(profilePath)), website:source.website,
     worker:source.worker, configuration:source.configuration,
     checks:checks.map(path=>({path,sha256:sha(read(path))})),

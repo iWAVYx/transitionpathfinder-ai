@@ -8,7 +8,7 @@
   "website": {
     "schema": "transitionforward-runtime-source-v1",
     "algorithm": "sha256",
-    "fingerprint": "e6c78efce7d2dfbd889b1349f884c010ea5bf5988f9fa040d94046f8c842f87b",
+    "fingerprint": "8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7",
     "fileCount": 1283
   },
   "worker": [
@@ -44,11 +44,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "1f296f5127aefac2ed5b0452cebd63b5b77bd9efb1ba6198807a82e61cad9f84"
+      "sha256": "f2336421d1f066560870e4d556709bf2614174f59edbd6e9d2b6972ec595787a"
     },
     {
       "path": "bun.lock",
-      "sha256": "9179966d8704e193d644cbc177d473d72a87bdedb442c259d68ef03d57dfb3e9"
+      "sha256": "dfa42e2153e5a873ed01e57e35d3eb9818494dc37325454221584d6d67644776"
     }
   ],
   "rehearsal": {

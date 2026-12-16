@@ -4,6 +4,12 @@ December 15, 2026 • Fixed gate R3 • Offline candidate only
 
 [Candidate manifest](pr211-release-candidate.json) · [Routine reference](../evidence/pr211-routines-2026-12-15.json) · [Rehearsal](../evidence/pr211-rehearsal-2026-12-15.json) · [Disposable run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49556890343)
 
+## Dependency Refresh on December 16
+
+The [earlier audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49826604535) flagged three cross-spawn advisories and one each for DOMPurify and ws. The [new local build record](../evidence/r6-dependency-builds-2026-12-16.json) covers cross-spawn 7.1.2, DOMPurify 3.5.1 and ws 8.23.2. The 24-hour package age rule and the existing TanStack patch are unchanged. A clean frozen install and an in-place frozen install preserved both dependency files. Bun checked 1,119 packages and found zero high or critical advisories and 21 lower-severity findings.
+
+Both staging profiles built with fictional client settings. The Cloudflare packaging dry run passed. The current website fingerprint is `8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7`. Earlier rehearsal records keep their original website and package hashes. Historical comparisons reconstruct the prior three changed website inputs and verify every SQL and worker input. Use the current plan for the candidate and refresh target evidence before any installation. The local builds are for verification only.
+
 ## Coordinated Staging Review on December 16
 
 [Staging plan](r34-staging-plan.json) · [Receipt query](../../../tests/database/r34-staging-receipt.sql) · [Verifier](../../../tests/database/r34-staging-plan.mjs) · [Local build evidence](../evidence/r34-local-builds-2026-12-16.json)
@@ -46,9 +52,9 @@ Run from the repository root. Keep private files outside Git. Collect a reviewed
 
 ## Staging Source Package on December 16
 
-Run `node tests/database/r2-staging-bundle.mjs` from the repository root. It writes a private temporary review directory and verifies its website fingerprint, worker files and staging SQL against the current source. The bundle manifest SHA-256 is `4b7783213f3f6e825b6b99c6cd4398e775d073dba0bb036ef78677e52e914d80`. Configuration digests identify review inputs. The default Supabase project configuration is intentionally excluded from the worker directory. Only the isolated staging project is in scope.
+Run `node tests/database/r2-staging-bundle.mjs` from the repository root. It writes a private temporary review directory and verifies its website fingerprint, worker files and staging SQL against the current source. The bundle manifest SHA-256 is `f10607de4860ab116ed60519bfbe4304eb2f671d76e97131954d2d4aa50bc6f6`. Configuration digests identify review inputs. The default Supabase project configuration is intentionally excluded from the worker directory. Only the isolated staging project is in scope.
 
-This is a source package. Final build identities, external runtime dependencies, target settings, grants and hosted checks remain open. The scanner change updates the website and package digests. Worker files match the preceding R2 review. The prior SQL rehearsal remains applicable to the unchanged SQL entries. See [R2 scanner and worker checks](document-interruption-review.md#december-16-scanner-and-worker-checks).
+This is a source package. Final build identities, external runtime dependencies, target settings, grants and hosted checks remain open. The dependency patch updates the website and package digests. Worker files match the preceding R2 review. The prior SQL rehearsal remains applicable to the unchanged SQL entries. See [R2 scanner and worker checks](document-interruption-review.md#december-16-scanner-and-worker-checks).
 
 ## Staging Verification on December 15
 
@@ -128,7 +134,7 @@ From the repository root with Node 22, run `node tests/database/pr211-release-pa
 
 Run `node --test tests/database/pr211-release-package.test.mjs tests/database/pr211-impact-pglite.mjs` with the disposable PGlite 0.5.8 module available through PATHWAY_HISTORY_PGLITE_MODULE. The SQL test uses fictional tables in memory. It rejects filtered visibility, partial installation and an unfamiliar ledger. Keep the staging-prefix query scoped to the recorded staging target.
 
-The current website fingerprint starts with e6c78efc. The December 15 rehearsal used 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
+The current website fingerprint starts with 8adddb90. The December 15 rehearsal used 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
 
 ## Ordered Release Procedure for Review
 

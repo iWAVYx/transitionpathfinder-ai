@@ -1,5 +1,7 @@
 # PR #211 — Fixed Production Release Scope
 
+**December 16 — R6 dependency fixes and R3 package refresh.** [Five high and critical findings cleared locally](proposals/pr211-release-review.md#dependency-refresh-on-december-16). Both staging profiles rebuilt and the staging package was regenerated without changing the worker or SQL. Confirm CI, target checks and recovery freshness before R4. No release authority is implied.
+
 **December 16 — R3 database permissions.** [Single-account comparison](proposals/pr211-release-review.md#single-account-review) passed all 83 changes on the restored disposable database. The protected read-only check confirmed delegated Storage permissions. The disposable replay verified six policies, one trigger and the single-account post-install restore. Use the ordinary profile for staging review. Fresh freeze evidence, final package review and R4 authorization remain open.
 
 **December 16 — R3/R4 staging preparation.** [Coordinated release checks](proposals/pr211-release-review.md#coordinated-staging-review-on-december-16) passed locally for both builds, worker dependencies and all 83 ledger steps. Recheck the ordinary role at the freeze. The earlier staging release remains installed. R3 and R4 stay open.
@@ -51,7 +53,7 @@ December 5 template follow-up: six template write endpoints, complete meeting/te
 
 R2 passed four additional offline worker checks covering overlapping requests and responses that arrive after access or source changes. The [current R2 record](proposals/document-interruption-review.md) distinguishes these from live provider acceptance.
 
-R6 remains open. The [first run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49729021932) and [PR](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49729029440) builds for 5cfffbe7 stopped at the dependency audit. Reconcile the cross-spawn, DOMPurify and ws advisories and rerun the audit before final package approval.
+R6 remains open. The [first run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49729021932) and [PR](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49729029440) builds for 5cfffbe7 stopped at the dependency audit. The December 16 dependency refresh cleared these findings locally. Verify the final commit in CI.
 
 ## Fixed Blocking Checklist
 
@@ -67,7 +69,7 @@ R1 is complete in source and disposable tests. R2 and R3 are the current prepara
 
 ### R6 Build Blocker Observed December 14
 
-The [credential-free build audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49321913517) stopped before compilation on one critical and four high findings in cross-spawn 7.0.6, DOMPurify 3.4.17 and ws 8.21.0. The documentation follow-up retains the same lockfile. Resolve the affected versions and rerun the frozen install, dependency audit, build and affected tests before release. The local staging build does not clear this check.
+The [credential-free build audit](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49321913517) stopped before compilation on one critical and four high findings in cross-spawn 7.0.6, DOMPurify 3.4.17 and ws 8.21.0. See the December 16 refresh for the patched candidate. This is historical evidence. The local staging build does not clear this check.
 
 ## Capabilities That Can Wait Only With a Verified Restriction
 

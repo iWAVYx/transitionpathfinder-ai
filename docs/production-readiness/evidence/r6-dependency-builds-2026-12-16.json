@@ -1,0 +1,44 @@
+{
+  "website": {
+    "schema": "transitionforward-runtime-source-v1",
+    "algorithm": "sha256",
+    "fingerprint": "8adddb9064ac5df5b28e2dd32a61ee9843dfedd549116100ae9d1515a8e7ecd7",
+    "fileCount": 1283
+  },
+  "source_inputs": [
+    {
+      "path": "package.json",
+      "sha256": "f2336421d1f066560870e4d556709bf2614174f59edbd6e9d2b6972ec595787a"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "dfa42e2153e5a873ed01e57e35d3eb9818494dc37325454221584d6d67644776"
+    }
+  ],
+  "review_only": true,
+  "hosted_authorized": false,
+  "package_manager": "bun 1.4.5",
+  "configuration": "fictional staging public values with fresh frozen install",
+  "patched": {
+    "cross-spawn": "7.1.2",
+    "ws": "8.23.2",
+    "dompurify": "3.5.1"
+  },
+  "audit": {
+    "checked": 1119,
+    "high_or_critical": 0,
+    "below_high": 21
+  },
+  "builds": {
+    "staging": {
+      "directory": ".output",
+      "files": 1067,
+      "file_list_sha256": "b63e10d912b9d441ef4a3515bf7592d7ad02ee7997ecf39ad8507dc88b4bcb3d"
+    },
+    "dev": {
+      "directory": "dist",
+      "files": 1064,
+      "file_list_sha256": "97606049d624f3a192a810834d03601ffb1ea5ee9be24d54e8adc2d15efca289"
+    }
+  }
+}

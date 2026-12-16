@@ -37,3 +37,16 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
   if(process.argv[2]==='--print')console.log(JSON.stringify(profile(checkedRows()),null,2));
   else console.log('Verified staging profile for',stagingRows().length,'review entries.');
 }
+
+// Reconstruct only the three pre-patch website inputs for comparing historical
+// database evidence. All SQL, ordering, role and worker pins remain current.
+export function beforeDependencyPatch(candidate) {
+  const previous = {
+    "package.json":"1f296f5127aefac2ed5b0452cebd63b5b77bd9efb1ba6198807a82e61cad9f84",
+    "bun.lock":"9179966d8704e193d644cbc177d473d72a87bdedb442c259d68ef03d57dfb3e9"
+  };
+  return {...candidate,
+    website:{...candidate.website,fingerprint:"e6c78efce7d2dfbd889b1349f884c010ea5bf5988f9fa040d94046f8c842f87b"},
+    configuration:candidate.configuration.map(f=>Object.hasOwn(previous,f.path)
+      ? {...f,sha256:previous[f.path]} : f)};
+}
