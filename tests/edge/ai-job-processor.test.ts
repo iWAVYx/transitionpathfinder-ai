@@ -1,3 +1,4 @@
+import plan from "../../docs/production-readiness/proposals/document-storage-provider-probe-plan.json" with { type: "json" };
 // Real entrypoint, fully intercepted IO. Run without --allow-net; neither a
 // provider nor a hosted database/storage request is permitted by Deno.
 let url="https://fictional-staging.invalid",key="fictional-service-token";
@@ -6,10 +7,10 @@ let queueReads=0, bounded=false, mismatch="", providerFailure="", transportFault
 let handler:(req:Request)=>Promise<Response>;
 Object.defineProperty(Deno,"serve",{configurable:true,value:(fn:typeof handler)=>{handler=fn;return {};}});
 const uuid=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
-const text="Jamie Example reports progress on 4 of 5 tasks. Email jamie@example.test. Proposed weekly practice.";
+let text="Jamie Example reports progress on 4 of 5 tasks. Email jamie@example.test. Proposed weekly practice.";
 const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
-const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
-const path=`${uuid(3)}/nonce-privacy-safe-document.txt`;
+let hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("");
+let path=`${uuid(3)}/nonce-privacy-safe-document.txt`;
 type Scenario="success"|"missing-rpc"|"changed-bytes"|"revoked-after-ai"|"uncertain-commit"|"bad-model"|"retired-object"|"missing-mime"|"paused"|"missing-handoff"|"lost-atomic-claim"|"malformed-atomic-claim"|"lost-finish"|"malformed-finish"|"lost-claim"|"foreign-claim"|"foreign-actor-claim"|"foreign-student-claim"|"extra-claim-field"|"changed-source-after-claim";
 let scenario:Scenario="success",status="queued",at="",attempt=0,ai=0,reads=0,commits=0,stored:any=null,prompt="",unexpected:string[]=[];
 let claims=0,begins=0,finishes=0,files=0,operation="",operationState="none";
@@ -342,6 +343,52 @@ for (const variable of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "LOVABLE_AP
       Deno.env.set("SUPABASE_URL", fixtureURL);
       handler = previous;
       globalThis.fetch = transport;
+    }
+  });
+}
+
+// Reuse the exact proposed storage bytes only in the intercepted worker.
+// The hosted storage observation itself must never enqueue a summary.
+for (const variant of ["exact", "same-size replacement", "short", "extended", "missing", "redirected", "lost"]) {
+  isolated("offline planned sample download: " + variant, async () => {
+    const previous = {text, hash, path, fetch: globalThis.fetch};
+    const sample = plan.stage_a.payload;
+    let downloads = 0;
+    try {
+      text = sample.text;
+      hash = sample.sha256;
+      path = `${uuid(3)}/${uuid(6)}-privacy-safe-document.txt`;
+      assert(sample.utf8_bytes === 135 && new Blob([text]).size === 135 &&
+        hash === "a8f2d76ef2539b5a780da339e51d770bc7571bc338cd7b41c728112b030aa372", "Sample drift");
+      globalThis.fetch = async (input, init) => {
+        const endpoint = new URL(input instanceof Request ? input.url : String(input));
+        const response = await previous.fetch(input, init);
+        if (!endpoint.pathname.startsWith("/storage/v1/object/") ||
+            endpoint.pathname.startsWith("/storage/v1/object/info/")) return response;
+        downloads++;
+        if (variant === "lost") throw Error("PRIVATE");
+        if (variant === "missing") return new Response("PRIVATE", {status:404});
+        if (variant === "redirected") return new Response(null, {status:307});
+        if (variant === "short") return new Response(text.slice(1));
+        if (variant === "extended") return new Response(text + "!");
+        if (variant === "same-size replacement") return new Response("X" + text.slice(1));
+        return response;
+      };
+      const response = await selected();
+      if (variant === "exact") {
+        assert(response.ok && ai === 1 && commits === 1 && stored?._source?.content_sha256 === hash,
+          "Exact bytes must produce one simulated completion bound to the sample");
+        assert(prompt.includes("TransitionForward Storage Canary") && !prompt.includes(path), "Verify source");
+      } else {
+        assert(response.status === 409 && ai === 0 && commits === 0 && stored === null, "Stop before generation");
+        assert(operationState === "needs_review" && status === "needs_review", "Keep both holds");
+      }
+      assert((await selected()).status === 409 && claims === 1 && downloads === 1, "No replay or duplicate download");
+    } finally {
+      text = previous.text;
+      hash = previous.hash;
+      path = previous.path;
+      globalThis.fetch = previous.fetch;
     }
   });
 }

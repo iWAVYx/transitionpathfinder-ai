@@ -1227,7 +1227,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "45da60b535fdeae781633f989df1d4582692758ccac0da5a96fe092e08d874ac"
+      "sha256": "0a41c1c3c21b97ca5a3bb50d9ff9888f61185db0e0940bef8decd10b7724a123"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "a03e8192995b8f5ef12304ca82684c95e9d47fd0cea971cf377124b51298a2d6"
+      "sha256": "59c1bc9703a98be2e6a4c435b1a21d77515d7029ca08ca5231777f5c4c9c1690"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1691,7 +1691,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/document-interruption-review.md",
-      "sha256": "a676cb8ba44daa32ecfdc27656e077503a68cd0f10fd869f7b14295af68ea3af"
+      "sha256": "18d287605fbdce99ae3d52fc0412c25f29024439b9002f656ca5616568a59098"
     },
     {
       "path": "docs/production-readiness/evidence/document-staging-inventory-2026-12-15.json",
@@ -1835,7 +1835,15 @@
     },
     {
       "path": "tests/edge/ai-job-processor.test.ts",
-      "sha256": "184254358d4ffb75d5c0b828050bc4d68e1e811e63e08fc31bd324272b24a0cd"
+      "sha256": "ab27c4347e2d19c07d8fef3e93520b98a363b3520e5689fcdcedcd14e9ae9fa4"
+    },
+    {
+      "path": "tests/database/r2-website-preflight.mjs",
+      "sha256": "7c2a86d9aab62cce10b939563dd81d2b7600063cc3027eea74df4528ca615080"
+    },
+    {
+      "path": "tests/database/r2-website-preflight.test.mjs",
+      "sha256": "7e6945304aa341e7c127c1081521ff04ce89e6f825c240f4faadc6aab2fd8c52"
     }
   ],
   "adapter_contract": {
@@ -2742,16 +2750,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "f291f185bbf18a368667db7dafbc4b5174322983",
+    "checked_against_source": "cedeba347bbaf5cb638aba454100398aa8d26500",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 458,
+    "declared_entries_checked": 460,
     "corrected_entries": 0,
-    "added_entries": 0,
+    "added_entries": 2,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R2 worker, scanner and isolated source bundle. One synthetic request returned a null threat list. Corrected scanner and worker have offline verification only.",
+    "scope": "R2 worker, scanner and isolated source bundle. Direct clean scanner check passed. Worker and storage remain offline only. Both websites serve the earlier release.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },
