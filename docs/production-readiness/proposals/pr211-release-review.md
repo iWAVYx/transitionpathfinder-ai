@@ -1,8 +1,16 @@
 # PR #211 Release Package Review
 
-December 15, 2026 • Fixed gate R3 • Offline candidate only
+December 16, 2026 • Fixed gate R3 • Offline candidate only
 
 [Candidate manifest](pr211-release-candidate.json) · [Routine reference](../evidence/pr211-routines-2026-12-15.json) · [Rehearsal](../evidence/pr211-rehearsal-2026-12-15.json) · [Disposable run](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49556890343)
+
+## Staging Readiness Review on December 16
+
+- [x] **4.1 and 4.6** Verified [118c0260](https://github.com/iWAVYx/transitionpathfinder-ai/commit/118c0260fd3ad8370eb830ff518385ea01a0dacc) with 86 successful checks and seven skips. The [full disposable replay](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831784995) and [both recovery proofs](https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49831764385) passed. Both manifests matched their expected hashes, all 83 entries, 293 ledger rows, 347 routines and both restore points. The staging rehearsal reproduced the delegated Storage result.
+- [x] **4.3** Both stable sites still match the earlier 1,190-file rollback baseline, with sandbox payments and isolation passing. Neither serves the candidate. Reviewed the protected staging setting names and required reviewer policy. The Cloudflare workflow writes CRON_WEBHOOK_SECRET and CLOUDMERSIVE_API_KEY before application deployment. Include both in a future scoped authorization. Names do not establish valid values.
+- [x] **4.5** Recorded owner, backup, assisted operations and review responsibilities privately outside Git. Rechecked Mac file permissions, recipient, authenticated archive and ciphertext hashes, archive header and zero transfer artifacts. No plaintext copy was saved.
+- [ ] **4.2** The [protected observation](../../../.github/workflows/pr211-staging-review.yml) runs one repeatable-read, read-only transaction. It compares 20 permission flags, ordered history and five known gaps, six catalog summaries, impact counts and unfinished summary work. Only pass/fail groups leave the runner. This cannot establish equality of historical statement bodies, prevent new writes or confirm external provider inactivity.
+- [ ] **4.4 and 4.5** Before entry 1, obtain separate approval for the pause and hosted actions. Confirm writer, schedule, queue and external provider status. Capture independent frozen receipts. Verify changes since capture and refresh the recovery point if changes cannot be excluded. Any new object requires separate file recovery coverage. No automatic resume.
 
 ## Dependency Refresh on December 16
 
@@ -125,7 +133,7 @@ The cold backups contain the disposable database cluster before and after instal
 | 4.2 Preflight | Matched the recorded staging prefix of 210 version IDs. Checked the installed effects of missing history and matched all six measured staging summaries. | Review remaining historical limitations and refresh preflight under the freeze. |
 | 4.3 Identities | Captured the 1,283-file website fingerprint, four worker sources, five build/configuration inputs and 347 installed routine signatures with definitions hashed and role execution flags. | Freeze final built artifacts, runtime settings and target-specific grants after any remaining code or dependency changes. |
 | 4.4 Cutover | Documented the ordered actions and stopping conditions below. | Rehearse with final ledger and release artifacts, including external writer and provider controls from R2. |
-| 4.5 Recovery | Restored both disposable snapshots, verified three transaction rollbacks and completed the independent staging checkpoint. | Staging restore, verified Mac copy and transfer cleanup complete. Confirm named operators and checkpoint freshness at the freeze. |
+| 4.5 Recovery | Restored both disposable snapshots, verified three transaction rollbacks and completed the independent staging checkpoint. | Staging restore, verified Mac copy and transfer cleanup complete. Responsibilities recorded privately. Confirm checkpoint freshness at the freeze. |
 | 4.6 Verification | Combined disposable replay passed. Final suites passed 278 composed checks and 14 writer checks. All 36 offline package, impact and file checks passed. All 293 reconstructed ledger entries matched. | Obtain review of target-specific evidence and any replacement artifacts before hosted use. |
 
 ## Verify Locally

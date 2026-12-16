@@ -1,0 +1,43 @@
+name: PR211 staging readiness observation
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths: ["tests/database/r3-review-request.txt"]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Request one read-only PR211 staging review' && github.run_attempt == 1
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify certificate and PostgreSQL client
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o ca.crt
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  ca.crt" | sha256sum -c -
+          docker pull supabase/postgres:17.6.1.011
+          test "$(docker image inspect --format '{{.Id}}' supabase/postgres:17.6.1.011)" = sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39
+      - name: Check source package and prepare exact read-only query
+        run: |
+          set -euo pipefail
+          node tests/database/r3-final-review.mjs sql > "$RUNNER_TEMP/review.sql"
+          echo "2480b9b48b07234919cdef1c27cc4de5e5a964e476d5bc8ca40b7e35bfa44cfe  $RUNNER_TEMP/review.sql" | sha256sum -c -
+      - name: Compare staging observations without retaining receipts
+        env:
+          PGPASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$PGPASSWORD"
+          docker run --rm -i -v "$RUNNER_TEMP/ca.crt:/ca.crt:ro" -e PGPASSWORD \
+            -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/ca.crt -e PGCONNECT_TIMEOUT=15 \
+            -e PGHOST=aws-0-ca-central-1.pooler.supabase.com -e PGPORT=5432 \
+            -e PGUSER=postgres.qgrertkqbwanerqqemph -e PGDATABASE=postgres \
+            --entrypoint psql sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39 \
+            -XqAt -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/review.sql" 2>/dev/null | \
+            env -u PGPASSWORD node tests/database/r3-final-review.mjs compare
