@@ -1,0 +1,192 @@
+{
+  "project": "qgrertkqbwanerqqemph",
+  "hosted_authorized": false,
+  "ready_for_cutover": false,
+  "staging_manifest_sha256": "49d8c9fa74247877ce049bed5f209c63ac016569b5a5e519db69cf58281a78c9",
+  "profile_sha256": "44b6ff381f5b8d436e987f0772926a5fce16d67128f76b504dc760f1e27fbe7e",
+  "website": {
+    "schema": "transitionforward-runtime-source-v1",
+    "algorithm": "sha256",
+    "fingerprint": "e6c78efce7d2dfbd889b1349f884c010ea5bf5988f9fa040d94046f8c842f87b",
+    "fileCount": 1283
+  },
+  "worker": [
+    {
+      "path": "supabase/functions/ai-job-processor/document-operation-admission.ts",
+      "sha256": "cae67e2a0f15ae03dc1710f9863aa087c11923d0af90f37b0c193b6fc21deca7"
+    },
+    {
+      "path": "supabase/functions/ai-job-processor/index.ts",
+      "sha256": "76b082c241342cd45c6d70561a1d884c40cd9b97ff4fcf5a35aa810fb8c2a307"
+    },
+    {
+      "path": "supabase/functions/ai-job-processor/sensitive-text-redaction.ts",
+      "sha256": "e491c0db74f00433269e42dba3905ce346b0588b961f6987d31bb70d9a15adbf"
+    },
+    {
+      "path": "supabase/functions/ai-job-processor/verified-document-summary.ts",
+      "sha256": "bf13240b34d042ad3c3ceff22412f07411e2ba4c4986731a651f14be92717a7a"
+    }
+  ],
+  "configuration": [
+    {
+      "path": "vite.config.ts",
+      "sha256": "5cf30a3ab960f6281c6609598be6e731314e6409c1f5b156c4fa206b672159a4"
+    },
+    {
+      "path": "wrangler.staging.toml",
+      "sha256": "3f772c8504a37d36d35039d23d6effa8755e64f8445af9dddff978b897dfbd73"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "3ad149ee7ebf65f9ccdd1e045ad42445598c6546230efb6f18bdb648395105ec"
+    },
+    {
+      "path": "package.json",
+      "sha256": "1f296f5127aefac2ed5b0452cebd63b5b77bd9efb1ba6198807a82e61cad9f84"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "9179966d8704e193d644cbc177d473d72a87bdedb442c259d68ef03d57dfb3e9"
+    }
+  ],
+  "checks": [
+    {
+      "path": "tests/database/r34-worker-review.lock",
+      "sha256": "18fff17d5c450329ca6daa576c6fee21fd84fe3424692dcd879a638b8eba8617"
+    },
+    {
+      "path": "tests/database/r34-staging-plan.mjs",
+      "sha256": "632bbbca0435bc9c618a18280c332f28e96d42def09c2d7364a0939b647976ec"
+    },
+    {
+      "path": "tests/database/r34-staging-receipt.sql",
+      "sha256": "869db2dd4fada77d79bfb9a75d4d8e18ab1f6e7a932100f65137e38df4887286"
+    },
+    {
+      "path": "tests/database/r3-staging-catalog.sql",
+      "sha256": "3b9feb7eb170db564d6e9e8a92f38db92ce4d0c800f758849f38440c747e5a4e"
+    },
+    {
+      "path": "tests/database/r3-staging-routines.sql",
+      "sha256": "9200b62b39b241e18227a17a0da0fa7cb3bd0fcef03f5d64f2d5a40a19994221"
+    },
+    {
+      "path": ".github/workflows/deploy-staging.yml",
+      "sha256": "80e06613825e3da7ca019034e6eba2fcb182f745114b6081deac7d65d204f681"
+    },
+    {
+      "path": "tests/database/r2-website-preflight.mjs",
+      "sha256": "7c2a86d9aab62cce10b939563dd81d2b7600063cc3027eea74df4528ca615080"
+    },
+    {
+      "path": "tests/database/r2-staging-bundle.mjs",
+      "sha256": "c446f824ebb02e0d3c2a9f698605f67a46249bf4702341c69d411b31a8532312"
+    }
+  ],
+  "inspections": [
+    {
+      "path": "tests/database/pr211-impact-preflight.sql",
+      "sha256": "758098477a631e3cceedc77c0c817fae87a30f363d796b1e6d02542374fc13f6"
+    },
+    {
+      "path": "tests/database/document-preinstall-inventory.sql",
+      "sha256": "6ba1499312ce41857edb5df9927d19dd3b63c5faff68bfc689c0ce485eeb8549"
+    },
+    {
+      "path": "docs/production-readiness/proposals/document-upload-chain-preflight.sql",
+      "sha256": "4319cbb34743055fbe0a57bb4d3626518922a563f74e80c18ac3795cf1601aca"
+    },
+    {
+      "path": "docs/production-readiness/proposals/document-reference-catalog.sql",
+      "sha256": "613219db36880d8226193fc5af3c93738fee9796c3ecc124f003fa132b9dc233"
+    },
+    {
+      "path": "docs/production-readiness/proposals/atomic-extraction-preflight.sql",
+      "sha256": "a4f51971766a8266a09da5124a4cfb628505937701a7a3e7b980ef5ca8d1c8c4"
+    },
+    {
+      "path": "docs/production-readiness/proposals/document-pause-drain-inventory.sql",
+      "sha256": "72f10bbbd1760fc55165e1195ca305131fb77281df2865f59b16d4271dcc8a2a"
+    },
+    {
+      "path": "docs/production-readiness/proposals/document-text-completion-drain-inventory.sql",
+      "sha256": "4cca38a575a9a8ee3f133f4c89bb487d97c367cec66e89bba9dd5034580c39ce"
+    }
+  ],
+  "routine_reference": {
+    "path": "docs/production-readiness/evidence/pr211-routines-2026-12-15.json",
+    "sha256": "dff3c7b12295337682f94f2e8b091cb7a618257208afae20235ad082cdaa1071"
+  },
+  "rollback": {
+    "website": "c95a008f5ae678a66311b906fffd8983ca790f9fb6738c24daa60f4a906ae5c8",
+    "worker": "absent"
+  },
+  "prefix": 210,
+  "final": 293,
+  "extraction_preflight_before": 35,
+  "atomic_apply": 36,
+  "transitions": [
+    {
+      "first": 1,
+      "last": 15,
+      "executor": "postgres"
+    },
+    {
+      "first": 16,
+      "last": 16,
+      "executor": "supabase_admin"
+    },
+    {
+      "first": 17,
+      "last": 23,
+      "executor": "postgres"
+    },
+    {
+      "first": 24,
+      "last": 24,
+      "executor": "admin_as_postgres"
+    },
+    {
+      "first": 25,
+      "last": 27,
+      "executor": "postgres"
+    },
+    {
+      "first": 28,
+      "last": 30,
+      "executor": "admin_as_postgres"
+    },
+    {
+      "first": 31,
+      "last": 31,
+      "executor": "postgres"
+    },
+    {
+      "first": 32,
+      "last": 35,
+      "executor": "admin_as_postgres"
+    },
+    {
+      "first": 36,
+      "last": 38,
+      "executor": "postgres"
+    },
+    {
+      "first": 39,
+      "last": 54,
+      "executor": "admin_as_postgres"
+    },
+    {
+      "first": 55,
+      "last": 83,
+      "executor": "postgres"
+    }
+  ],
+  "paused": true,
+  "limits": [
+    32,
+    4,
+    2
+  ]
+}

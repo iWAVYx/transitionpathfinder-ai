@@ -1,5 +1,7 @@
 # TransitionForward — Readiness Roadmap
 
+**December 16 — R3/R4 staging preparation.** [Coordinated release checks](production-readiness/proposals/pr211-release-review.md#coordinated-staging-review-on-december-16) passed locally for both builds, worker dependencies and all 83 ledger steps. Confirm hosted execution roles before any write. The earlier staging release remains installed. R3 and R4 stay open.
+
 **December 16 — R2 scanner and worker review.** [Completed checks and remaining actions](production-readiness/proposals/document-interruption-review.md#december-16-scanner-and-worker-checks) cover the verified staging source package, single-job selection and intercepted provider outcomes. The corrected direct scanner check passed on one fictional request with all 12 flags clear. All 73 intercepted worker cases and 13 website preflight tests passed. Both isolated sites still serve the earlier release. R2 remains open for deployed scanner and worker configuration, external activity reconciliation and hosted storage and recovery acceptance.
 
 **December 16 — R3 4.5 staging backup verified.** The [isolated restore, Mac verification and GitHub cleanup](production-readiness/proposals/pr211-release-review.md#december-16-recovery-result) passed. Confirm the recovery team and refresh the checkpoint if staging changes before release. R2 provider checks and the final R3 package review remain open.

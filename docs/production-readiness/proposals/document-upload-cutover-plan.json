@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "0a41c1c3c21b97ca5a3bb50d9ff9888f61185db0e0940bef8decd10b7724a123"
+      "sha256": "0c96c8216247206e03f7519167bbbc3dee95610e12c24e8a529633e3d3536f4c"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1332,7 +1332,7 @@
     },
     {
       "path": "docs/READINESS_ROADMAP.md",
-      "sha256": "59c1bc9703a98be2e6a4c435b1a21d77515d7029ca08ca5231777f5c4c9c1690"
+      "sha256": "fb321265be3ca076dba8f1e68e1e9e5529e45ec66c912609e06fe467031fc78d"
     },
     {
       "path": "src/lib/meeting-templates.functions.ts",
@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "17495506fb7dda0eddcf4260c7f6eefcc8381d82540f1dc62f3a7ba4f2f374de"
+      "sha256": "561c0e88cc360611d2cdcf08f38893e203237f6427815ffddfd9ae684d6381d4"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1869,6 +1869,30 @@
     {
       "path": "tests/database/r2-website-preflight.test.mjs",
       "sha256": "7e6945304aa341e7c127c1081521ff04ce89e6f825c240f4faadc6aab2fd8c52"
+    },
+    {
+      "path": "docs/production-readiness/evidence/r34-local-builds-2026-12-16.json",
+      "sha256": "3e5623d18a943f56854b639d5b9e56184459a1500e200deb9b776166e21d0948"
+    },
+    {
+      "path": "docs/production-readiness/proposals/r34-staging-plan.json",
+      "sha256": "79320f7f5c5ac02eaac39ff9bb8d8f3d7cc6ceb1d49e47898387c7c55f5f2577"
+    },
+    {
+      "path": "tests/database/r34-staging-plan.mjs",
+      "sha256": "632bbbca0435bc9c618a18280c332f28e96d42def09c2d7364a0939b647976ec"
+    },
+    {
+      "path": "tests/database/r34-staging-plan.test.mjs",
+      "sha256": "a70a50cc66dc2693e9af1394914559176d7d58159be847ed63e536689c55942c"
+    },
+    {
+      "path": "tests/database/r34-staging-receipt.sql",
+      "sha256": "869db2dd4fada77d79bfb9a75d4d8e18ab1f6e7a932100f65137e38df4887286"
+    },
+    {
+      "path": "tests/database/r34-worker-review.lock",
+      "sha256": "18fff17d5c450329ca6daa576c6fee21fd84fe3424692dcd879a638b8eba8617"
     }
   ],
   "batch": {
@@ -2471,16 +2495,16 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "cedeba347bbaf5cb638aba454100398aa8d26500",
+    "checked_against_source": "cdbb33d42881d2e6b33f745a8d4cf50d028601ba",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 466,
+    "declared_entries_checked": 472,
     "corrected_entries": 0,
-    "added_entries": 2,
+    "added_entries": 6,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R2 worker, scanner and isolated source bundle. Direct clean scanner check passed. Worker and storage remain offline only. Both websites serve the earlier release.",
+    "scope": "R3 and R4 staging preparation. Offline package, session, receipt and build checks only. Hosted execution contexts unverified.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },
