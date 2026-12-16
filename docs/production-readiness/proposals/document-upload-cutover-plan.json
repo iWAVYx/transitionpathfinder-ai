@@ -1252,7 +1252,7 @@
     },
     {
       "path": "docs/production-readiness/pr211-fixed-release-scope.md",
-      "sha256": "0a704a2dff9b01ba826c4435293430359ef377396b8da7820b53e367e0b615af"
+      "sha256": "d4f9fc3ef3a780570e8a8baec74299ff243682f2ea278ab8fc08b9b679d095cf"
     },
     {
       "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
@@ -1716,7 +1716,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/document-interruption-review.md",
-      "sha256": "61ced94e4fcf8bebbdb10fb629132bc0df6fb3142d5b0da57a3ce30d41e4386e"
+      "sha256": "4ff4b4c541f596469d304f8f22a5c99a319c95c17deb47b5362a171d20618006"
     },
     {
       "path": "docs/production-readiness/evidence/document-staging-inventory-2026-12-15.json",
@@ -1860,7 +1860,7 @@
     },
     {
       "path": "tests/edge/ai-job-processor.test.ts",
-      "sha256": "386954d051e938e7596f7d2186ce10dc15cc274a5beb01e4ac455df0e80c11ea"
+      "sha256": "44596cd675b54de9211e413bbe4b1c57fc6e183dc035acf8aa747c4cbedf7996"
     }
   ],
   "batch": {
@@ -2463,11 +2463,11 @@
   },
   "source_manifest_reconciliation": {
     "date": "2026-12-16",
-    "checked_against_source": "c6cf109f2f347d4567a678d8c478e7c1ced53fca",
+    "checked_against_source": "039616ded3c7eede48b97626f860e2977a011f0e",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "declared_entries_checked": 464,
     "corrected_entries": 0,
-    "added_entries": 6,
+    "added_entries": 0,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,

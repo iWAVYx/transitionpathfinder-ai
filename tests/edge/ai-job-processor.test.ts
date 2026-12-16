@@ -208,3 +208,44 @@ Deno.test("targeted acceptance refuses a different backend without falling back 
     headers:{Authorization:"Bearer "+key,"X-Document-Summary-Job":uuid(1)}}));
   assert(res.status===403&&queueReads===0&&claims===0&&ai===0,"Incorrect backend");
 });
+
+// Keep the intercepted provider request open while another delivery occurs.
+// No clock sleeps and no real network access.
+for (const outcome of ["success", "revoked-after-ai", "changed-source-after-claim", "lost-response"] as const) {
+  isolated("in-flight summary resists duplicate delivery and handles " + outcome, async () => {
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const intercepted = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      const result = await intercepted(input, init);
+      const destination = input instanceof Request ? input.url : String(input);
+      if (destination === "https://ai.gateway.lovable.dev/v1/chat/completions") {
+        started.resolve();
+        await release.promise;
+        if (outcome === "lost-response") throw Error("PRIVATE provider response lost");
+      }
+      return result;
+    };
+    const original = selected();
+    try {
+      await Promise.race([started.promise, original.then(() => {throw Error("Dispatch stopped before provider");})]);
+      assert(status === "processing" && operationState === "active", "Keep work counted until the response");
+      assert((await selected()).status === 409, "Reject a second delivery during generation");
+      assert(ai === 1 && claims === 1 && finishes === 0 && commits === 0, "No additional work while pending");
+      if (outcome === "revoked-after-ai" || outcome === "changed-source-after-claim") scenario = outcome;
+      release.resolve();
+      const res = await original;
+      if (outcome === "success") {
+        assert(res.ok && status === "completed" && commits === 1 && operationState === "completed", "One settled save");
+      } else {
+        assert(res.status === 409 && status === "needs_review" && operationState === "needs_review", "Preserve uncertain work");
+        assert(commits === 0 && stored === null && !(await res.text()).includes("PRIVATE"), "No stale save or private diagnostics");
+      }
+      assert((await selected()).status === 409 && ai === 1 && claims === 1 && finishes === 1, "No re-dispatch after settlement");
+    } finally {
+      release.resolve();
+      globalThis.fetch = intercepted;
+      await original;
+    }
+  });
+}
