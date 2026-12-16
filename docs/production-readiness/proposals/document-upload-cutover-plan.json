@@ -1736,7 +1736,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-review.md",
-      "sha256": "2360dacfe15979dc622bd5158be7912dee65504c9b9d4a6649bb44a94cafed2c"
+      "sha256": "577097e001b060b0cd256a689be2be5d04569ab6815d1133f30cc21ea7cc341a"
     },
     {
       "path": "docs/production-readiness/evidence/pr211-rehearsal-2026-12-15.json",
@@ -1748,7 +1748,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-release-candidate.json",
-      "sha256": "f7702e0fb635ea4feb1a54f6ba7b7f4083461bd0dd0aa28a3ce6e6daea9c417a"
+      "sha256": "8a396b22219e15105a60888c630bd9ffae67033ee768f97c6171802186096cf5"
     },
     {
       "path": "tests/database/run-pr211-rehearsal.mjs",
@@ -1776,7 +1776,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/pr211-versioned-package.json",
-      "sha256": "744b450bda2372b9332f28139a208f757e474f1978f6190987697da4e02b70be"
+      "sha256": "7166b727bfac1f1c624c583a254b84af52b0c65aaa93cf91986bd9543b997e28"
     },
     {
       "path": "tests/database/run-pr211-offline-recovery.mjs",
@@ -1816,7 +1816,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/r3-staging-profile.json",
-      "sha256": "e3a50f17d2209b28df0e528823d21f65cc8ba2b185a822cce962196df682dc75"
+      "sha256": "82814047a59b79af7a847a6364ca174a7a3240717594509cc743b4965bd1d88f"
     },
     {
       "path": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
@@ -1876,7 +1876,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/r34-staging-plan.json",
-      "sha256": "8e5809349c96177ac5264b188494e028bfe709011d97239b7aa7d4c89b0f3be0"
+      "sha256": "891d9140150e8d13059b07b38bb30419e16d2ac1453a20ea4d96d059095f6f1e"
     },
     {
       "path": "tests/database/r34-staging-plan.mjs",
