@@ -249,3 +249,36 @@ for (const outcome of ["success", "revoked-after-ai", "changed-source-after-clai
     }
   });
 }
+
+// Exercise the three version checks surrounding actual download and generation.
+// The SDK is real, but the only responses here come from the in-memory fixture.
+for (const [stage, changes] of [
+  [1, {id: uuid(9)}], [1, {bucket_id: "other"}], [1, {name: "other.txt"}],
+  [1, {version: null}], [1, {size: 0}], [1, {is_delete_marker: true}],
+  [2, {version: "replaced"}], [2, {size: new Blob([text]).size + 1}],
+  [2, {archived_at: "2026-12-16T00:00:00Z"}], [2, {is_delete_marker: true}],
+  [3, {id: uuid(9)}], [3, {version: "replaced"}], [3, {is_delete_marker: true}],
+  [3, {content_type: "application/pdf"}], [3, {size: new Blob([text]).size + 1}],
+] as const) {
+  isolated("storage check " + stage + " rejects changed " + Object.keys(changes)[0], async () => {
+    const intercepted = globalThis.fetch;
+    let infoReads = 0, downloads = 0;
+    globalThis.fetch = async (input, init) => {
+      const res = await intercepted(input, init);
+      const endpoint = new URL(input instanceof Request ? input.url : String(input));
+      if (endpoint.pathname.startsWith("/storage/v1/object/info/")) {
+        infoReads++;
+        if (infoReads === stage) return json({ ...await res.json(), ...changes });
+      } else if (endpoint.pathname.startsWith("/storage/v1/object/")) downloads++;
+      return res;
+    };
+    try {
+      const response = await selected();
+      assert(response.status === 409 && infoReads === stage, "Refuse at first mismatch");
+      assert(downloads === (stage === 1 ? 0 : 1), "No repeat download");
+      assert(ai === (stage === 3 ? 1 : 0) && commits === 0 && stored === null, "No unauthorized dispatch or stale save");
+      assert(status === "needs_review" && operationState === "needs_review", "Preserve both holds");
+      assert((await selected()).status === 409 && claims === 1 && infoReads === stage, "No repeat claim or file request");
+    } finally { globalThis.fetch = intercepted; }
+  });
+}

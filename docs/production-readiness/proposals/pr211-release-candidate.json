@@ -8,7 +8,7 @@
   "website": {
     "schema": "transitionforward-runtime-source-v1",
     "algorithm": "sha256",
-    "fingerprint": "321fbcd4ec59dd1115323039a2a95bf1635da15a3a0bd3a6ba820d33452b2abf",
+    "fingerprint": "e6c78efce7d2dfbd889b1349f884c010ea5bf5988f9fa040d94046f8c842f87b",
     "fileCount": 1283
   },
   "worker": [

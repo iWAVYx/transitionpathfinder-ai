@@ -4,9 +4,26 @@ import {probe} from "./r2-scan-probe.mjs";
 import {readFileSync} from "node:fs";
 process.env.CLOUDMERSIVE_API_KEY="fictional";
 const original=globalThis.fetch;
+const negatives={
+  "ContainsExecutable": false,
+  "ContainsInvalidFile": false,
+  "ContainsScript": false,
+  "ContainsPasswordProtectedFile": false,
+  "ContainsRestrictedFileFormat": false,
+  "ContainsMacros": false,
+  "ContainsXmlExternalEntities": false,
+  "ContainsInsecureDeserialization": false,
+  "ContainsHtml": false,
+  "ContainsUnsafeArchive": false,
+  "ContainsOleEmbeddedObject": false,
+  "ContainsUnwantedAction": false
+};
 for(const [name,body,shape,passed] of [
   ["clean",{CleanResult:true,FoundViruses:[]},"empty",true],
   ["missing",{CleanResult:true},"absent",false],
+  ["complete null",{...negatives,CleanResult:true,FoundViruses:null},"null",true],
+  ["blocked null",{...negatives,CleanResult:true,FoundViruses:null,ContainsScript:true},"null",false],
+  ["invalid null",{...negatives,CleanResult:true,FoundViruses:null,ContainsMacros:"false"},"null",false],
   ["null",{CleanResult:true,FoundViruses:null},"null",false],
   ["blocked",{CleanResult:true,FoundViruses:[],ContainsMacros:true},"empty",false],
   ["threat",{CleanResult:false,FoundViruses:[{VirusName:"PRIVATE"}]},"nonempty",false],

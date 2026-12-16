@@ -66,10 +66,11 @@ test('Observed staging history, schema and effective package remain bound to the
   for(const r of e.rehearsals){
     const dir=materialize(r.staging_profile);
     try {
-      // Reconstruct the exact prior manifest using the previously observed worker.
-      // The earlier rehearsal covered the SQL only. No other field can change.
+      // Reconstruct the original website and worker identities for the historical
+      // SQL rehearsal. Keep all SQL entries and other metadata byte-identical.
       const oldWorker=JSON.parse(read(source.inventory.path)).undeployed_worker_files;
-      const previous={...source,worker:oldWorker};
+      const previous={...source,worker:oldWorker,website:{...source.website,
+        fingerprint:"321fbcd4ec59dd1115323039a2a95bf1635da15a3a0bd3a6ba820d33452b2abf"}};
       const manifest=JSON.parse(read(join(dir,'review.json')));
       assert.equal(manifest.candidate_sha256,sha(JSON.stringify(source)));
       const prior={...manifest,candidate_sha256:sha(JSON.stringify(previous))};

@@ -118,6 +118,16 @@ function verdictCodeFor(body: CloudmersiveResponse | undefined): ScanCode {
   if (body?.CleanResult === true && threats.length === 0 && blockedReasons.length === 0) {
     // Filtering invalid entries for display must never turn a malformed
     // provider response into a clean verdict.
+    // The advanced endpoint returned an explicit null for the clean staging
+    // fixture. Require all twelve negative signals for that representation.
+    // Missing lists, incomplete null responses and malformed arrays stay held.
+    if (!Object.hasOwn(body, "CleanResult") || !Object.hasOwn(body, "FoundViruses")) {
+      return "indeterminate";
+    }
+    if (body.FoundViruses === null) {
+      return POLICY_SIGNAL_NAMES.every(key => Object.hasOwn(body, key) && body[key] === false)
+        ? "clean" : "indeterminate";
+    }
     if (!Array.isArray(body.FoundViruses) || body.FoundViruses.length !== 0 ||
         POLICY_SIGNAL_NAMES.some(key => key in body && typeof body[key] !== "boolean")) {
       return "indeterminate";

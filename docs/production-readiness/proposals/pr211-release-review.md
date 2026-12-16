@@ -6,9 +6,9 @@ December 15, 2026 • Fixed gate R3 • Offline candidate only
 
 ## Staging Source Package on December 16
 
-Run `node tests/database/r2-staging-bundle.mjs` from the repository root. It writes a private temporary review directory and verifies its website fingerprint, worker files and staging SQL against the current source. The bundle manifest SHA-256 is `dd2cdfe3ef0658dade81c4470b92ab95e09e6a5be86794ca0ef62ff8aced650a`. Configuration digests identify review inputs. The default Supabase project configuration is intentionally excluded from the worker directory. Only the isolated staging project is in scope.
+Run `node tests/database/r2-staging-bundle.mjs` from the repository root. It writes a private temporary review directory and verifies its website fingerprint, worker files and staging SQL against the current source. The bundle manifest SHA-256 is `4b7783213f3f6e825b6b99c6cd4398e775d073dba0bb036ef78677e52e914d80`. Configuration digests identify review inputs. The default Supabase project configuration is intentionally excluded from the worker directory. Only the isolated staging project is in scope.
 
-This is a source package. Final build identities, external runtime dependencies, target settings, grants and hosted checks remain open. The worker change updates the candidate and wrapper digests. The prior SQL rehearsal remains applicable to the unchanged SQL entries. See [R2 scanner and worker checks](document-interruption-review.md#december-16-scanner-and-worker-checks).
+This is a source package. Final build identities, external runtime dependencies, target settings, grants and hosted checks remain open. The scanner change updates the website and package digests. Worker files match the preceding R2 review. The prior SQL rehearsal remains applicable to the unchanged SQL entries. See [R2 scanner and worker checks](document-interruption-review.md#december-16-scanner-and-worker-checks).
 
 ## Staging Verification on December 15
 
@@ -18,7 +18,7 @@ The hosted staging database runs PostgreSQL 17.6. Its 210 ordered migration IDs 
 
 All 112 compared routine signatures and execution settings match. Of those, 91 bodies match directly and 21 match after converting Windows line endings to LF. The original profile would reject three inputs used in 15 checks. The staging profile substitutes only their pinned raw checksums. It does not alter installed routines or remove the comparison. In disposable PostgreSQL 17.6, reproducing those 21 line endings matched all six measured summaries, including 2,118 columns, 633 constraints, 112 routines, 2,653 grants, 518 policies and 137 triggers. Both that variant and the canonical PostgreSQL 15.8 rehearsal passed all 83 entries, three forced failures, both cluster restores and paired fictional file checks.
 
-For staging review run `node tests/database/pr211-materialize.mjs --staging-review`. Use the R3 profile test to reconstruct the original 17.6 review digest with the prior worker identity, then repeat the [catalog checks](../../../tests/database/r3-staging-catalog.sql) on the confirmed staging target. Stop on drift. The generic candidate, automatic migration folder and hosted installations are unchanged. Never assume this staging-specific profile applies to production.
+For staging review run `node tests/database/pr211-materialize.mjs --staging-review`. Use the R3 profile test to reconstruct the original 17.6 review digest with the prior website and worker identities, then repeat the [catalog checks](../../../tests/database/r3-staging-catalog.sql) on the confirmed staging target. Stop on drift. The generic candidate, automatic migration folder and hosted installations are unchanged. Never assume this staging-specific profile applies to production.
 
 Both stable staging endpoints still serve the same 1,190-file build with sandbox payments and passing isolation. Lovable reports managed AI and Cloudflare reports no configured AI gateway. The worker is absent. The visible setting names include LOVABLE_API_KEY and SUPABASE_SERVICE_ROLE_KEY. The worker URL binding, credentials, external scanner and runtime behavior remain untested. No secret values were collected. The database inventory found no documents, pipeline rows, storage objects, held jobs or queued HTTP requests. Both active schedules were unrelated to document work. Refresh these observations after pausing writers.
 
@@ -88,7 +88,7 @@ From the repository root with Node 22, run `node tests/database/pr211-release-pa
 
 Run `node --test tests/database/pr211-release-package.test.mjs tests/database/pr211-impact-pglite.mjs` with the disposable PGlite 0.5.8 module available through PATHWAY_HISTORY_PGLITE_MODULE. The SQL test uses fictional tables in memory. It rejects filtered visibility, partial installation and an unfamiliar ledger. Keep the staging-prefix query scoped to the recorded staging target.
 
-The website fingerprint starts with 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
+The current website fingerprint starts with e6c78efc. The December 15 rehearsal used 321fbcd4. The reference catalogue covers public and storage functions and procedures from the disposable replay. Managed objects and role ownership require target-specific comparison. The first restore rehearsal failed on a client-only setting unsupported by PostgreSQL 15. The passing run used matching dump and restore tools inside the PostgreSQL service. No dump from that disposable rehearsal is retained.
 
 ## Ordered Release Procedure for Review
 

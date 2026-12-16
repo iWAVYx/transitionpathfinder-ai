@@ -118,3 +118,44 @@ it("keeps response parsing diagnostics out of scan records", async () => {
   expect(result).toMatchObject({ ok: false, code: "failed" });
   expect(JSON.stringify(result)).not.toContain("private-marker");
 });
+
+const negativeSignals = {
+  "ContainsExecutable": false,
+  "ContainsInvalidFile": false,
+  "ContainsScript": false,
+  "ContainsPasswordProtectedFile": false,
+  "ContainsRestrictedFileFormat": false,
+  "ContainsMacros": false,
+  "ContainsXmlExternalEntities": false,
+  "ContainsInsecureDeserialization": false,
+  "ContainsHtml": false,
+  "ContainsUnsafeArchive": false,
+  "ContainsOleEmbeddedObject": false,
+  "ContainsUnwantedAction": false
+};
+const cleanWithNull = { CleanResult: true, FoundViruses: null, ...negativeSignals };
+
+it.each(["student-documents", "channel-attachments"] as const)("accepts explicit null only with complete negative flags for %s", async bucket => {
+  api.fetch.mockResolvedValueOnce(Response.json(cleanWithNull));
+  api.download.mockResolvedValueOnce({ data: new Blob([original]), error: null });
+  const result = await scanUploadedDocument({ ...input, bucket });
+  expect(api.from).toHaveBeenCalledWith(bucket);
+  expect(result).toMatchObject({ ok: true, code: "clean", clean_result: true, threats: [], blocked_reasons: [] });
+  expect(api.fetch).toHaveBeenCalledOnce();
+});
+
+for (const flag of Object.keys(negativeSignals)) {
+  it.each([true, null, undefined, "false", 0])("blocks null if " + flag + " is %j", async value => {
+    api.fetch.mockResolvedValueOnce(Response.json({ ...cleanWithNull, [flag]: value }));
+    expect((await scanUploadedDocument(input, new Blob([original]))).ok).toBe(false);
+    expect(api.fetch).toHaveBeenCalledOnce();
+  });
+}
+it.each([
+  { CleanResult: false }, { CleanResult: "true" }, { CleanResult: undefined },
+  { FoundViruses: undefined }, { FoundViruses: [null] }, { FoundViruses: "null" },
+  { FoundViruses: [{ VirusName: "Fictional threat" }] },
+])("keeps contradictory or incomplete responses held %j", async change => {
+  api.fetch.mockResolvedValueOnce(Response.json({ ...cleanWithNull, ...change }));
+  expect((await scanUploadedDocument(input, new Blob([original]))).ok).toBe(false);
+});

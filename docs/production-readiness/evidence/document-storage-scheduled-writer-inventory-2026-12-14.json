@@ -79,10 +79,12 @@
     },
     {
       "path": "src/lib/document-av-scan.server.ts",
-      "sha256": "7abbab6a5b31a9c256ca1e215670e22b56ed54540f6d27ed61ab652af7814cd2",
+      "sha256": "ea476afe86ed550dd3f06fdbc69b5af015423cc9d14d5295941a507a2c4a41c2",
       "classification": "service-storage-reader-provider",
-      "finding": "Downloads student-documents or channel-attachments for scanning when no provided Blob exists. Scanner transport is an external provider boundary. The request refuses redirects, retains the deadline through response parsing and requires a well-formed empty threat list for a clean verdict.",
-      "remaining_boundary": "Provider completion/cancellation and deployed credentials/settings require independent hosted proof; a timeout is not cessation."
+      "finding": "Shared document and attachment scanner refuses redirects and late responses. An explicit null list requires CleanResult true and all twelve policy flags false. Missing lists and malformed entries remain blocked.",
+      "remaining_boundary": "Provider completion/cancellation and deployed credentials/settings require independent hosted proof; a timeout is not cessation.",
+      "review_date": "2026-12-16",
+      "previous_sha256": "7abbab6a5b31a9c256ca1e215670e22b56ed54540f6d27ed61ab652af7814cd2"
     },
     {
       "path": "src/lib/document-registration-source.server.ts",
