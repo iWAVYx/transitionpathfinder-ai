@@ -48,7 +48,8 @@ concurrency:
 jobs:
   verify-seven-roles:
     name: Verify Staging Acceptance
-    runs-on: ubuntu-latest
+    # The locked Playwright version supports 24.04 but rejects Chromium on 26.04.
+    runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
     env:
