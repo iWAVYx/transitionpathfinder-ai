@@ -1824,7 +1824,7 @@
     },
     {
       "path": "tests/database/r3-checkpoint-contract.test.mjs",
-      "sha256": "59a45a50f6853806da178b767a8d594868781393481e473a48ddbebb0e58c985"
+      "sha256": "d809003b55317ffd584f15b73a8991da93b56fb1d064c5ff972fff6ea9a774bc"
     },
     {
       "path": "tests/database/r3-checkpoint-request.txt",
@@ -1832,7 +1832,7 @@
     },
     {
       "path": "tests/database/r3-checkpoint.py",
-      "sha256": "6622d22d07dcbe39f911089965e9511eaaba4898a6cf3691a1c6fa6db950045b"
+      "sha256": "3c81aa4e481770c27f9422225fc05a5adb1fee9849adc6fffa4dcf3bb3edf9ff"
     },
     {
       "path": "tests/database/r3-mac-recipient.txt",

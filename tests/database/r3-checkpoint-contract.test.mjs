@@ -50,3 +50,16 @@ test('Only the clone can reconcile the three PostgreSQL grouping variants',()=>{
   assert.match(script,/ELSE v END AS v/);
   assert.ok(script.indexOf('require(after==summary)')>script.lastIndexOf('clone_checks()'));
 });
+
+test('The frozen checkpoint requires both sites, fresh receipts and restored Storage restrictions',()=>{
+  const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+  for (const file of ['check.sql.review','hold.sql.review'])
+    assert.ok(script.includes(digest('tests/database/r3-window/'+file)));
+  assert.match(script,/first\+observe\(\)/);
+  assert.match(script,/else:\s+phase='verify frozen staging'\s+verify_window\(\)\s+dump,summary=capture/);
+  assert.match(script,/send\(policy_guard\)\s+send\(checksql/);
+  assert.match(script,/local\(clone,'BEGIN READ ONLY;'\+policy_guard\+'ROLLBACK;','r3_recovery'\)/);
+  assert.ok(script.indexOf("phase='restore policy check'")<script.indexOf("phase='Mac encryption'"));
+  assert.ok(script.includes("local(src,'ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;'+"));
+  assert.ok(script.includes('SELECT relrowsecurity'));
+});

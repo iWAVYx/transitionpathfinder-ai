@@ -116,6 +116,29 @@ def clone_checks():
     return inventory+catalog.replace(marker,
         'FROM (SELECT k, CASE '+' '.join(branches)+' ELSE v END AS v FROM items) restored GROUP BY k')
 
+# Verify the temporary restrictions inside the exported snapshot and again
+# after pg_restore. Only the disposable fixture installs any policy here.
+window = Path('tests/database/r3-window')
+hold_check = (window/'check.sql.review').read_text()
+require(sha(hold_check.encode())=='e25faed89a53e6f6298633f983ae35a0410b5ca65465b428cdac7dc047a6ff38')
+policy_guard = hold_check.removeprefix('BEGIN READ ONLY;').strip().removesuffix('ROLLBACK;') + """
+DO $rls$ BEGIN
+  IF (SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass) IS DISTINCT FROM true
+  THEN RAISE EXCEPTION 'Missing storage row security'; END IF;
+END $rls$;
+"""
+def verify_window():
+    # Same read-only checks as the hold job. Use fresh connections, never log receipts.
+    run(['node',str(window/'sites.mjs')])
+    sql=run(['node',str(window/'pair.mjs'),'sql'])
+    require(sha(sql)=='63fa9b974a0b681f834908b5a5dd37e98f60971aadd6787f2f9c7b438e81633f')
+    def observe():
+        args,env=source_command('psql')
+        return run(args+client[1:],sql,env=env)
+    first=observe()
+    time.sleep(5)
+    run(['node',str(window/'pair.mjs'),'compare'],first+observe())
+
 def capture():
     global phase
     phase='read-only connection'
@@ -129,6 +152,7 @@ def capture():
             snapshot=connection.stdout.readline().strip().decode()
             require(re.fullmatch('[0-9A-Fa-f]+-[0-9A-Fa-f]+-[0-9]+',snapshot))
             phase='source inventory'
+            send(policy_guard)
             send(checksql+"\nSELECT 'finished-r3';")
             lines=[]
             for line in connection.stdout:
@@ -190,6 +214,13 @@ def main():
           CREATE POLICY r3_view ON public.r3_sample FOR SELECT TO authenticated USING (false);
           CREATE ROLE staging_billing_verifier NOLOGIN;
           GRANT SELECT ON public.r3_sample TO authenticated, staging_billing_verifier;""")
+        fixture=(window/'hold.sql.review').read_text()
+        require(sha(fixture.encode())=='5564aacb84b22072d39b8b275c8f86347eebf2ea34a1a25598e42d5b1c112564')
+        local(src,'ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;'+
+              fixture[fixture.index('CREATE POLICY'):fixture.index('DO $verify$')])
+    else:
+        phase='verify frozen staging'
+        verify_window()
     dump,summary=capture()
     secret=''
     phase='authenticated encryption'
@@ -216,6 +247,9 @@ def main():
         CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql STABLE AS $$ SELECT NULL::text $$;""",'r3_recovery')
     phase='restore'
     run(command(clone)+['pg_restore','--single-transaction','--exit-on-error','-d','r3_recovery'],recovered)
+    phase='restore policy check'
+    local(clone,'BEGIN READ ONLY;'+policy_guard+'ROLLBACK;','r3_recovery')
+    print('Verified all three temporary storage policies and row security on snapshot and restore.')
     phase='restored inventory'
     after=local(clone,'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n'+checksql+'\nROLLBACK;','r3_recovery')
     require(local(clone,"SELECT rolcanlogin FROM pg_roles WHERE rolname='staging_billing_verifier';",'r3_recovery')==b'f')
