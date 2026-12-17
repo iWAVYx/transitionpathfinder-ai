@@ -1,3 +1,4 @@
+import { activity, inspection, verify } from "./writers.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
@@ -74,6 +75,54 @@ test("Paired observations on disposable PostgreSQL with fictional ledger and wor
     const a = fmt(one),
       b = fmt(two);
     assert.ok(pair(a, b).matched);
+    await t.test("post-checkpoint writer observation", async () => {
+      const rows = (await db.exec(inspection))
+        .flatMap((x) => x.rows)
+        .map((x) => Object.values(x)[0]);
+      assert.equal(rows.length, 13);
+      assert.equal(rows[12].idle, true);
+      assert.equal(rows[12].visible, true);
+      assert.ok(inspection.startsWith("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;"));
+      assert.match(inspection, /ROLLBACK;\s*$/);
+      const stamp = async () => (await db.query(activity)).rows[0].json_build_object.stamp;
+      await db.exec("SELECT pg_stat_force_next_flush()");
+      const prior = await stamp();
+      await db.exec("INSERT INTO auth.users VALUES (77); SELECT pg_stat_force_next_flush()");
+      assert.notEqual(await stamp(), prior);
+      await db.exec("DELETE FROM auth.users");
+      assert.match(rows[12].stamp, /^[a-f0-9]{32}$/);
+      assert.doesNotMatch(inspection, /\b(COMMIT|ALTER|UPDATE|DELETE|COPY|CALL|SET ROLE)\b/i);
+      const w = read(".github/workflows/pr211-staging-freeze-inspection.yml");
+      for (const item of [
+        sha(inspection),
+        "sleep 35",
+        "PGSSLMODE=verify-full",
+        "env -u PGPASSWORD node tests/database/r3-window/writers.mjs compare",
+      ])
+        assert.ok(w.includes(item));
+      const sample = (changes = {}, elapsed = 35) => {
+        const next = structuredClone(two);
+        next[11].checked_at = one[11].checked_at + elapsed;
+        const ok = { visible: true, idle: true, stamp: rows[12].stamp };
+        return fmt([...one, ok, ...next, { ...ok, ...changes }]);
+      };
+      assert.deepEqual(verify(sample()), {
+        matched: true,
+        external_activity_confirmed: false,
+        ready_for_cutover: false,
+        observed_seconds: 35,
+        write_counters_stable: true,
+      });
+      for (const change of [
+        { visible: false },
+        { idle: false },
+        { stamp: "a".repeat(32) },
+        { idle: null },
+      ])
+        assert.throws(() => verify(sample(change)));
+      for (const seconds of [2, 200]) assert.throws(() => verify(sample({}, seconds)));
+      assert.throws(() => verify(sample().split("\n").slice(1).join("\n")));
+    });
     const cli = (mode, input) =>
       spawnSync(process.execPath, ["tests/database/r3-window/pair.mjs", mode], {
         input,

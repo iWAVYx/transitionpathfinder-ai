@@ -2,13 +2,15 @@ name: PR211 staging freeze inspection
 on:
   push:
     branches: ["codex/ppt-output-quality-print"]
-    paths: ["tests/database/r3-freeze-request.txt"]
+    paths: ["tests/database/r3-freeze-request.txt", "tests/database/r3-window/observe.txt"]
 permissions:
   contents: read
 jobs:
   inspect:
-    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Check isolated staging writers before the PR211 freeze' && github.run_attempt == 1
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && (github.event.head_commit.message == 'Check isolated staging writers before the PR211 freeze' || github.event.head_commit.message == 'Observe paused staging writers after the PR211 checkpoint') && github.run_attempt == 1
     environment: staging
+    env:
+      PAUSED: ${{ github.event.head_commit.message == 'Observe paused staging writers after the PR211 checkpoint' }}
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -26,6 +28,13 @@ jobs:
       - name: Check source package and prepare exact read-only query
         run: |
           set -euo pipefail
+          if [[ "$PAUSED" == true ]]; then
+            node tests/database/r34-staging-plan.mjs
+            node tests/database/r3-window/sites.mjs
+            node tests/database/r3-window/writers.mjs sql > "$RUNNER_TEMP/review.sql"
+            echo "40cfccd514497a089f400654d8460d181c442081d799a5e2422091461506d35d  $RUNNER_TEMP/review.sql" | sha256sum -c -
+            exit 0
+          fi
           node tests/database/r3-freeze-inspection.mjs sql > "$RUNNER_TEMP/review.sql"
           echo "2be0e2be51056981f35ef2c29b292d131f4c299f4ca34e16032b950a0a106dc7  $RUNNER_TEMP/review.sql" | sha256sum -c -
       - name: Compare staging observations without retaining receipts
@@ -34,10 +43,19 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$PGPASSWORD"
-          docker run --rm -i -v "$RUNNER_TEMP/ca.crt:/ca.crt:ro" -e PGPASSWORD \
+          observe() {
+            docker run --rm -i -v "$RUNNER_TEMP/ca.crt:/ca.crt:ro" -e PGPASSWORD \
             -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/ca.crt -e PGCONNECT_TIMEOUT=15 \
             -e PGHOST=aws-0-ca-central-1.pooler.supabase.com -e PGPORT=5432 \
             -e PGUSER=postgres.qgrertkqbwanerqqemph -e PGDATABASE=postgres \
             --entrypoint psql sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39 \
-            -XqAt -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/review.sql" 2>/dev/null | \
-            env -u PGPASSWORD node tests/database/r3-freeze-inspection.mjs compare
+            -XqAt -v ON_ERROR_STOP=1 < "$RUNNER_TEMP/review.sql" 2>/dev/null
+          }
+          if [[ "$PAUSED" == true ]]; then
+            { observe || exit 1; sleep 35; observe || exit 1; } | env -u PGPASSWORD node tests/database/r3-window/writers.mjs compare
+          else
+            observe | env -u PGPASSWORD node tests/database/r3-freeze-inspection.mjs compare
+          fi
+      - name: Confirm the sites stayed paused
+        if: env.PAUSED == 'true'
+        run: node tests/database/r3-window/sites.mjs
