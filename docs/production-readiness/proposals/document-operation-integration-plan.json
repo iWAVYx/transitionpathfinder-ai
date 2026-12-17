@@ -1803,7 +1803,7 @@
     },
     {
       "path": "tests/database/r3-checkpoint-request.txt",
-      "sha256": "d68c039970a1a17401773053600e2fa4ad2be0597033454b8d73ad1e78f3d873"
+      "sha256": "0b7bf8636fb95eec172c7235efba4255c34a8d3fd2dc71d605a60cfbde519cba"
     },
     {
       "path": "tests/database/r3-checkpoint.py",
