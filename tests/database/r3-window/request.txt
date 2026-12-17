@@ -1,0 +1,1 @@
+Controlled staging pause only. Require two paused sites, two inactive schedules, the 210-version baseline and no outstanding work. No release migration or automatic reopening.
