@@ -21,7 +21,7 @@ async function navigate(page:Page,path:string){try{await page.goto(path,{waitUnt
 async function tokens(actor:Actor,fixture:Fixture):Promise<Link[]>{
  const result=await actor.client.from("share_tokens").select("id,token,audience,revoked,expires_at,view_count,report_id,created_by").eq("report_id",fixture.reportId).eq("created_by",actor.id);
  must(!result.error&&result.data,"Could not read exact fixture links");
- must(result.data.length<=4,"Fixture link cap exceeded");return result.data as Link[];
+ must(result.data.length<=2,"Fixture link cap exceeded");return (result.data as Link[]).sort((a,b)=>a.id.localeCompare(b.id));
 }
 
 test("two fictional reports retain safe sharing and exact cleanup across existing roles",async({browser},info)=>{
@@ -30,7 +30,7 @@ test("two fictional reports retain safe sharing and exact cleanup across existin
  const expectedFileCount=Number(process.env.EXPECTED_RUNTIME_SOURCE_FILE_COUNT);
  must(Number.isSafeInteger(expectedFileCount)&&expectedFileCount>0,"Verified runtime file count required before fixtures");
  const clients:Actor[]=[],fixtures:Fixture[]=[],contexts:BrowserContext[]=[];
- const evidence:Record<string,unknown>={runId:target.runId,aiCalls:0,maxIntakes:2,maxReports:2,maxTokens:8,checks:[],fixtures:[]};
+ const evidence:Record<string,unknown>={runId:target.runId,aiCalls:0,maxIntakes:2,maxReports:2,maxTokens:4,expectedRetainedReceipts:8,checks:[],fixtures:[]};
  const check=(label:string)=>(evidence.checks as string[]).push(label);
  const expectedEmails:Record<string,string>={student:"e2e.student",parent:"e2e.parent",educator:"e2e.educator",school_admin:"e2e.schooladmin",district_admin:"e2e.districtadmin",partner:"e2e.partner",owner:"e2e.owner"};
  try{
@@ -72,9 +72,18 @@ test("two fictional reports retain safe sharing and exact cleanup across existin
    }
    check(`${f.role}: both audience links created through the actual report UI`);
    const family=f.links.find(l=>l.audience==="family")!,educator=f.links.find(l=>l.audience==="educator")!;
+   must(family && educator && family.id!==educator.id && family.token!==educator.token,"Expected two distinct audience links");
+   for (const link of f.links) {
+    const remaining=Date.parse(link.expires_at??"")-Date.now();
+    must(!link.revoked && remaining>29*86400000 && remaining<=30*86400000+60000,"Expected a 30-day link");
+   }
    const snapshot=JSON.stringify(f.links);
-   for(const [column,value] of [["report_id",otherFixture.reportId],["audience","student"],["token",randomUUID()],["expires_at","2099-01-01T00:00:00Z"],["created_by",otherFixture.ownerId],["view_count",999]] as const){
-    const result=await owner.client.from("share_tokens").update({[column]:value}).eq("id",family.id).select("id");must(!!result.error,`${f.role}: protected token field was not denied`);
+   const prohibited:Database["public"]["Tables"]["share_tokens"]["Update"][]=[
+    {report_id:otherFixture.reportId},{audience:"student"},{token:randomUUID()},
+    {expires_at:"2099-01-01T00:00:00Z"},{created_by:otherFixture.ownerId},{view_count:999},
+   ];
+   for(const change of prohibited){
+    const result=await owner.client.from("share_tokens").update(change).eq("id",family.id).select("id");must(!!result.error,`${f.role}: protected token field was not denied`);
    }
    must(JSON.stringify(await tokens(owner,f))===snapshot,"Denied updates changed fixture link fields");
    for(const actor of clients.filter(a=>a.id!==owner.id)){
@@ -120,16 +129,20 @@ test("two fictional reports retain safe sharing and exact cleanup across existin
     await expect.poll(async()=>(await tokens(owner,f)).find(l=>l.id===family.id)?.revoked,{timeout:15000}).toBe(true);
    }
    const revive=await owner.client.from("share_tokens").update({revoked:false}).eq("id",family.id);must(!!revive.error,"Reactivation was not denied");
+   // The current schema prohibits direct inserts, even for inactive rows.
+   // Actual expiration is exercised separately in the disposable SQL lifecycle suite.
+   const closed=await tokens(owner,f);
+   must(closed.length===2 && closed.every(l=>l.revoked && f.links.some(orig=>orig.id===l.id && orig.token===l.token)),"Both original links must be closed");
    for(const revoked of [false,true]){
-    const result=await owner.client.from("share_tokens").insert({id:randomUUID(),token:randomUUID()+randomUUID(),report_id:f.reportId,created_by:owner.id,audience:"family",revoked,expires_at:revoked?null:"2000-01-01T00:00:00Z"});must(!result.error,"Exact inactive fixture link creation failed");
+    const result=await owner.client.from("share_tokens").insert({id:randomUUID(),token:randomUUID()+randomUUID(),report_id:f.reportId,created_by:owner.id,audience:"family",revoked,expires_at:revoked?null:"2000-01-01T00:00:00Z"});must(result.error?.code==="42501","Expected direct inactive link insertion to be denied");
    }
-   f.links=await tokens(owner,f);must(f.links.length===4,"Expected exact four fixture links per report");
+   f.links=await tokens(owner,f);must(JSON.stringify(f.links)===JSON.stringify(closed),"Denied inserts must leave both revoked links unchanged");
    for(const origin of publicOrigins){
     const publicContext=await browser.newContext({baseURL:origin,storageState:{cookies:[],origins:[]}});contexts.push(publicContext);const p=await publicContext.newPage();
     for(const link of f.links){await navigate(p,`/share/${link.token}`);await expect(p.getByRole("heading",{name:"This Share Link Is No Longer Active.",exact:true})).toBeVisible({timeout:15000});}
     await publicContext.close();
    }
-   check(`${f.role}: refreshed revoked/expired links are unavailable on both staging hosts`);
+   check(`${f.role}: 30-day links revoked on both staging hosts and direct inactive inserts denied`);
   }
  }finally{
   const cleanup:unknown[]=[];

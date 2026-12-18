@@ -11,17 +11,18 @@ export async function cleanupReportHistoryFixture(client: SupabaseClient<Databas
   for (const [table,id,created,attempted] of [["pathway_reports",reportId,fixture.reportCreated,fixture.reportAttempted],["student_intakes",intakeId,fixture.intakeCreated,fixture.intakeAttempted]] as const) {
     if (!created && !attempted) continue;
     try {
-      const query = client.from(table).delete().eq("id",id).eq("user_id",ownerId);
       const result = table === "pathway_reports"
-        ? await query.eq("model",model).eq("intake_id",intakeId).select("id")
-        : await query.eq("student_first_name",fixture.marker).select("id");
+        ? await client.from("pathway_reports").delete().eq("id",id).eq("user_id",ownerId).eq("model",model).eq("intake_id",intakeId).select("id")
+        : await client.from("student_intakes").delete().eq("id",id).eq("user_id",ownerId).eq("student_first_name",fixture.marker).select("id");
       if (result.error || !result.data || (created ? result.data.length !== 1 : result.data.length > 1)) errors.push(`Exact disposable ${table} deletion failed`);
     } catch { errors.push(`Exact disposable ${table} deletion failed`); }
   }
   // These are caller-RLS readbacks, not privileged global absence assertions.
-  for (const [table,column,id] of [["pathway_reports","id",reportId],["student_intakes","id",intakeId],["pathway_report_versions","report_id",reportId]] as const) {
+  for (const [table,id] of [["pathway_reports",reportId],["student_intakes",intakeId],["pathway_report_versions",reportId]] as const) {
     try {
-      const result = await client.from(table).select("id",{count:"exact",head:true}).eq(column,id);
+      const result = table === "pathway_report_versions"
+        ? await client.from(table).select("id",{count:"exact",head:true}).eq("report_id",id)
+        : await client.from(table).select("id",{count:"exact",head:true}).eq("id",id);
       if (result.error || result.count !== 0) errors.push(`Caller-RLS cleanup readback failed: ${table}`);
     } catch { errors.push(`Caller-RLS cleanup readback failed: ${table}`); }
   }

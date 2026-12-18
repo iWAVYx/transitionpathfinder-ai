@@ -23,7 +23,10 @@ it("deletes report before intake with exact ID and owner filters, then reads onl
   expect(deletes[0].url.searchParams.get("model")).toBe("eq.synthetic-no-ai-history");
   expect(deletes[0].url.searchParams.get("intake_id")).toBe(`eq.${fixture.intakeId}`);
   expect(deletes[1].url.searchParams.get("student_first_name")).toBe(`eq.${fixture.marker}`);
-  expect(calls.filter(c=>c.method === "HEAD")).toHaveLength(3);
+  const reads=calls.filter(c=>c.method === "HEAD");
+  expect(reads.map(c=>[c.url.pathname.split("/").at(-1),c.url.searchParams.get("id"),c.url.searchParams.get("report_id")])).toEqual([
+    ["pathway_reports","eq."+fixture.reportId,null],["student_intakes","eq."+fixture.intakeId,null],["pathway_report_versions",null,"eq."+fixture.reportId]
+  ]);
 });
 it("partial intake-only setup never deletes a report it did not create",async()=>{
   const {client,calls}=mockClient();await cleanupReportHistoryFixture(client,{...fixture,reportCreated:false});
