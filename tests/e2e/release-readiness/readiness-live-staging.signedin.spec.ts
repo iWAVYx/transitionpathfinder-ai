@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import type { Database } from "../../../src/integrations/supabase/types";
 import { readinessLiveTarget } from "../helpers/readiness-live-policy";
-import { cleanupReadiness, readinessAbsenceSql, type ReadinessScope } from "../helpers/readiness-live-cleanup";
-import { creatorStudentInput } from "../helpers/pathway-creator-fixture";
+import { setupReadiness, cleanupReadiness, readinessAbsenceSql, type ReadinessScope } from "../helpers/readiness-live-cleanup";
+
 import { ROLES } from "../helpers/roles";
 test.describe.configure({ mode: "serial", retries: 0 });
 test.use({ trace: "off", video: "off", screenshot: "off" });
@@ -31,18 +31,22 @@ for (const role of ROLES.filter(r => r.key === "parent" || r.key === "educator")
     const receipt = async () => { await writeFile(info.outputPath("readiness-scope.json"), JSON.stringify(f, null, 2)); await writeFile(info.outputPath("readiness-cleanup.sql"), readinessAbsenceSql(f)); };
     await receipt();
     const context = await browser.newContext({ baseURL: target.origin });
-    let pending = false, created = false, primary: unknown;
+    let pending = false, primary: unknown;
+    let setup: Awaited<ReturnType<typeof setupReadiness>> | undefined;
     try {
       pending = true;
-      const saved = await client.from("students").insert(creatorStudentInput(f)).select("id").single();
-      if (saved.error || saved.data?.id !== f.studentId) throw Error("Student creation unconfirmed");
-      created = true; pending = false;
+      setup = await setupReadiness(client, f);
+      await writeFile(info.outputPath("readiness-setup.json"), JSON.stringify(setup));
+      pending = false;
       if (f.scoreId) {
         pending = true;
         const score = await client.from("readiness_scores").insert({ id: f.scoreId, student_id: f.studentId, category: "employment", score: 75, evidence: f.marker, updated_by_user_id: f.ownerId, is_demo: true }).select("id").single();
         if (score.error || score.data?.id !== f.scoreId) throw Error("Readiness creation unconfirmed");
         pending = false;
       }
+      // This no-document baseline must not silently send an unrelated source to the model.
+      const documents = await client.from("documents").select("id", {head:true,count:"exact"}).eq("student_id",f.studentId);
+      if (documents.error || documents.count !== 0) throw Error("Readiness source scope changed");
       const page = await context.newPage();
       await page.goto("/login"); await page.getByTestId("login-email").fill(email); await page.getByTestId("login-password").fill(process.env[role.passwordEnv] ?? ""); await page.getByTestId("login-submit").click(); await page.waitForURL(u => !u.pathname.startsWith("/login"), { timeout: 30000 });
       await page.goto(`/students/${f.studentId}?tab=plan`);
@@ -66,7 +70,11 @@ for (const role of ROLES.filter(r => r.key === "parent" || r.key === "educator")
           if (auth.error || !auth.data.user) throw Error("Access-check sign-in failed");
           const rows = await reader.from("students").select("id").eq("id", f.studentId);
           if (rows.error || rows.data?.length !== 0) throw Error("Private student denial unconfirmed");
-        } finally { await reader.auth.signOut(); }
+          if (f.scoreId) {
+            const scores = await reader.from("readiness_scores").select("id").eq("id", f.scoreId);
+            if (scores.error || scores.data?.length !== 0) throw Error("Private score denial unconfirmed");
+          }
+        } finally { await reader.auth.signOut({ scope: "local" }); }
       }
       await writeFile(info.outputPath("readiness-result.json"), JSON.stringify({ role: role.key, completed: true, generationActions: 1, otherRoleReadDenials: 6, manualSourceReviewRequired: true }, null, 2));
     } catch (error) { primary = error; }
@@ -74,9 +82,9 @@ for (const role of ROLES.filter(r => r.key === "parent" || r.key === "educator")
       try { await context.close(); } catch { primary ??= Error("Browser close unconfirmed"); }
       try {
         if (pending) { await writeFile(info.outputPath("readiness-reconciliation-required.json"), JSON.stringify({ ...f, uncertainCompletion: true }, null, 2)); throw Error("Uncertain completion: exact trusted reconciliation required before deletion"); }
-        if (created) { await receipt(); const result = await cleanupReadiness(client, f); await writeFile(info.outputPath("readiness-cleanup-result.json"), JSON.stringify(result, null, 2)); }
+        if (setup) { await receipt(); const result = await cleanupReadiness(client, f, setup); await writeFile(info.outputPath("readiness-cleanup-result.json"), JSON.stringify(result, null, 2)); }
       } catch (cleanupError) { primary = primary ? new AggregateError([primary, cleanupError], "Readiness failed; exact cleanup verification required") : cleanupError; }
-      finally { await client.auth.signOut(); }
+      finally { await client.auth.signOut({ scope: "local" }); }
     }
     if (primary) throw primary;
   });

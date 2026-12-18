@@ -100,7 +100,7 @@ jobs:
             echo "Explicit bounded report-assist authorization required." >&2
             exit 1
           fi
-          if [ "$STAGING_TEST_SCOPE" = "readiness-live-bounded" ] && [ "$STAGING_FIXTURE_CONFIRMATION" != "disposable-readiness-live" ]; then
+          if [ "$STAGING_TEST_SCOPE" = "readiness-live-bounded" ] && [ "$STAGING_FIXTURE_CONFIRMATION" != "disposable-readiness-with-lifecycle-receipts" ]; then
             echo "Explicit bounded Readiness acceptance authorization required." >&2
             exit 1
           fi
