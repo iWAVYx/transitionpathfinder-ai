@@ -30,7 +30,8 @@ test("two fictional reports retain safe sharing and exact cleanup across existin
  const expectedFileCount=Number(process.env.EXPECTED_RUNTIME_SOURCE_FILE_COUNT);
  must(Number.isSafeInteger(expectedFileCount)&&expectedFileCount>0,"Verified runtime file count required before fixtures");
  const clients:Actor[]=[],fixtures:Fixture[]=[],contexts:BrowserContext[]=[];
- const evidence:Record<string,unknown>={runId:target.runId,aiCalls:0,maxIntakes:2,maxReports:2,maxTokens:4,expectedRetainedReceipts:8,checks:[],fixtures:[]};
+ // Four report link creations and three report revocations issue receipts. Trust directly closes the fourth link.
+ const evidence:Record<string,unknown>={runId:target.runId,aiCalls:0,maxIntakes:2,maxReports:2,maxTokens:4,expectedRetainedReceipts:7,checks:[],fixtures:[]};
  const check=(label:string)=>(evidence.checks as string[]).push(label);
  const expectedEmails:Record<string,string>={student:"e2e.student",parent:"e2e.parent",educator:"e2e.educator",school_admin:"e2e.schooladmin",district_admin:"e2e.districtadmin",partner:"e2e.partner",owner:"e2e.owner"};
  try{
@@ -46,12 +47,16 @@ test("two fictional reports retain safe sharing and exact cleanup across existin
    must(!auth.error&&auth.data.user?.email===email,"Existing synthetic role sign-in failed");clients.push({role:role.key,id:auth.data.user.id,client});
   }
   check("All seven existing synthetic role clients authenticated");
+  // Only the seeded Family student may be linked. The Educator report stays unlinked.
+  const familyOwner=clients.find(a=>a.role==="parent")!;
+  const seededUser=clients.find(a=>a.role==="student")!;
+  const seed=await familyOwner.client.from("students").select("id,first_name,last_name")
+   .eq("owner_id",familyOwner.id).eq("student_user_id",seededUser.id)
+   .eq("first_name","Robin").eq("last_name","Staging").eq("school","Staging High School").single();
+  must(!seed.error&&seed.data,"Exact synthetic Family student required before creating sharing fixtures");
   for(const role of ["parent","educator"] as const){
    const owner=clients.find(a=>a.role===role)!;
-   const own=await owner.client.from("students").select("id,first_name,last_name").eq("owner_id",owner.id).order("id").limit(1);
-   must(!own.error,"Could not read caller-owned synthetic student metadata");
-   if(role==="parent")must(own.data?.length===1,"Existing Family-owned student needed for Trust acceptance; no new student authorized");
-   const student=own.data?.[0];
+   const student=role==="parent"?seed.data:null;
    const f:Fixture={role,ownerId:owner.id,reportId:randomUUID(),intakeId:randomUUID(),marker:`QA Sharing ${target.runId} ${role}`,model:"synthetic-no-ai-sharing",intakeCreated:false,reportCreated:false,intakeAttempted:false,reportAttempted:false,links:[],summary:`Synthetic ${role} sharing plan ${target.runId}`,studentId:student?.id??null,studentName:student?`${student.first_name} ${student.last_name??""}`.trim():null};fixtures.push(f);
    f.intakeAttempted=true;
    const intake=await owner.client.from("student_intakes").insert({id:f.intakeId,user_id:owner.id,student_first_name:f.marker,submitter_role:role==="parent"?"family":"educator",grade_band:"11-12",student_id:f.studentId});must(!intake.error,"Caller-RLS synthetic intake creation failed");f.intakeCreated=true;
