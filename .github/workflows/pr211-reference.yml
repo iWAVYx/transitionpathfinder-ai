@@ -34,8 +34,10 @@ jobs:
           node .reference/check.js
           curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/ca.crt"
           echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  $RUNNER_TEMP/ca.crt" | sha256sum -c -
-          docker pull supabase/postgres:17.6.1.011
-          test "$(docker image inspect --format '{{.Id}}' supabase/postgres:17.6.1.011)" = sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39
+          image="supabase/postgres@sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39"
+          docker pull --platform linux/amd64 "$image"
+          test "$(docker image inspect --format '{{.Id}}' "$image")" = sha256:532c0cf9c57bcdd1c4fc3a7c78966ecec5c927cd85ce668147a6dce3a1524148
+          docker run --pull=never --rm --network none --entrypoint psql "$image" --version | grep -E '^psql .* 17[.]'
       - name: One staging upload, one scan and one targeted summary
         timeout-minutes: 15
         env:

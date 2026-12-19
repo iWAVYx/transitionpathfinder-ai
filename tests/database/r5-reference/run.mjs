@@ -35,6 +35,7 @@ function sql(input) {
     "docker",
     [
       "run",
+      "--pull=never",
       "--rm",
       "-i",
       "-v",
@@ -57,7 +58,7 @@ function sql(input) {
       "PGDATABASE=postgres",
       "--entrypoint",
       "psql",
-      "sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39",
+      "supabase/postgres@sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39",
       "-XqAt",
       "-v",
       "ON_ERROR_STOP=1",
