@@ -68,17 +68,14 @@ it("requires the dedicated authorization, exact isolated hosts and exact runtime
   ])
     expect(() => linkedReportAccessTarget({ ...env, ...overrides })).toThrow();
 });
-it("cleans only five exact fixture IDs and possible fictional owners, then performs five scoped readbacks", async () => {
+it("limits child deletes to exact fixtures and stops student deletion without the setup receipt", async () => {
   const { actors, calls } = clients();
-  expect(await cleanupLinkedAccessFixture(actors, fixture)).toEqual([]);
+  expect(await cleanupLinkedAccessFixture(actors, fixture)).toEqual(["Student cleanup requires confirmed setup and child cleanup"]);
   const deletes = calls.filter((c) => c.method === "DELETE");
   expect(deletes.map((c) => c.url.pathname.split("/").at(-1))).toEqual([
     "student_relationships",
     "pathway_reports",
     "student_intakes",
-    "students",
-    "students",
-    "students",
   ]);
   expect(deletes[0].url.searchParams.get("id")).toBe(`in.(${fixture.relationshipIds.join(",")})`);
   expect(deletes[0].url.searchParams.get("student_id")).toBe(`eq.${fixture.studentId}`);
@@ -86,12 +83,6 @@ it("cleans only five exact fixture IDs and possible fictional owners, then perfo
   expect(deletes[1].url.searchParams.get("model")).toBe("eq.synthetic-no-ai-history");
   expect(deletes[1].url.searchParams.get("intake_id")).toBe(`eq.${fixture.intakeId}`);
   expect(deletes[2].url.searchParams.get("student_first_name")).toBe(`eq.${fixture.marker}`);
-  for (const [i, c] of deletes.slice(3).entries()) {
-    expect(c.url.searchParams.get("id")).toBe(`eq.${fixture.studentId}`);
-    expect(c.url.searchParams.get("owner_id")).toBe(`eq.${fixture.actorIds[i]}`);
-    expect(c.url.searchParams.get("is_demo")).toBe("eq.true");
-    expect(c.url.searchParams.get("first_name")).toBe(`eq.${fixture.marker}`);
-  }
   expect(calls.filter((c) => c.method === "HEAD")).toHaveLength(5);
 });
 it("rejects malformed or duplicate scopes before any request", async () => {
@@ -117,23 +108,23 @@ it("partial student-only setup never deletes unattempted planning rows", async (
       reportAttempted: false,
       relationshipsAttempted: false,
     }),
-  ).toEqual([]);
-  expect(
-    calls.filter((c) => c.method === "DELETE").every((c) => c.url.pathname.endsWith("students")),
-  ).toBe(true);
+  ).toEqual(["Student cleanup requires confirmed setup and child cleanup"]);
+  expect(calls.some(c => c.method === "DELETE" || c.method === "POST")).toBe(false);
 });
 it("continues exact cleanup after a deletion failure and retains the failure", async () => {
   const { actors, calls } = clients(true);
-  expect(await cleanupLinkedAccessFixture(actors, fixture)).toEqual([
+  expect(await cleanupLinkedAccessFixture(actors, {...fixture,setup:{relationshipId:id(9), revision:"2026-12-19T00:00:00Z"}})).toEqual([
     "Exact relationship cleanup failed",
+    "Student cleanup requires confirmed setup and child cleanup",
   ]);
-  expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(6);
+  expect(calls.filter((c) => c.method === "DELETE")).toHaveLength(3);
   expect(calls.filter((c) => c.method === "HEAD")).toHaveLength(5);
 });
 
 it("prepares an independent read-only exact-ID cleanup check and refuses unsafe SQL scope", () => {
   const sql = linkedAccessCleanupVerificationSql(fixture);
   expect(sql).toContain("BEGIN READ ONLY");
+  for (const table of ["student_guardians","student_lifecycle_receipts","membership_sharing_receipts"]) expect(sql).toContain(table);
   expect(sql).toContain("current_user<>'postgres'");
   expect(sql).toContain("relforcerowsecurity");
   for (const id of [
@@ -156,7 +147,7 @@ it("requires a separate confirmation before expanding the linked-access run to s
 });
 it("sharing cleanup keeps exact IDs and verifies links cascading from the single report",async()=>{
   const {actors,calls}=clients();const scope={...fixture,shareIds:[id(11),id(12),id(13),id(14)],sharesAttempted:true};
-  expect(await cleanupLinkedAccessFixture(actors,scope)).toEqual([]);expect(calls.filter(c=>c.method==="HEAD")).toHaveLength(6);
+  expect(await cleanupLinkedAccessFixture(actors,scope)).toEqual(["Student cleanup requires confirmed setup and child cleanup"]);expect(calls.filter(c=>c.method==="HEAD")).toHaveLength(6);
   expect(calls.filter(c=>c.method==="DELETE").some(c=>c.url.pathname.endsWith("share_tokens"))).toBe(false);
   const sql=linkedAccessCleanupVerificationSql(scope);for(const share of scope.shareIds)expect(sql).toContain(share);
   expect(()=>linkedAccessCleanupVerificationSql({...scope,shareIds:[id(11)]})).toThrow();

@@ -1,3 +1,5 @@
+import { setupLinkedStudent } from "../helpers/readiness-live-cleanup";
+import { applyMembershipSharingChange } from "../../../src/lib/membership-sharing-write.server";
 import { test, expect } from "@playwright/test";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
@@ -73,9 +75,12 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
     shareLinks: 0,
     maxShareLinks: sharing ? 4 : 0,
     sharingLifecycle: sharing,
+    expectedDeletionReceipts: 1,
+    expectedSharingReceipts: sharing ? 4 : 0,
     phases: [],
   };
   const contexts: Array<Awaited<ReturnType<typeof browser.newContext>>> = [];
+  let primary: unknown;
   try {
     for (const role of ROLES) {
       const email = process.env[role.emailEnv] ?? "";
@@ -117,19 +122,10 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
       summary: `Fictional linked access saved ${target.runId}`,
     });
     fixture.studentAttempted = true;
-    expect(
-      (
-        await owner.client
-          .from("students")
-          .insert({
-            id: fixture.studentId,
-            owner_id: owner.id,
-            first_name: fixture.marker,
-            grade_band: "11-12",
-            is_demo: true,
-          })
-      ).error,
-    ).toBeNull();
+    fixture.setup = await setupLinkedStudent(owner.client, {
+      ownerId: owner.id, studentId: fixture.studentId, marker: fixture.marker,
+    });
+    await writeFile(info.outputPath("linked-access-setup.json"), JSON.stringify(fixture.setup));
     fixture.intakeAttempted = true;
     expect(
       (
@@ -178,7 +174,7 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
         ["student_intakes", "id", fixture.intakeId],
         ["pathway_report_versions", "report_id", fixture.reportId],
       ] as const) {
-        const r = await c.client.from(table).select("id").eq(column, id);
+        const r = await c.client.from(table).select("id").filter(column, "eq", id);
         expect(r.error).toBeNull();
         expect(r.data!.length > 0, `${c.role} ${table} visibility`).toBe(allowed);
       }
@@ -211,7 +207,7 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
     }
     const shareReaders: Array<Awaited<ReturnType<typeof browser.newPage>>> = [];
     if(sharing) for(const origin of [target.origin,"https://gentle-forward-reach.lovable.app"]){
-      const context=await browser.newContext({baseURL:origin});contexts.push(context);shareReaders.push(await context.newPage());
+      const context=await browser.newContext({baseURL:origin,storageState:{cookies:[],origins:[]}});contexts.push(context);shareReaders.push(await context.newPage());
     }
     const checkLink=async(token:string,active:boolean,summary:string)=>{
       for(const page of shareReaders){try{await page.goto(`/share/${token}`,{waitUntil:"domcontentloaded",timeout:45000});}catch{throw Error("Disposable share reader did not load");}
@@ -221,9 +217,18 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
     };
     const mint=async(c: typeof owner,slot:number)=>{
       fixture.sharesAttempted=true;
-      const token=randomUUID()+randomUUID();
-      const row=await c.client.from("share_tokens").insert({id:fixture.shareIds![slot],token,report_id:fixture.reportId,created_by:c.id,audience:c.role==="educator"?"educator":"family",expires_at:new Date(Date.now()+86400000).toISOString()});
-      if(row.error)throw Error("Disposable share creation failed");evidence.shareLinks=Number(evidence.shareLinks)+1;return token;
+      const id = fixture.shareIds?.[slot];
+      if (!id || slot !== evidence.shareLinks) throw Error("Unexpected share sequence");
+      const audience = c.role === "educator" ? "educator" : "family";
+      await applyMembershipSharingChange({supabase:c.client,userId:c.id}, {
+        request_id:id, expected_viewer_id:c.id, student_id:fixture.studentId, expected:{},
+      }, "share_create", fixture.reportId, {audience,expires_in_days:1});
+      const row = await c.client.from("share_tokens").select("token,revoked").filter("context_bound","eq",true).filter("bound_student_id","eq",fixture.studentId)
+        .eq("id",id).eq("report_id",fixture.reportId).eq("created_by",c.id).eq("audience",audience).single();
+      if (row.error || !row.data || row.data.revoked !== false || !row.data.token)
+        throw Error("Disposable share creation unconfirmed");
+      evidence.shareLinks=Number(evidence.shareLinks)+1;
+      return row.data.token;
     };
     for (const [i, c] of participants.entries()) {
       fixture.relationshipsAttempted = true;
@@ -283,7 +288,7 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
       for (const identity of ["owner_id", "student_user_id"] as const) {
         const attempt = await c.client
           .from("students")
-          .update({ [identity]: c.id })
+          .update(identity === "owner_id" ? {owner_id:c.id} : {student_user_id:c.id})
           .eq("id", fixture.studentId)
           .select("id");
         expect(attempt.error?.code).toBe("42501");
@@ -390,7 +395,11 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
       .eq("report_id", fixture.reportId);
     expect(history.error).toBeNull();
     expect(history.data).toHaveLength(3);
+    expect(evidence.shareLinks).toBe(evidence.maxShareLinks);
     evidence.historyVersions = 3;
+  } catch (error) {
+    primary = error;
+    throw error;
   } finally {
     const errors: string[] = [];
     const cleanupActors = fixture.actorIds
@@ -415,6 +424,7 @@ test("explicit editor/admin access cannot be manufactured or retained after revo
       info.outputPath("linked-report-access.json"),
       JSON.stringify(evidence, null, 2),
     );
+    if (errors.length && primary) throw new AggregateError([primary, Error(errors.join("; "))], "Linked access and cleanup both require review");
     if (errors.length) throw Error(errors.join("; "));
   }
 });

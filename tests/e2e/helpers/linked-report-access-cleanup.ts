@@ -1,3 +1,4 @@
+import { cleanupLinkedStudent } from "./readiness-live-cleanup";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../../src/integrations/supabase/types";
 export type LinkedAccessFixture = {
@@ -9,13 +10,14 @@ export type LinkedAccessFixture = {
   shareIds?: string[];
   sharesAttempted?: boolean;
   marker: string;
+  setup?: { relationshipId: string; revision: string };
   studentAttempted: boolean;
   intakeAttempted: boolean;
   reportAttempted: boolean;
   relationshipsAttempted: boolean;
 };
 
-/** Only five exact fictional row IDs, plus truthful versions cascading with their report.
+/** Exact fictional IDs only, including the automatic guardian and report dependents.
  * All clients use the public key and their own RLS. Global absence needs independent SQL. */
 export async function cleanupLinkedAccessFixture(
   clients: Array<{ id: string; client: SupabaseClient<Database> }>,
@@ -63,17 +65,17 @@ export async function cleanupLinkedAccessFixture(
         .eq("user_id", f.actorIds[0])
         .eq("student_first_name", f.marker),
     );
-  if (f.studentAttempted)
-    for (const c of clients)
-      await run("Exact student cleanup failed", () =>
-        c.client
-          .from("students")
-          .delete()
-          .eq("id", f.studentId)
-          .eq("owner_id", c.id)
-          .eq("first_name", f.marker)
-          .eq("is_demo", true),
-      );
+  if (f.studentAttempted) {
+    if (!f.setup || errors.length) {
+      errors.push("Student cleanup requires confirmed setup and child cleanup");
+    } else {
+      try {
+        await cleanupLinkedStudent(owner, { ownerId:f.actorIds[0], studentId:f.studentId, marker:f.marker }, f.setup);
+      } catch {
+        errors.push("Exact student cleanup unconfirmed; reconcile the original receipt");
+      }
+    }
+  }
   for (const [table, column, id] of [
     ["students", "id", f.studentId],
     ["student_intakes", "id", f.intakeId],
@@ -85,7 +87,7 @@ export async function cleanupLinkedAccessFixture(
       const result = await owner
         .from(table)
         .select("id", { head: true, count: "exact" })
-        .eq(column, id);
+        .filter(column, "eq", id);
       if (result.error || result.count !== 0)
         errors.push(`Caller-RLS cleanup readback failed: ${table}`);
     } catch {
@@ -118,9 +120,12 @@ export function linkedAccessCleanupVerificationSql(f: LinkedAccessFixture) {
   return `-- Exact fictional identifiers from ${f.marker}; metadata/counts only. No mutation.
 BEGIN READ ONLY;
 DO $scope$ BEGIN
- IF current_user<>'postgres' OR EXISTS(SELECT 1 FROM pg_class WHERE oid IN ('public.students'::regclass,'public.student_intakes'::regclass,'public.pathway_reports'::regclass,'public.pathway_report_versions'::regclass,'public.student_relationships'::regclass,'public.student_collaborators'::regclass,'public.channels'::regclass,'public.share_tokens'::regclass) AND (relowner<>current_user::regrole OR relforcerowsecurity)) THEN RAISE EXCEPTION 'Expected independent table-owner reader'; END IF;
+ IF current_user<>'postgres' OR EXISTS(SELECT 1 FROM pg_class WHERE oid IN ('public.student_guardians'::regclass,'public.student_lifecycle_receipts'::regclass,'public.membership_sharing_receipts'::regclass,'public.students'::regclass,'public.student_intakes'::regclass,'public.pathway_reports'::regclass,'public.pathway_report_versions'::regclass,'public.student_relationships'::regclass,'public.student_collaborators'::regclass,'public.channels'::regclass,'public.share_tokens'::regclass) AND (relowner<>current_user::regrole OR relforcerowsecurity)) THEN RAISE EXCEPTION 'Expected independent table-owner reader'; END IF;
 END; $scope$;
 SELECT jsonb_build_object('run_marker','${f.marker}','operator',current_user,'read_only',current_setting('transaction_read_only'),'observed_at',now(),
+ 'guardian_count',(SELECT count(*) FROM public.student_guardians WHERE student_id='${f.studentId}'::uuid),
+ 'removed_receipt',(SELECT count(*) FROM public.student_lifecycle_receipts WHERE student_id='${f.studentId}'::uuid AND original_owner_id='${f.actorIds[0]}'::uuid AND removed_at IS NOT NULL),
+ 'share_receipts',(SELECT count(*) FROM public.membership_sharing_receipts WHERE target_id='${f.reportId}'::uuid),
  'student_count',(SELECT count(*) FROM public.students WHERE id='${f.studentId}'::uuid),
  'intake_count',(SELECT count(*) FROM public.student_intakes WHERE id='${f.intakeId}'::uuid),
  'report_count',(SELECT count(*) FROM public.pathway_reports WHERE id='${f.reportId}'::uuid),

@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/integrations/supabase/types";
 import {
+  setupLinkedStudent,
+  cleanupLinkedStudent,
   setupReadiness,
   cleanupReadiness,
   readinessAbsenceSql,
@@ -271,4 +273,31 @@ it("keeps the live fixture score compatible with the canonical integer column", 
   expect(Number.isInteger(fixtureScore)).toBe(true);
   expect(fixtureScore).toBeGreaterThanOrEqual(0);
   expect(fixtureScore).toBeLessThanOrEqual(100);
+});
+
+const linked = { ...parent, marker: "QA Linked Access 12345-1" };
+it("pins the linked student to the original Family setup and deletion receipts", async () => {
+  const { client, calls } = setup(linked);
+  const receipt = await setupLinkedStudent(client, linked);
+  expect(receipt).toEqual({ relationshipId: id(4), revision });
+  await cleanupLinkedStudent(client, linked, receipt);
+  expect(calls.filter((c) => /^(POST|DELETE)/.test(c))).toEqual([
+    "POST create_student_with_setup",
+    "POST delete_student_profile",
+  ]);
+});
+it.each(["changedLink", "stale", "extraChild", "wrongOwner", "extraLink"])(
+  "refuses linked student cleanup with %s",
+  async (fault) => {
+    const { client, calls } = setup(linked, fault);
+    const receipt = await setupLinkedStudent(client, linked);
+    await expect(cleanupLinkedStudent(client, linked, receipt)).rejects.toThrow();
+    expect(calls).not.toContain("POST delete_student_profile");
+  },
+);
+it("does not allow linked and Readiness scopes to substitute for one another", async () => {
+  const { client, calls } = setup(linked);
+  expect(() => setupLinkedStudent(client, parent)).toThrow();
+  await expect(setupReadiness(client, linked)).rejects.toThrow();
+  expect(calls).toEqual([]);
 });

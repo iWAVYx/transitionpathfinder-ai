@@ -70,6 +70,36 @@ export async function setupReadiness(
   f: ReadinessScope,
 ): Promise<Setup> {
   validateReadinessScope(f);
+  return setupStudent(client, f);
+}
+type LinkedStudent = Pick<ReadinessScope, "ownerId" | "studentId" | "marker">;
+function linkedScope(f: LinkedStudent): ReadinessScope {
+  if (
+    !uuid.test(f.ownerId) ||
+    !uuid.test(f.studentId) ||
+    f.ownerId === f.studentId ||
+    !/^QA Linked Access \d+-\d+$/.test(f.marker)
+  )
+    throw Error("Invalid linked student scope");
+  return {
+    ownerId: f.ownerId,
+    studentId: f.studentId,
+    marker: f.marker,
+    role: "parent",
+    scoreId: "",
+  };
+}
+export function setupLinkedStudent(client: SupabaseClient<Database>, f: LinkedStudent) {
+  return setupStudent(client, linkedScope(f));
+}
+export function cleanupLinkedStudent(
+  client: SupabaseClient<Database>,
+  f: LinkedStudent,
+  setup: Setup,
+) {
+  return cleanupStudent(client, linkedScope(f), setup);
+}
+async function setupStudent(client: SupabaseClient<Database>, f: ReadinessScope): Promise<Setup> {
   const email = "e2e." + f.role + "@staging.transitionforwardct.test";
   const profile = await client
     .from("profiles")
@@ -133,6 +163,9 @@ export async function cleanupReadiness(
   setup: Setup,
 ) {
   validateReadinessScope(f);
+  return cleanupStudent(client, f, setup);
+}
+async function cleanupStudent(client: SupabaseClient<Database>, f: ReadinessScope, setup: Setup) {
   const s = await client
     .from("students")
     .select("id,owner_id,first_name,last_name,notes,updated_at,student_user_id,grade_band")
