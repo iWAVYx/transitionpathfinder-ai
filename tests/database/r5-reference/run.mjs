@@ -171,6 +171,7 @@ async function main() {
     ),
     "t",
   );
+  // Temporary staging worker v2 must authenticate before creating the retained student.
   phase("worker identity");
   const worker = await confirmWorker(secret, fetch, session.access_token);
   phase("worker identity " + worker);
