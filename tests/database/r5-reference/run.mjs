@@ -1,3 +1,4 @@
+import { confirmWorker } from "./worker-identity.mjs";
 // One protected staging test. Never log a request, secret, student identifier or private response.
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
@@ -126,12 +127,10 @@ async function main() {
   );
   assert(env.BACKEND === backend && pass && dbpass && secret && env.PUBLIC_KEY);
   phase("worker identity");
-  const claims = JSON.parse(Buffer.from(secret.split(".")[1], "base64url"));
-  assert(
-    claims.ref === ref &&
-      claims.role === "service_role" &&
-      claims.exp * 1000 > Date.now() + 1800000,
-  );
+  const worker = await confirmWorker(secret);
+  phase("worker identity " + worker);
+  assert.equal(worker, "confirmed");
+  phase("fictional sample verification");
   const payload = JSON.parse(
     readFileSync("docs/production-readiness/proposals/document-storage-provider-probe-plan.json"),
   ).stage_a.payload;

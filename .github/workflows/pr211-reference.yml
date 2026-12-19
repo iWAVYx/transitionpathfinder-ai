@@ -2,13 +2,26 @@ name: PR211 retained document acceptance
 on:
   push:
     branches: ["codex/ppt-output-quality-print"]
-    paths: ["tests/database/r5-reference/run.mjs"]
+    paths: ["tests/database/r5-reference/run.mjs", "tests/database/r5-reference/worker-check.mjs"]
 permissions:
   contents: read
 concurrency:
   group: deploy-staging
   cancel-in-progress: false
 jobs:
+  identity:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Check staging document worker identity only' && github.run_attempt == 1
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check staging worker without submitting work
+        env:
+          WORKER_TOKEN: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node tests/database/r5-reference/worker-check.mjs
   reference:
     if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Verify one retained staging reference document' && github.run_attempt == 1
     environment: staging
