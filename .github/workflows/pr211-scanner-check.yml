@@ -1,0 +1,28 @@
+name: PR211 scanner response check
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths:
+      - "tests/database/r2-scan-request.txt"
+permissions:
+  contents: read
+jobs:
+  scan:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Request one protected staging scanner check' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - name: Check the fictional transport without credentials
+        run: node --experimental-strip-types --test tests/database/r2-scan-probe.test.mjs
+      - name: Verify one response with the staging scanner
+        env:
+          CLOUDMERSIVE_API_KEY: ${{ secrets.STAGING_CLOUDMERSIVE_API_KEY }}
+          R2_CHECK: one-staging-scan
+        run: node --experimental-strip-types tests/database/r2-scan-probe.mjs

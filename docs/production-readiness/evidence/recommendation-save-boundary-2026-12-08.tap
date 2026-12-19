@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: calendar parent: explicit editing and exact output
+ok 1 - calendar parent: explicit editing and exact output
+  ---
+  duration_ms: 50.620931
+  type: 'test'
+  ...
+# Subtest: calendar case_manager: explicit editing and exact output
+ok 2 - calendar case_manager: explicit editing and exact output
+  ---
+  duration_ms: 24.918845
+  type: 'test'
+  ...
+# Subtest: calendar student: explicit editing and exact output
+ok 3 - calendar student: explicit editing and exact output
+  ---
+  duration_ms: 23.726348
+  type: 'test'
+  ...
+# Subtest: calendar school_admin: explicit editing and exact output
+ok 4 - calendar school_admin: explicit editing and exact output
+  ---
+  duration_ms: 24.200688
+  type: 'test'
+  ...
+# Subtest: calendar district_admin: explicit editing and exact output
+ok 5 - calendar district_admin: explicit editing and exact output
+  ---
+  duration_ms: 23.357994
+  type: 'test'
+  ...
+# Subtest: calendar admin: explicit editing and exact output
+ok 6 - calendar admin: explicit editing and exact output
+  ---
+  duration_ms: 22.66855
+  type: 'test'
+  ...
+# Subtest: calendar partner: explicit editing and exact output
+ok 7 - calendar partner: explicit editing and exact output
+  ---
+  duration_ms: 19.0249
+  type: 'test'
+  ...
+# Subtest: prep parent: explicit editing and exact output
+ok 8 - prep parent: explicit editing and exact output
+  ---
+  duration_ms: 63.962978
+  type: 'test'
+  ...
+# Subtest: prep case_manager: explicit editing and exact output
+ok 9 - prep case_manager: explicit editing and exact output
+  ---
+  duration_ms: 31.329614
+  type: 'test'
+  ...
+# Subtest: prep student: explicit editing and exact output
+ok 10 - prep student: explicit editing and exact output
+  ---
+  duration_ms: 24.071589
+  type: 'test'
+  ...
+# Subtest: prep school_admin: explicit editing and exact output
+ok 11 - prep school_admin: explicit editing and exact output
+  ---
+  duration_ms: 21.930652
+  type: 'test'
+  ...
+# Subtest: prep district_admin: explicit editing and exact output
+ok 12 - prep district_admin: explicit editing and exact output
+  ---
+  duration_ms: 26.122278
+  type: 'test'
+  ...
+# Subtest: prep admin: explicit editing and exact output
+ok 13 - prep admin: explicit editing and exact output
+  ---
+  duration_ms: 21.973652
+  type: 'test'
+  ...
+# Subtest: prep partner: explicit editing and exact output
+ok 14 - prep partner: explicit editing and exact output
+  ---
+  duration_ms: 219.816146
+  type: 'test'
+  ...
+# Subtest: calendar parent: no implicit foreign-student access
+ok 15 - calendar parent: no implicit foreign-student access
+  ---
+  duration_ms: 19.910149
+  type: 'test'
+  ...
+# Subtest: calendar case_manager: no implicit foreign-student access
+ok 16 - calendar case_manager: no implicit foreign-student access
+  ---
+  duration_ms: 18.244289
+  type: 'test'
+  ...
+# Subtest: calendar student: no implicit foreign-student access
+ok 17 - calendar student: no implicit foreign-student access
+  ---
+  duration_ms: 19.116172
+  type: 'test'
+  ...
+# Subtest: calendar school_admin: no implicit foreign-student access
+ok 18 - calendar school_admin: no implicit foreign-student access
+  ---
+  duration_ms: 20.12716
+  type: 'test'
+  ...
+# Subtest: calendar district_admin: no implicit foreign-student access
+ok 19 - calendar district_admin: no implicit foreign-student access
+  ---
+  duration_ms: 18.806251
+  type: 'test'
+  ...
+# Subtest: calendar admin: no implicit foreign-student access
+ok 20 - calendar admin: no implicit foreign-student access
+  ---
+  duration_ms: 19.70874
+  type: 'test'
+  ...
+# Subtest: calendar partner: no implicit foreign-student access
+ok 21 - calendar partner: no implicit foreign-student access
+  ---
+  duration_ms: 21.04962
+  type: 'test'
+  ...
+# Subtest: prep parent: no implicit foreign-student access
+ok 22 - prep parent: no implicit foreign-student access
+  ---
+  duration_ms: 18.114238
+  type: 'test'
+  ...
+# Subtest: prep case_manager: no implicit foreign-student access
+ok 23 - prep case_manager: no implicit foreign-student access
+  ---
+  duration_ms: 18.097232
+  type: 'test'
+  ...
+# Subtest: prep student: no implicit foreign-student access
+ok 24 - prep student: no implicit foreign-student access
+  ---
+  duration_ms: 67.535395
+  type: 'test'
+  ...
+# Subtest: prep school_admin: no implicit foreign-student access
+ok 25 - prep school_admin: no implicit foreign-student access
+  ---
+  duration_ms: 26.316596
+  type: 'test'
+  ...
+# Subtest: prep district_admin: no implicit foreign-student access
+ok 26 - prep district_admin: no implicit foreign-student access
+  ---
+  duration_ms: 18.55405
+  type: 'test'
+  ...
+# Subtest: prep admin: no implicit foreign-student access
+ok 27 - prep admin: no implicit foreign-student access
+  ---
+  duration_ms: 17.41556
+  type: 'test'
+  ...
+# Subtest: prep partner: no implicit foreign-student access
+ok 28 - prep partner: no implicit foreign-student access
+  ---
+  duration_ms: 17.638601
+  type: 'test'
+  ...
+# Subtest: calendar: cancellation blocks late requests; recovery never recreates deleted records
+ok 29 - calendar: cancellation blocks late requests; recovery never recreates deleted records
+  ---
+  duration_ms: 28.010624
+  type: 'test'
+  ...
+# Subtest: prep: cancellation blocks late requests; recovery never recreates deleted records
+ok 30 - prep: cancellation blocks late requests; recovery never recreates deleted records
+  ---
+  duration_ms: 25.039542
+  type: 'test'
+  ...
+# Subtest: no upcoming meeting cancels the request with no preparation writes
+ok 31 - no upcoming meeting cancels the request with no preparation writes
+  ---
+  duration_ms: 19.490161
+  type: 'test'
+  ...
+# Subtest: next meeting excludes cancelled, past and foreign-student meetings
+ok 32 - next meeting excludes cancelled, past and foreign-student meetings
+  ---
+  duration_ms: 23.123955
+  type: 'test'
+  ...
+# Subtest: calendar record: complete rollback
+ok 33 - calendar record: complete rollback
+  ---
+  duration_ms: 23.268644
+  type: 'test'
+  ...
+# Subtest: calendar receipt: complete rollback
+ok 34 - calendar receipt: complete rollback
+  ---
+  duration_ms: 23.814611
+  type: 'test'
+  ...
+# Subtest: calendar changed-record: complete rollback
+ok 35 - calendar changed-record: complete rollback
+  ---
+  duration_ms: 23.412366
+  type: 'test'
+  ...
+# Subtest: calendar changed-receipt: complete rollback
+ok 36 - calendar changed-receipt: complete rollback
+  ---
+  duration_ms: 23.119434
+  type: 'test'
+  ...
+# Subtest: prep record: complete rollback
+ok 37 - prep record: complete rollback
+  ---
+  duration_ms: 23.655831
+  type: 'test'
+  ...
+# Subtest: prep receipt: complete rollback
+ok 38 - prep receipt: complete rollback
+  ---
+  duration_ms: 24.382532
+  type: 'test'
+  ...
+# Subtest: prep changed-record: complete rollback
+ok 39 - prep changed-record: complete rollback
+  ---
+  duration_ms: 22.902858
+  type: 'test'
+  ...
+# Subtest: prep changed-receipt: complete rollback
+ok 40 - prep changed-receipt: complete rollback
+  ---
+  duration_ms: 22.904014
+  type: 'test'
+  ...
+# Subtest: calendar recovery waits for COMMIT
+ok 41 - calendar recovery waits for COMMIT
+  ---
+  duration_ms: 89.475733
+  type: 'test'
+  ...
+# Subtest: calendar recovery waits for ROLLBACK
+ok 42 - calendar recovery waits for ROLLBACK
+  ---
+  duration_ms: 86.849396
+  type: 'test'
+  ...
+# Subtest: prep recovery waits for COMMIT
+ok 43 - prep recovery waits for COMMIT
+  ---
+  duration_ms: 86.340423
+  type: 'test'
+  ...
+# Subtest: prep recovery waits for ROLLBACK
+ok 44 - prep recovery waits for ROLLBACK
+  ---
+  duration_ms: 86.750081
+  type: 'test'
+  ...
+# Subtest: calendar ownership removal COMMIT holds authority
+ok 45 - calendar ownership removal COMMIT holds authority
+  ---
+  duration_ms: 89.000657
+  type: 'test'
+  ...
+# Subtest: calendar ownership removal ROLLBACK holds authority
+ok 46 - calendar ownership removal ROLLBACK holds authority
+  ---
+  duration_ms: 91.058321
+  type: 'test'
+  ...
+# Subtest: prep ownership removal COMMIT holds authority
+ok 47 - prep ownership removal COMMIT holds authority
+  ---
+  duration_ms: 87.51213
+  type: 'test'
+  ...
+# Subtest: prep ownership removal ROLLBACK holds authority
+ok 48 - prep ownership removal ROLLBACK holds authority
+  ---
+  duration_ms: 92.396593
+  type: 'test'
+  ...
+# Subtest: meeting cancellation COMMIT cannot race preparation into a cancelled meeting
+ok 49 - meeting cancellation COMMIT cannot race preparation into a cancelled meeting
+  ---
+  duration_ms: 92.355892
+  type: 'test'
+  ...
+# Subtest: meeting cancellation ROLLBACK cannot race preparation into a cancelled meeting
+ok 50 - meeting cancellation ROLLBACK cannot race preparation into a cancelled meeting
+  ---
+  duration_ms: 96.966729
+  type: 'test'
+  ...
+# Subtest: invalid recommendation is rejected before writes
+ok 51 - invalid recommendation is rejected before writes
+  ---
+  duration_ms: 19.361788
+  type: 'test'
+  ...
+# Subtest: invalid recommendation is rejected before writes
+ok 52 - invalid recommendation is rejected before writes
+  ---
+  duration_ms: 18.971244
+  type: 'test'
+  ...
+# Subtest: invalid recommendation is rejected before writes
+ok 53 - invalid recommendation is rejected before writes
+  ---
+  duration_ms: 19.35652
+  type: 'test'
+  ...
+# Subtest: invalid recommendation is rejected before writes
+ok 54 - invalid recommendation is rejected before writes
+  ---
+  duration_ms: 21.379117
+  type: 'test'
+  ...
+# Subtest: invalid recommendation is rejected before writes
+ok 55 - invalid recommendation is rejected before writes
+  ---
+  duration_ms: 19.323614
+  type: 'test'
+  ...
+# Subtest: calendar: partner recommendation keeps the correct wording
+ok 56 - calendar: partner recommendation keeps the correct wording
+  ---
+  duration_ms: 20.719343
+  type: 'test'
+  ...
+# Subtest: prep: partner recommendation keeps the correct wording
+ok 57 - prep: partner recommendation keeps the correct wording
+  ---
+  duration_ms: 20.57489
+  type: 'test'
+  ...
+# Subtest: calendar: forged actor and wrong-kind recovery are rejected
+ok 58 - calendar: forged actor and wrong-kind recovery are rejected
+  ---
+  duration_ms: 24.698438
+  type: 'test'
+  ...
+# Subtest: prep: forged actor and wrong-kind recovery are rejected
+ok 59 - prep: forged actor and wrong-kind recovery are rejected
+  ---
+  duration_ms: 29.024591
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2359.308797

@@ -1,5 +1,7 @@
+import {beginBridgeWrite,bridgeReadIntent,confirmBridgeRequest} from "@/lib/bridgeforward-write-intent";
+import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -45,6 +47,7 @@ export const Route = createFileRoute(
 });
 
 type Option = {
+  updated_at?: string;
   id?: string;
   student_id: string;
   school_name: string;
@@ -68,7 +71,8 @@ const OPTION_TYPES = [
   { v: "district_program", l: "District Program" },
 ];
 
-function FitFinderPage() {
+function FitFinderPage() {const {user,loading}=useAuth();if(loading||!user)return <SiteShell><p>Loading BridgeForward…</p></SiteShell>;return <FitFinderPageSession key={user.id} viewerId={user.id}/>;}
+function FitFinderPageSession({viewerId}:{viewerId:string}) {
   const loadStudents = useServerFn(listStudents);
   const loadOptions = useServerFn(listHighSchoolOptions);
   const saveOption = useServerFn(upsertHighSchoolOption);
@@ -78,7 +82,15 @@ function FitFinderPage() {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [studentId, setStudentId] = useState("");
+  const [uncertain,setUncertain]=useState(false);
+  function intent(row:{id:string;updated_at:string}|null){const result=beginBridgeWrite(viewerId,studentId,row);setUncertain(true);return result;}
+  function confirmed(id:string|null|undefined){setUncertain(confirmBridgeRequest(viewerId,studentId,id));}
+  const [failed,setFailed]=useState(false),[retry,setRetry]=useState(0),[loadedStudent,setLoadedStudent]=useState('');
+  const scope=useMemo(()=>({studentId}),[studentId]),scopeRef=useRef(scope),alive=useRef(false);scopeRef.current=scope;
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+
   const [options, setOptions] = useState<Option[]>([]);
+  const [loadedReview,setLoadedReview]=useState<{id:string;updated_at:string}|null>(null);
   const [review, setReview] = useState({
     family_priorities: "",
     student_voice: "",
@@ -88,21 +100,24 @@ function FitFinderPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    loadStudents().then(({ students }) => {
-      setStudents(students);
-      if (students[0]) setStudentId(students[0].id);
-      else setLoading(false);
-    });
-  }, [loadStudents]);
+    let cancelled=false;setLoading(true);setFailed(false);
+    loadStudents({data:{expected_viewer_id:viewerId}}).then(result=>{
+      if(cancelled)return;if(result.loadFailed)throw Error();setStudents(result.students);
+      setStudentId(previous=>result.students.some(s=>s.id===previous)?previous:result.students[0]?.id??'');
+      if(!result.students.length)setLoading(false);
+    }).catch(()=>{if(!cancelled){setFailed(true);setLoading(false);}});
+    return()=>{cancelled=true;};
+  }, [loadStudents,viewerId,retry]);
 
   useEffect(() => {
     if (!studentId) return;
-    setLoading(true);
-    Promise.all([
-      loadOptions({ data: { studentId } }),
-      loadReview({ data: { studentId } }),
-    ])
-      .then(([{ options }, { review }]) => {
+    let cancelled=false;setFailed(false);setLoading(true);setLoadedStudent('');setBusy(false);
+    Promise.resolve().then(()=>Promise.all([
+      loadOptions({ data: bridgeReadIntent(viewerId,studentId) }),
+      loadReview({ data: bridgeReadIntent(viewerId,studentId) }),
+    ]))
+      .then(([{ options,confirmed_request_id }, { review }]) => {
+        if(cancelled)return;confirmed(confirmed_request_id);setLoadedReview(review);
         setOptions((options ?? []) as Option[]);
         setReview({
           family_priorities: review?.family_priorities ?? "",
@@ -110,8 +125,11 @@ function FitFinderPage() {
           questions_for_team: review?.questions_for_team ?? "",
         });
       })
-      .finally(() => setLoading(false));
-  }, [studentId, loadOptions, loadReview]);
+      .then(()=>{if(!cancelled)setLoadedStudent(studentId);})
+      .catch(()=>{if(!cancelled)setFailed(true);})
+      .finally(() => {if(!cancelled)setLoading(false);});
+    return()=>{cancelled=true;};
+  }, [studentId,viewerId,retry, loadOptions, loadReview]);
 
   function addBlankOption() {
     setOptions((p) => [
@@ -121,6 +139,8 @@ function FitFinderPage() {
   }
 
   async function persistOption(idx: number) {
+    if(loading||failed||uncertain||loadedStudent!==studentId)return;const operationScope=scope;
+
     const o = options[idx];
     if (!o.school_name.trim()) {
       toast.error("Add a school name first");
@@ -128,50 +148,60 @@ function FitFinderPage() {
     }
     setBusy(true);
     try {
-      const { id } = await saveOption({
+      const result = await saveOption({
         data: {
           ...o,
+          ...intent(o.id?{id:o.id,updated_at:o.updated_at!}:null),
           student_id: studentId,
           school_name: o.school_name.trim(),
           option_type: o.option_type as never,
         },
       });
-      setOptions((p) => p.map((x, i) => (i === idx ? { ...x, id } : x)));
+      if(!alive.current||scopeRef.current!==operationScope)return;
+      confirmed(result.receipt.request_id);setRetry(value=>value+1);
       toast.success("School option saved");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
-      setBusy(false);
+      if(alive.current&&scopeRef.current===operationScope)setBusy(false);
     }
   }
 
-  async function deleteOption(idx: number) {
-    const o = options[idx];
-    if (o.id) {
-      await removeOption({ data: { id: o.id } });
-    }
-    setOptions((p) => p.filter((_, i) => i !== idx));
+  async function deleteOption(idx:number){
+    if(loading||failed||uncertain||busy||loadedStudent!==studentId)return;const operationScope=scope;const option=options[idx];
+    if(!option.id){setOptions(p=>p.filter((_,i)=>i!==idx));return;}
+    setBusy(true);try{const result=await removeOption({data:{id:option.id,student_id:studentId,...intent({id:option.id,updated_at:option.updated_at!})}});if(!alive.current||scopeRef.current!==operationScope)return;confirmed(result.receipt.request_id);setRetry(value=>value+1);}catch(error){if(alive.current&&scopeRef.current===operationScope)toast.error(error instanceof Error?error.message:"Removal was not confirmed. Check current records.");}finally{if(alive.current&&scopeRef.current===operationScope)setBusy(false);}
   }
 
   async function saveReviewNow() {
+    if(loading||failed||uncertain||loadedStudent!==studentId)return;const operationScope=scope;
+
     setBusy(true);
     try {
-      await saveReview({
+      const result=await saveReview({
         data: {
           student_id: studentId,
+          ...intent(loadedReview),
           family_priorities: review.family_priorities || null,
           student_voice: review.student_voice || null,
           questions_for_team: review.questions_for_team || null,
         },
       });
+      if(!alive.current||scopeRef.current!==operationScope)return;
+      confirmed(result.receipt.request_id);setRetry(value=>value+1);
       toast.success("Fit review saved");
     } catch (err) {
+      if(!alive.current||scopeRef.current!==operationScope)return;
       toast.error(err instanceof Error ? err.message : "Could not save");
     } finally {
-      setBusy(false);
+      if(alive.current&&scopeRef.current===operationScope)setBusy(false);
     }
   }
 
+  if(uncertain&&!loading)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>The previous change needs confirmation before another save.</p><Button onClick={()=>setRetry(value=>value+1)}>Check Current Records</Button></div></SiteShell>;
+  if(failed)return <SiteShell><div role="alert" className="mx-auto max-w-3xl px-4 py-8"><p>BridgeForward records could not be loaded. Please try again.</p><Button onClick={()=>setRetry(value=>value+1)}>Try Again</Button></div></SiteShell>;
+  if(loading||(studentId&&loadedStudent!==studentId))return <SiteShell><p className="mx-auto max-w-3xl px-4 py-8">Loading BridgeForward…</p></SiteShell>;
   if (students.length === 0 && !loading) {
     return (
       <SiteShell>
@@ -241,6 +271,8 @@ function FitFinderPage() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      aria-label={`Remove ${o.school_name || `option ${idx + 1}`}`}
+                      disabled={busy||uncertain}
                       onClick={() => deleteOption(idx)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -354,7 +386,7 @@ function FitFinderPage() {
                       <Button
                         size="sm"
                         onClick={() => persistOption(idx)}
-                        disabled={busy}
+                        disabled={busy||uncertain}
                       >
                         Save option
                       </Button>
@@ -413,7 +445,7 @@ function FitFinderPage() {
                   />
                 </div>
                 <div className="flex justify-end">
-                  <Button onClick={saveReviewNow} disabled={busy}>
+                  <Button onClick={saveReviewNow} disabled={busy||uncertain}>
                     Save review
                   </Button>
                 </div>

@@ -1,0 +1,41 @@
+-- Private staging proposal only. Verify target and ledger independently. No automatic apply.
+BEGIN;
+SET LOCAL lock_timeout='4s';
+SET LOCAL statement_timeout='20s';
+SET LOCAL search_path=pg_catalog;
+SET LOCAL row_security=off;
+DO $boundary$
+BEGIN
+ IF current_setting('tf.reviewed_phase',true) IS DISTINCT FROM 'qgrertkqbwanerqqemph/hold'
+ OR session_user <> 'postgres' OR current_user <> 'postgres'
+ OR (SELECT rolsuper FROM pg_roles WHERE rolname=current_user) IS DISTINCT FROM false
+ OR (SELECT relrowsecurity FROM pg_class WHERE oid='storage.objects'::regclass) IS DISTINCT FROM true
+ OR (SELECT count(*) FROM pg_roles WHERE rolname IN ('anon','authenticated') AND NOT rolsuper AND NOT rolbypassrls)<>2
+ OR (SELECT md5(string_agg(version,',' ORDER BY version COLLATE "C")) FROM supabase_migrations.schema_migrations)
+ IS DISTINCT FROM 'fb890263fc76e96318d0c53c764e7ac6'
+ THEN RAISE EXCEPTION 'Stop: staging role, review phase, RLS or version mismatch'; END IF;
+END;
+$boundary$;
+DO $legacy$
+BEGIN
+ IF to_regclass('public.document_operation_control') IS NOT NULL OR to_regclass('public.document_upload_attempts') IS NOT NULL
+ THEN RAISE EXCEPTION 'Stop: unexpected installation state'; END IF;
+END;
+$legacy$;
+CREATE POLICY tf211_hold_insert ON storage.objects AS RESTRICTIVE FOR INSERT TO anon, authenticated WITH CHECK (bucket_id IS DISTINCT FROM 'student-documents');
+CREATE POLICY tf211_hold_update ON storage.objects AS RESTRICTIVE FOR UPDATE TO anon, authenticated USING (bucket_id IS DISTINCT FROM 'student-documents') WITH CHECK (bucket_id IS DISTINCT FROM 'student-documents');
+CREATE POLICY tf211_hold_delete ON storage.objects AS RESTRICTIVE FOR DELETE TO anon, authenticated USING (bucket_id IS DISTINCT FROM 'student-documents');
+DO $verify$
+DECLARE expr text := '(bucket_id IS DISTINCT FROM ''student-documents''::text)';
+BEGIN
+ IF (SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass AND starts_with(polname::text,'tf211_hold_'))<>3
+ OR (SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass
+      AND NOT polpermissive
+      AND cardinality(polroles)=2 AND polroles @> ARRAY['anon'::regrole::oid,'authenticated'::regrole::oid]
+      AND ((polname='tf211_hold_insert' AND polcmd='a' AND polqual IS NULL AND pg_get_expr(polwithcheck,polrelid)=expr)
+        OR (polname='tf211_hold_update' AND polcmd='w' AND pg_get_expr(polqual,polrelid)=expr AND pg_get_expr(polwithcheck,polrelid)=expr)
+        OR (polname='tf211_hold_delete' AND polcmd='d' AND pg_get_expr(polqual,polrelid)=expr AND polwithcheck IS NULL)))<>3
+ THEN RAISE EXCEPTION 'Stop: temporary policies absent or changed'; END IF;
+END;
+$verify$;
+COMMIT;

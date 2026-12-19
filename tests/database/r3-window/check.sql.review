@@ -1,0 +1,16 @@
+BEGIN READ ONLY;
+SET LOCAL search_path=pg_catalog;
+DO $verify$
+DECLARE expr text := '(bucket_id IS DISTINCT FROM ''student-documents''::text)';
+BEGIN
+ IF (SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass AND starts_with(polname::text,'tf211_hold_'))<>3
+ OR (SELECT count(*) FROM pg_policy WHERE polrelid='storage.objects'::regclass
+      AND NOT polpermissive
+      AND cardinality(polroles)=2 AND polroles @> ARRAY['anon'::regrole::oid,'authenticated'::regrole::oid]
+      AND ((polname='tf211_hold_insert' AND polcmd='a' AND polqual IS NULL AND pg_get_expr(polwithcheck,polrelid)=expr)
+        OR (polname='tf211_hold_update' AND polcmd='w' AND pg_get_expr(polqual,polrelid)=expr AND pg_get_expr(polwithcheck,polrelid)=expr)
+        OR (polname='tf211_hold_delete' AND polcmd='d' AND pg_get_expr(polqual,polrelid)=expr AND polwithcheck IS NULL)))<>3
+ THEN RAISE EXCEPTION 'Stop: temporary policies absent or changed'; END IF;
+END;
+$verify$;
+ROLLBACK;

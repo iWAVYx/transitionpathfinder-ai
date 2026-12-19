@@ -1,0 +1,91 @@
+{
+  "schema": "student-lifecycle-boundary-review-v1",
+  "date": "2026-12-04",
+  "scope": "Three remaining P1 student lifecycle dispositions, including verified restrictive release behavior; no complete retention/storage cleanup claim.",
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47131584783",
+  "native_source_commit": "f14a8c1cc293e36f102b1d4ffcbf6f49742fa932",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 21,
+    "native_full_chain_installed": true,
+    "source_commit": "f14a8c1cc293e36f102b1d4ffcbf6f49742fa932",
+    "draft_sha256": "dc2fda3918b0ea5e0be6400a9ae89ce26de9eca8c558e102e2b6122020c261f9",
+    "unrelated_routines_policies_preserved": true,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_cases": 28,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7249,
+  "full_unit_files": 428,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "sources": [
+    {
+      "path": "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql",
+      "sha256": "dc2fda3918b0ea5e0be6400a9ae89ce26de9eca8c558e102e2b6122020c261f9"
+    },
+    {
+      "path": "src/lib/student-lifecycle.server.ts",
+      "sha256": "3a23c5ce9eafa566e4dd449b3bf824399c0c9d1bf791f63a59659e41ae2ae369"
+    },
+    {
+      "path": "src/lib/owner/demo-seed.functions.ts",
+      "sha256": "083e6b3e8fb8e388bf6ab67c44391bfbd42263f1c7aeac2b2811117cc2cc75a0"
+    },
+    {
+      "path": "src/routes/_authenticated/owner.demo.tsx",
+      "sha256": "f7f9623c0f551a13d763f2b059b0278cf0156357e151b4f119c59f62cf98f4ca"
+    },
+    {
+      "path": "src/routes/_authenticated/students.index.tsx",
+      "sha256": "5d538edb3585309586f418489f0ffdf87df0f68ad071cc5ff2dbc17d0892783c"
+    },
+    {
+      "path": "tests/unit/student-lifecycle-receipts.test.ts",
+      "sha256": "f898ef5f93edd15aebfad2229414f2ba145eb0e4b65f9416dd118ce8398a0a74"
+    },
+    {
+      "path": "tests/unit/student-lifecycle-release-boundary.test.ts",
+      "sha256": "632095cb708d14b3fbe1206ec70e2c6d0a6eb42010346390f0578863cce6995e"
+    },
+    {
+      "path": "tests/database/student-lifecycle-boundary-native.test.mjs",
+      "sha256": "fc9941e50918135f0e38e16aec2c056012ac70442e7232eb507418175e8344fb"
+    },
+    {
+      "path": "tests/database/run-student-lifecycle-boundary-schema.mjs",
+      "sha256": "43c674a4bf7c0b67cc39b9c64b9d3e26483cb8f5e60439aa8d92925a846ac4cd"
+    },
+    {
+      "path": ".github/workflows/student-lifecycle-boundary-review.yml",
+      "sha256": "c3074408e49ac78a72b216c91e34f5f2d06d4413aa2b5a03daf2bfb69c9a2097"
+    }
+  ],
+  "restrictions": [
+    "Privileged demo account creation/reset endpoints stop before privileged IO; Owner page shows read-only inventory and public demo link.",
+    "Student removal is unavailable while retained reports, intake responses, licenses or previously guarded private content remains linked.",
+    "Retired/unconfirmed self identities require support review; recovery never permits automatic recreation."
+  ],
+  "preserved": [
+    "Normal authorized linked and self student setup, transactional creator relationship/license handling and linked-request closure.",
+    "Normal self ensuring can attach a later reserved license; the separate outcome resolver remains read-only.",
+    "Existing conversation/history retention choice and report-link retirement."
+  ],
+  "remaining_release_gates": [
+    "R1 goals/actions and previously identified composed/raw writers",
+    "R2 document operations",
+    "R3 canonical packaging and caller/SQL coupling",
+    "R4 authorized staging rollout",
+    "R5 hosted acceptance",
+    "R6 go/no-go and merge",
+    "R7 authorized production rollout"
+  ]
+}

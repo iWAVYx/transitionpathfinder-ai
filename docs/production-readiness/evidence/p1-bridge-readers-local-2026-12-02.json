@@ -1,0 +1,54 @@
+{
+  "schema": "p1-bridge-readers-local-v1",
+  "date": "2026-12-02",
+  "scope": "Four BridgeForward readers and their three page sessions; Student Voice loaded-draft initialization",
+  "focused_cases": 66,
+  "full_unit_cases": 7158,
+  "full_unit_files": 424,
+  "typescript_passed": true,
+  "isolated_build_passed": true,
+  "database_changes": false,
+  "hosted_verified": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "ready_for_cutover": false,
+  "release_authorization_granted": false,
+  "sources": [
+    {
+      "path": "src/components/students/StudentVoiceWorkspace.tsx",
+      "sha256": "5fffc47fafdb2d10b2193337434f2a2f8035c1a53f3ef0f1d90ad439d89ceb57"
+    },
+    {
+      "path": "src/lib/bridgeforward.functions.ts",
+      "sha256": "6546f0c47930f851228937a9a6c2577484ccd3cd4512c18b75806654320aba06"
+    },
+    {
+      "path": "src/lib/bridgeforward-read.server.ts",
+      "sha256": "b9cb195770e6b32f3a2e79e2fb0d5d68a6c8de59206e8c904d9de0dee1e5b848"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.intake.tsx",
+      "sha256": "9a682992c2fb28dd687743852b8728eb189d40d9233e98ef559dc0f6a361aa94"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.fit-finder.tsx",
+      "sha256": "7c6f36f45ced4b9858f6ef0b78fe9901467da840f61954597da1c3e91a627809"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.snapshot.tsx",
+      "sha256": "1dd5c32d428bf56dc41c5317f5e061687397592aa84ecdb491898aa3d85d1eb3"
+    },
+    {
+      "path": "tests/unit/bridgeforward-read-safety.test.ts",
+      "sha256": "da3192d175a024d749a789d6c91a423615bf423baf9d010953aab728b01b4b8a"
+    },
+    {
+      "path": "tests/unit/bridgeforward-session-safety.test.tsx",
+      "sha256": "c0dca8953cefa75c92ccd67325ef81677872a68971a217a57d04d2884edb3338"
+    },
+    {
+      "path": "tests/unit/student-voice-workspace.test.tsx",
+      "sha256": "a4f2592ff5c57f4e73dd0baea566668913200e4c775bf09eaed566daf5d06a7b"
+    }
+  ]
+}

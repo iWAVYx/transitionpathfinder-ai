@@ -1,0 +1,63 @@
+name: PR211 offline recovery
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths:
+      - "tests/database/r3-staging-profile.mjs"
+      - "docs/production-readiness/proposals/r3-staging-profile.json"
+      - "tests/database/r3-staging-catalog.sql"
+      - "tests/database/pr211-materialize*.mjs"
+      - ".github/workflows/pr211-offline-recovery.yml"
+      - "tests/database/pr211-versioned-package.mjs"
+      - "tests/database/run-pr211-offline-recovery.mjs"
+      - "docs/production-readiness/proposals/pr211-versioned-package.json"
+permissions:
+  contents: read
+jobs:
+  recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['15.8.1.020', '17.6.1.011']
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: supabase/postgres:${{ matrix.version }}
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify package and restore isolated clusters
+        env:
+          R3_IMAGE_VERSION: ${{ matrix.version }}
+          R3_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: node tests/database/run-pr211-offline-recovery.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr211-reference-${{ matrix.version }}
+          path: /tmp/pr211-reference.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr211-offline-recovery-${{ matrix.version }}
+          path: /tmp/pr211-offline-proof.json
+          if-no-files-found: error

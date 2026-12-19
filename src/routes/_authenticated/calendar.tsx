@@ -1,3 +1,4 @@
+import {useAuth} from "@/hooks/use-auth";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -27,12 +28,17 @@ export const Route = createFileRoute("/_authenticated/calendar")({
 });
 
 function CalendarPage() {
+  const {user,loading}=useAuth();
+  if(loading||!user)return null;
+  return <CalendarSession key={user.id} viewerId={user.id}/>;
+}
+function CalendarSession({viewerId}:{viewerId:string}) {
   const fetchStudents = useServerFn(listStudents);
   const [students, setStudents] = useState<Student[]>([]);
 
   useEffect(() => {
     let active = true;
-    fetchStudents()
+    fetchStudents({data:{expected_viewer_id:viewerId}})
       .then(({ students: rows }) => {
         if (active) setStudents(rows);
       })
@@ -40,7 +46,7 @@ function CalendarPage() {
         // The calendar itself still loads personal events through caller RLS.
       });
     return () => { active = false; };
-  }, [fetchStudents]);
+  }, [fetchStudents,viewerId]);
 
   return (
     <SiteShell>

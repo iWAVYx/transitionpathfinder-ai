@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: parent: explicit student editing controls reviewed goal batches
+ok 1 - parent: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 53.826662
+  type: 'test'
+  ...
+# Subtest: case_manager: explicit student editing controls reviewed goal batches
+ok 2 - case_manager: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 31.781965
+  type: 'test'
+  ...
+# Subtest: student: explicit student editing controls reviewed goal batches
+ok 3 - student: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 29.370858
+  type: 'test'
+  ...
+# Subtest: school_admin: explicit student editing controls reviewed goal batches
+ok 4 - school_admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 29.004438
+  type: 'test'
+  ...
+# Subtest: district_admin: explicit student editing controls reviewed goal batches
+ok 5 - district_admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 28.998844
+  type: 'test'
+  ...
+# Subtest: admin: explicit student editing controls reviewed goal batches
+ok 6 - admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 29.997965
+  type: 'test'
+  ...
+# Subtest: partner: explicit student editing controls reviewed goal batches
+ok 7 - partner: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 22.273324
+  type: 'test'
+  ...
+# Subtest: parent: no implicit access to another student's batch
+ok 8 - parent: no implicit access to another student's batch
+  ---
+  duration_ms: 23.465697
+  type: 'test'
+  ...
+# Subtest: case_manager: no implicit access to another student's batch
+ok 9 - case_manager: no implicit access to another student's batch
+  ---
+  duration_ms: 23.895032
+  type: 'test'
+  ...
+# Subtest: student: no implicit access to another student's batch
+ok 10 - student: no implicit access to another student's batch
+  ---
+  duration_ms: 25.419465
+  type: 'test'
+  ...
+# Subtest: school_admin: no implicit access to another student's batch
+ok 11 - school_admin: no implicit access to another student's batch
+  ---
+  duration_ms: 24.154244
+  type: 'test'
+  ...
+# Subtest: district_admin: no implicit access to another student's batch
+ok 12 - district_admin: no implicit access to another student's batch
+  ---
+  duration_ms: 22.62997
+  type: 'test'
+  ...
+# Subtest: admin: no implicit access to another student's batch
+ok 13 - admin: no implicit access to another student's batch
+  ---
+  duration_ms: 22.343066
+  type: 'test'
+  ...
+# Subtest: partner: no implicit access to another student's batch
+ok 14 - partner: no implicit access to another student's batch
+  ---
+  duration_ms: 26.863026
+  type: 'test'
+  ...
+# Subtest: maximum 20 selected goals save with unique exact receipts
+ok 15 - maximum 20 selected goals save with unique exact receipts
+  ---
+  duration_ms: 33.773147
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 16 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 23.935957
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 17 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 22.173225
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 18 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 21.823352
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 19 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 22.620557
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 20 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 25.069603
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 21 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 25.449764
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 22 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 29.291519
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 23 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 23.740801
+  type: 'test'
+  ...
+# Subtest: second-goal: rolls back all goals and creation receipts
+ok 24 - second-goal: rolls back all goals and creation receipts
+  ---
+  duration_ms: 28.382393
+  type: 'test'
+  ...
+# Subtest: changed-goal: rolls back all goals and creation receipts
+ok 25 - changed-goal: rolls back all goals and creation receipts
+  ---
+  duration_ms: 27.052601
+  type: 'test'
+  ...
+# Subtest: batch-insert: rolls back all goals and creation receipts
+ok 26 - batch-insert: rolls back all goals and creation receipts
+  ---
+  duration_ms: 25.09013
+  type: 'test'
+  ...
+# Subtest: batch-commit: rolls back all goals and creation receipts
+ok 27 - batch-commit: rolls back all goals and creation receipts
+  ---
+  duration_ms: 29.803149
+  type: 'test'
+  ...
+# Subtest: unused request is cancelled and late submission cannot recreate it
+ok 28 - unused request is cancelled and late submission cannot recreate it
+  ---
+  duration_ms: 23.977497
+  type: 'test'
+  ...
+# Subtest: later deleted goals are counted truthfully and never recreated by recovery
+ok 29 - later deleted goals are counted truthfully and never recreated by recovery
+  ---
+  duration_ms: 29.572459
+  type: 'test'
+  ...
+# Subtest: recovery waits for in-flight COMMIT without repeating the batch
+ok 30 - recovery waits for in-flight COMMIT without repeating the batch
+  ---
+  duration_ms: 99.90215
+  type: 'test'
+  ...
+# Subtest: recovery waits for in-flight ROLLBACK without repeating the batch
+ok 31 - recovery waits for in-flight ROLLBACK without repeating the batch
+  ---
+  duration_ms: 98.846992
+  type: 'test'
+  ...
+# Subtest: ownership loss save-first COMMIT serializes against the whole batch
+ok 32 - ownership loss save-first COMMIT serializes against the whole batch
+  ---
+  duration_ms: 98.515319
+  type: 'test'
+  ...
+# Subtest: ownership loss removal-first COMMIT serializes against the whole batch
+ok 33 - ownership loss removal-first COMMIT serializes against the whole batch
+  ---
+  duration_ms: 92.528783
+  type: 'test'
+  ...
+# Subtest: ownership loss save-first ROLLBACK serializes against the whole batch
+ok 34 - ownership loss save-first ROLLBACK serializes against the whole batch
+  ---
+  duration_ms: 99.870448
+  type: 'test'
+  ...
+# Subtest: ownership loss removal-first ROLLBACK serializes against the whole batch
+ok 35 - ownership loss removal-first ROLLBACK serializes against the whole batch
+  ---
+  duration_ms: 100.472354
+  type: 'test'
+  ...
+# Subtest: anon: private receipts and function grants match the boundary
+ok 36 - anon: private receipts and function grants match the boundary
+  ---
+  duration_ms: 10.92626
+  type: 'test'
+  ...
+# Subtest: authenticated: private receipts and function grants match the boundary
+ok 37 - authenticated: private receipts and function grants match the boundary
+  ---
+  duration_ms: 10.55047
+  type: 'test'
+  ...
+# Subtest: service_role: private receipts and function grants match the boundary
+ok 38 - service_role: private receipts and function grants match the boundary
+  ---
+  duration_ms: 9.833608
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1488.875453
