@@ -20,6 +20,8 @@ jobs:
           persist-credentials: false
       - name: Check staging worker without submitting work
         env:
+          QA_PASSWORD: ${{ secrets.STAGING_E2E_PASSWORD }}
+          PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
           WORKER_TOKEN: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
         run: node tests/database/r5-reference/worker-check.mjs
   reference:

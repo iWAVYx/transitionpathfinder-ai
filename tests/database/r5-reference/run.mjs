@@ -1,4 +1,4 @@
-import { confirmWorker } from "./worker-identity.mjs";
+import { confirmWorker, stagingHeaders } from "./worker-identity.mjs";
 // One protected staging test. Never log a request, secret, student identifier or private response.
 import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
@@ -126,10 +126,6 @@ async function main() {
       env.GITHUB_ACTIONS === "true",
   );
   assert(env.BACKEND === backend && pass && dbpass && secret && env.PUBLIC_KEY);
-  phase("worker identity");
-  const worker = await confirmWorker(secret);
-  phase("worker identity " + worker);
-  assert.equal(worker, "confirmed");
   phase("fictional sample verification");
   const payload = JSON.parse(
     readFileSync("docs/production-readiness/proposals/document-storage-provider-probe-plan.json"),
@@ -175,6 +171,10 @@ async function main() {
     ),
     "t",
   );
+  phase("worker identity");
+  const worker = await confirmWorker(secret, fetch, session.access_token);
+  phase("worker identity " + worker);
+  assert.equal(worker, "confirmed");
   browser = await chromium.launch();
   const ctx = await browser.newContext({
     serviceWorkers: "block",
@@ -312,8 +312,7 @@ async function main() {
     redirect: "error",
     signal: AbortSignal.timeout(110000),
     headers: {
-      Authorization: "Bearer " + secret,
-      apikey: env.PUBLIC_KEY,
+      ...stagingHeaders(secret, session.access_token),
       "X-Document-Summary-Job": row.job,
     },
   });

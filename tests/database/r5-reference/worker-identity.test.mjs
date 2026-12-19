@@ -34,3 +34,21 @@ for (const [code, message, result] of [
   assert.deepEqual(calls,[["https://qgrertkqbwanerqqemph.supabase.co/functions/v1/ai-job-processor","GET","error",undefined,["Authorization"]]]);
   assert.equal(resultCode,result);
 });
+
+test("server key and session travel together to the isolated GET only", async () => {
+  const key = "sb_secret_" + "x".repeat(25);
+  const session = fake({role:"authenticated"});
+  let sent = 0;
+  const probe = async (url,init)=>{
+    sent++;
+    assert.equal(url,"https://qgrertkqbwanerqqemph.supabase.co/functions/v1/ai-job-processor");
+    assert.equal(init.method,"GET");
+    assert.equal(init.redirect,"error");
+    assert.deepEqual(init.headers,{apikey:key,Authorization:"Bearer "+session});
+    return Response.json({error:expected},{status:405});
+  };
+  assert.equal(await confirmWorker(key,probe,session),"confirmed");
+  for (const [k,s] of [[key,""],["sb_publishable_test",session],["",session],[session,key]])
+    assert.notEqual(await confirmWorker(k,probe,s),"confirmed");
+  assert.equal(sent,1);
+});

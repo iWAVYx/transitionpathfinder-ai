@@ -17,14 +17,14 @@ export function eligibility(token, now = Date.now()) {
   return "eligible";
 }
 
-export async function confirmWorker(token, send = fetch) {
-  const status = eligibility(token);
+export async function confirmWorker(token, send = fetch, session) {
+  const status = session === undefined ? eligibility(token) : "eligible";
   if (status !== "eligible") return status;
   // The frozen worker checks credentials, then refuses GET before reading its queue.
   try {
     const response = await send("https://qgrertkqbwanerqqemph.supabase.co/functions/v1/ai-job-processor", {
       method: "GET",
-      headers: { Authorization: "Bearer " + token },
+      headers: session === undefined ? { Authorization: "Bearer " + token } : stagingHeaders(token, session),
       redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
@@ -37,4 +37,12 @@ export async function confirmWorker(token, send = fetch) {
   } catch {
     return "worker check inconclusive";
   }
+}
+
+// Server-side only. Do not expose either header to the browser or logs.
+export function stagingHeaders(key, session) {
+  if (!/^sb_secret_[A-Za-z0-9_-]{20,}$/.test(key) ||
+      !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(session ?? ""))
+    throw Error("Missing staging credentials");
+  return { Authorization: "Bearer " + session, apikey: key };
 }
