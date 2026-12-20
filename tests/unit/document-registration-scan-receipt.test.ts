@@ -45,8 +45,13 @@ beforeEach(() => {
   api.scan.mockResolvedValue({ ok: true, code: "clean", provider: "cloudmersive", clean_result: true, blocked_reasons: [], threats: [], scan_id: "fictional-scan" });
   const roleQuery: any = { select: () => roleQuery, eq: () => Promise.resolve({ data: [{ role: "parent" }], error: null }) };
   const orgQuery: any = { select: () => orgQuery, eq: () => orgQuery, limit: () => orgQuery, maybeSingle: async () => ({ data: null, error: null }) };
-  api.insert.mockReturnValue({ select: () => ({ single: async () => {currentDocument={...pending,upload_review_context_sha256:reviewHash};return { data: currentDocument, error: null };} }) });
-  const readQuery:any={eq:()=>readQuery,maybeSingle:api.read};const documentQuery = { insert: api.insert,select:()=>readQuery };
+  api.insert.mockImplementation(async()=>{currentDocument={...pending,upload_review_context_sha256:reviewHash};return {data:null,error:null};});
+  const filters: Record<string, unknown> = {};
+  const readQuery = {
+    eq(key: string, value: unknown) { filters[key] = value; return this; },
+    maybeSingle() { const applied = { ...filters }; for (const key of Object.keys(filters)) delete filters[key]; return api.read(applied); },
+  };
+  const documentQuery = { insert: api.insert,select:()=>readQuery };
   api.queueReceipt.mockImplementation(async()=>({data:{id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",student_id:student,triggered_by_user_id:viewer,job_type:"document_summary",status:"queued",input_source:{document_id:id,title:pending.title,doc_type:"current-iep",storage_path:path}},error:null}));api.enqueue.mockReturnValue({select:()=>({single:api.queueReceipt})}); api.audit.mockResolvedValue({ error: null });
   api.context = { userId: "99999999-9999-4999-8999-999999999999", supabase: { storage: { from: () => ({ download: api.download, info:api.info }) }, rpc: async (name:string,args:any) => name==="reserve_document_upload" ? ({data:{schema:"document-upload-reservation-v1",attempt_id:args._attempt_id,student_id:args._student_id,actor_id:"99999999-9999-4999-8999-999999999999",storage_path:path,state:"reserved"},error:null}) : ({ data: name === "can_edit_student" || name === "can_view_document", error: null }), from: (table: string) => {
     if (table === "user_roles") return roleQuery;
@@ -139,7 +144,7 @@ it("stops before reading, inserting or scanning when a path is already bound or 
 });
 
 it("stops before scanning or removal when another registration wins a unique-path race", async () => {
-  api.insert.mockReturnValue({ select: () => ({ single: async () => ({ data: null, error: { code: "23505", message: "PRIVATE conflicting document path" } }) }) });
+  api.insert.mockResolvedValue({ data: null, error: { code: "23505", message: "PRIVATE conflicting document path" } });
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   await expect(register()).rejects.toThrow("couldn't confirm that this document work finished");
   expect(api.insert).toHaveBeenCalledOnce(); expect(api.sniff).not.toHaveBeenCalled(); expect(api.scan).not.toHaveBeenCalled(); expect(api.remove).not.toHaveBeenCalled(); expect(api.enqueue).not.toHaveBeenCalled();
@@ -207,8 +212,33 @@ it("does not return a saved result or rewrite outcome after a lost completed rep
 });
 
 
+it("reads the exact registration back under the caller after a minimal write", async () => {
+  await register();
+  const input = api.insert.mock.calls[0][0];
+  expect(api.read.mock.calls[0][0]).toEqual({
+    student_id: input.student_id, uploaded_by: input.uploaded_by,
+    upload_attempt_id: attempt, storage_path: path,
+  });
+  expect(api.insert.mock.invocationCallOrder[0]).toBeLessThan(api.read.mock.invocationCallOrder[0]);
+  expect(api.read.mock.invocationCallOrder[0]).toBeLessThan(api.scan.mock.invocationCallOrder[0]);
+});
+
+it.each(["lost insert", "lost read", "missing", "denied", "ambiguous"])("holds a %s registration without a second write or scan", async mode => {
+  if (mode === "lost insert") api.insert.mockRejectedValueOnce(Error("PRIVATE"));
+  else if (mode === "lost read") api.read.mockRejectedValueOnce(Error("PRIVATE"));
+  else api.read.mockResolvedValueOnce({ data: null, error: mode === "missing" ? null : { code: mode === "denied" ? "42501" : "PGRST116" } });
+  await expect(register()).rejects.toMatchObject({ phase: "work" });
+  expect(api.insert).toHaveBeenCalledOnce();
+  expect(api.read).toHaveBeenCalledTimes(mode === "lost insert" ? 0 : 1);
+  expect(api.download).toHaveBeenCalledOnce();
+  expect(api.remove).not.toHaveBeenCalled();
+  expect(api.scan).not.toHaveBeenCalled();
+  expect(api.enqueue).not.toHaveBeenCalled();
+  expect(api.serviceRpc.mock.calls[1][1]._outcome).toBe("needs_review");
+});
+
 it.each(["student_id","uploaded_by","upload_attempt_id","upload_review_context_sha256","storage_object_id","storage_object_version","content_hash","mime_type","size_bytes","updated_at","deleted_at"])("refuses a changed inserted source field %s before scanning",async field=>{
- api.insert.mockReturnValue({select:()=>({single:async()=>({data:{...pending,upload_review_context_sha256:reviewHash,[field]:field==="size_bytes"?1:"changed"},error:null})})});
+ api.read.mockImplementationOnce(async()=>({data:{...pending,upload_review_context_sha256:reviewHash,[field]:field==="size_bytes"?1:"changed"},error:null}));
  await expect(register()).rejects.toMatchObject({phase:"work"});expect(api.scan).not.toHaveBeenCalled();expect(api.enqueue).not.toHaveBeenCalled();expect(api.serviceRpc.mock.calls[1][1]._outcome).toBe("needs_review");
 });
 it.each(["scan_data_id","scan_verdict","scanned_at"])("does not complete on a missing persisted scan field %s",async field=>{

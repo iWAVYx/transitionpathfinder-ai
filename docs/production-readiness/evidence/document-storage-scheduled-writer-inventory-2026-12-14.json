@@ -130,9 +130,9 @@
     },
     {
       "path": "src/lib/documents.functions.ts",
-      "sha256": "be8da6ddf524ab3f35d55cbaa86704bff20aafeeea903e75200a9e55c45e195e",
+      "sha256": "d334a7003a7fbc149b96b2fbb6f044c2436a19f584b46507ecb1cdd1e2c125be",
       "classification": "document-metadata-and-signed-link",
-      "finding": "Source-bound registration/rescan and confirmed archive metadata; normal links delegate to the exact current-account/source helper. Legacy application override refuses before IO; hard delete remains paused. Classification/review metadata now uses a loaded-viewer and exact-revision caller-scoped helper, with strict receipts; Storage operations are unchanged. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Individual goal batches now use an atomic save and request lookup. Neither performs Storage operations.",
+      "finding": "Registration now inserts once and reads back matching metadata as the same caller before scanning. Storage operations and permissions are unchanged. Source-bound registration/rescan and confirmed archive metadata; normal links delegate to the exact current-account/source helper. Legacy application override refuses before IO; hard delete remains paused. Classification/review metadata now uses a loaded-viewer and exact-revision caller-scoped helper, with strict receipts; Storage operations are unchanged. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Individual goal batches now use an atomic save and request lookup. Neither performs Storage operations.",
       "remaining_boundary": "Direct authenticated database grant policy/helper and Storage exception remain a release blocker. Enriched private denial probes are replaced with minimal caller audit; hosted monitoring/permission acceptance remains open."
     },
     {

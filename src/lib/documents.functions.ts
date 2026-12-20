@@ -196,7 +196,9 @@ export const registerDocument = createServerFn({ method: "POST" })
       // remain unchanged until the reviewed migration is promoted.
       // Duplicate checks happen before browser storage upload. Do not return a
       // different path here: that would leave this attempted object unaccounted for.
-      const { data: row, error } = await supabase
+      // The original-file SELECT policy looks up the committed document by ID.
+      // INSERT ... RETURNING cannot see it yet. Write once, then verify as the caller.
+      const inserted = await supabase
         .from("documents")
         .insert({
           student_id: data.student_id,
@@ -223,24 +225,33 @@ export const registerDocument = createServerFn({ method: "POST" })
           source: data.source ?? null,
           consent_acknowledged_at: data.consent_acknowledged ? new Date().toISOString() : null,
           content_hash: contentHash,
-        } as never)
-        .select("*")
-        .single();
-      if (error || !row) {
+        } as never);
+      if (inserted.error !== null) {
         console.error("Document registration could not be confirmed.");
         throw new Error("Could not save document record.");
       }
 
-      const savedSource = sourceReceipt.parse(row);
-      if (row.scan_status !== "pending" || row.review_status !== "pending_review" || row.archived_at !== null) throw new Error("The saved upload needs review.");
-      const pendingRevision = savedSource.updated_at;
+      const receiptColumns = "id, student_id, uploaded_by, upload_attempt_id, upload_review_context_sha256, storage_path, storage_object_id, storage_object_version, content_hash, mime_type, size_bytes, updated_at, deleted_at, scan_status, review_status, archived_at";
+      const receipt = await supabase.from("documents").select(receiptColumns)
+        .eq("student_id", data.student_id)
+        .eq("uploaded_by", userId)
+        .eq("upload_attempt_id" as never, data.upload_attempt_id)
+        .eq("storage_path", source.storagePath)
+        .maybeSingle();
+      if (receipt.error !== null || !receipt.data) throw new Error("The saved upload needs review.");
+      const row = sourceReceipt.extend({
+        scan_status: z.literal("pending"),
+        review_status: z.literal("pending_review"),
+        archived_at: z.null(),
+      }).parse(receipt.data);
+      const pendingRevision = row.updated_at;
       const confirmSavedSource = async (expected: unknown, status: "pending" | "clean" | "infected") => {
         const previous = sourceReceipt.parse(expected);
         await reviewed.confirm();
         const access = await supabase.rpc("can_view_document", { _user_id: userId, _document_id: row.id });
         if (access.error !== null || access.data !== true) throw new Error("The saved document needs review.");
         // Metadata only, using the caller's RLS client; no summary/content read.
-        const read = await supabase.from("documents").select("id, student_id, uploaded_by, upload_attempt_id, upload_review_context_sha256, storage_path, storage_object_id, storage_object_version, content_hash, mime_type, size_bytes, updated_at, deleted_at, scan_status, review_status, archived_at").eq("id", row.id).maybeSingle();
+        const read = await supabase.from("documents").select(receiptColumns).eq("id", row.id).maybeSingle();
         if (read.error !== null) throw new Error("The saved document needs review.");
         const current = sourceReceipt.extend({ scan_status: z.literal(status), review_status: z.string().min(1), archived_at: z.string().nullable() }).parse(read.data);
         if (current.id !== row.id || current.updated_at !== previous.updated_at ||
