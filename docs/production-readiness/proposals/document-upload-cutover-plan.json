@@ -16,7 +16,7 @@
     },
     {
       "path": "src/lib/documents.functions.ts",
-      "sha256": "d334a7003a7fbc149b96b2fbb6f044c2436a19f584b46507ecb1cdd1e2c125be"
+      "sha256": "3c061ecc864f92f5c8ce8d632af3f601716d002cd07643f8ff7b13b69ece621f"
     },
     {
       "path": "src/lib/extractions.functions.ts",
@@ -1660,7 +1660,7 @@
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
-      "sha256": "ef6b507f6be0ed9ca52e42fff8220e11b7971a204d9c7db8f8fe20f06c081c51"
+      "sha256": "b8c2b4df28b7ce3edc726351bd123c4d6cbe3a3151fd69d9a4528f35639cf346"
     },
     {
       "path": "tests/database/planning-document-boundary-native.test.mjs",
