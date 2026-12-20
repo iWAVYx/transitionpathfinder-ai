@@ -52,7 +52,7 @@ beforeEach(() => {
     maybeSingle() { const applied = { ...filters }; for (const key of Object.keys(filters)) delete filters[key]; return api.read(applied); },
   };
   const documentQuery = { insert: api.insert,select:()=>readQuery };
-  api.queueReceipt.mockImplementation(async()=>({data:{id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",student_id:student,triggered_by_user_id:viewer,job_type:"document_summary",status:"queued",input_source:{document_id:id,title:pending.title,doc_type:"current-iep",storage_path:path}},error:null}));api.enqueue.mockReturnValue({select:()=>({single:api.queueReceipt})}); api.audit.mockResolvedValue({ error: null });
+  api.queueReceipt.mockImplementation(async()=>({data:{id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",student_id:student,triggered_by_user_id:viewer,job_type:"document_summary",status:"queued",input_source:{document_id:id,storage_path:path}},error:null}));api.enqueue.mockReturnValue({select:()=>({single:api.queueReceipt})}); api.audit.mockResolvedValue({ error: null });
   api.context = { userId: "99999999-9999-4999-8999-999999999999", supabase: { storage: { from: () => ({ download: api.download, info:api.info }) }, rpc: async (name:string,args:any) => name==="reserve_document_upload" ? ({data:{schema:"document-upload-reservation-v1",attempt_id:args._attempt_id,student_id:args._student_id,actor_id:"99999999-9999-4999-8999-999999999999",storage_path:path,state:"reserved"},error:null}) : ({ data: name === "can_edit_student" || name === "can_view_document", error: null }), from: (table: string) => {
     if (table === "user_roles") return roleQuery;
     if (table === "organization_memberships") return orgQuery;
@@ -63,6 +63,7 @@ beforeEach(() => {
 it("returns the persisted clean receipt, not the pre-scan row, and then enqueues once", async () => {
   expect(await register()).toMatchObject({...clean,scanned_at:expect.any(String)});
   expect(api.clean).toHaveBeenCalledOnce(); expect(api.enqueue).toHaveBeenCalledOnce();
+  expect(api.enqueue.mock.calls[0][0].input_source).toStrictEqual({ document_id: id, storage_path: path });
   expect(api.clean.mock.invocationCallOrder[0]).toBeLessThan(api.enqueue.mock.invocationCallOrder[0]);
 });
 it.each([
@@ -257,3 +258,17 @@ it("retains an uncertain operation after the row changes while a scan is in flig
  api.scan.mockImplementationOnce(async()=>{currentDocument={...currentDocument,updated_at:"2026-10-30T13:00:00Z"};return {ok:true,code:"clean",provider:"cloudmersive",scan_id:"fictional-scan",clean_result:true,blocked_reasons:[],threats:[]};});
  await expect(register()).rejects.toMatchObject({phase:"work"});expect(api.cleanWrite).not.toHaveBeenCalled();expect(api.enqueue).not.toHaveBeenCalled();
 });
+
+it.each([{ title: pending.title }, { doc_type: "current-iep" }, { document_text: "unexpected" }])(
+  "refuses to complete a registration with extra summary source fields (%j)",
+  async extra => {
+    const receipt = await api.queueReceipt();
+    api.queueReceipt.mockResolvedValueOnce({
+      ...receipt,
+      data: { ...receipt.data, input_source: { document_id: id, storage_path: path, ...extra } },
+    });
+    await expect(register()).rejects.toThrow("couldn't confirm that this document work finished");
+    expect(api.enqueue).toHaveBeenCalledOnce();
+    expect(api.serviceRpc).toHaveBeenCalledWith("finish_document_operation", expect.objectContaining({ _outcome: "needs_review" }));
+  },
+);

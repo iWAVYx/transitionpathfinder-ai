@@ -566,12 +566,13 @@ export const registerDocument = createServerFn({ method: "POST" })
       await confirmSavedSource(confirmedDocument, "clean");
       const job = await supabase.from("ai_jobs").insert({
         student_id: data.student_id, triggered_by_user_id: userId, job_type: "document_summary", status: "queued",
-        input_source: { document_id: row.id, title: data.title, doc_type: data.doc_type, storage_path: source.storagePath },
+        // The counted summary claim requires exactly these two source fields.
+        input_source: { document_id: row.id, storage_path: source.storagePath },
       }).select("id, student_id, triggered_by_user_id, job_type, status, input_source").single();
       const queued = z.object({
         id: z.string().uuid(), student_id: z.literal(data.student_id), triggered_by_user_id: z.literal(userId),
         job_type: z.literal("document_summary"), status: z.literal("queued"),
-        input_source: z.object({ document_id: z.literal(row.id), title: z.literal(data.title), doc_type: z.literal(data.doc_type), storage_path: z.literal(source.storagePath) }),
+        input_source: z.object({ document_id: z.literal(row.id), storage_path: z.literal(source.storagePath) }).strict(),
       });
       if (job.error || !queued.safeParse(job.data).success) throw new Error("We couldn't confirm the document's summary work. Check its status before continuing.");
       await recordPipelineRun({ document_id: row.id, student_id: data.student_id, correlation_id: correlationId, stage: "extract", status: "pending", payload: { job_type: "document_summary" } });
