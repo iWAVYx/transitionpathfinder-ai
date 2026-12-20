@@ -18,8 +18,9 @@ const permit = {
   source: "6360642d69bdba6fde28823e7dbcece558be852c348d2cf9eba3426cef8c83ee",
   worker: "c71d4b7ea855b5c827dc6da737c57392608b483bcb045a71cfbc87699b12e905",
   mode: "one-scan-register-only",
-  cloudflare: "a".repeat(40),
-  lovable: "b".repeat(40),
+  cloudflare: "a855062ad716fa42405869eadbf63cb475412e60",
+  lovable: "7d659065c6419007d2f431f87fa01707f3b37f9c",
+  lovableBuild: "dev",
   receipt: "c".repeat(64),
   guards: "d".repeat(32),
   until: now + 900000,
@@ -39,13 +40,19 @@ for (const delta of [-1, 0, 3600001])
     assert.throws(() => permitted(env, { ...permit, until: now + delta }, now)),
   );
 const fake =
-  (patch = {}) =>
+  (patch = {}, target = sites[1]) =>
   async (url) => {
     const hostname = new URL(url).hostname;
     assert(sites.includes(hostname));
     return Response.json({
       hostname,
-      git_commit_sha: hostname === sites[0] ? permit.cloudflare : permit.lovable,
+      git_commit_sha: hostname === sites[0] ? permit.cloudflare : permit.lovableBuild,
+      runtime_source_fingerprint_schema: "transitionforward-runtime-source-v1",
+      runtime_source_fingerprint_algorithm: "sha256",
+      ai_gateway_configured: hostname === sites[1],
+      ai_runtime: hostname === sites[1] ? "lovable-managed" : "unconfigured",
+      stripe_public_mode: "sandbox",
+      stripe_server_mode: "sandbox",
       runtime_source_fingerprint: permit.source,
       runtime_source_file_count: 1283,
       supabase_project_ref: ref,
@@ -58,11 +65,17 @@ const fake =
       stripe_mode: "sandbox",
       stripe_livemode: false,
       isolation: { ok: true, errors: [] },
-      ...(hostname === sites[1] ? patch : {}),
+      ...(hostname === target ? patch : {}),
     });
   };
 test("accepts only the two matching sites", () => checkSites(fake(), permit));
 for (const [name, value] of Object.entries({
+  runtime_source_fingerprint_schema: "unknown",
+  runtime_source_fingerprint_algorithm: "unknown",
+  ai_runtime: "unconfigured",
+  ai_gateway_configured: false,
+  stripe_public_mode: "live",
+  stripe_server_mode: "unknown",
   git_commit_sha: permit.cloudflare,
   hostname: "localhost",
   runtime_source_fingerprint: "different",
@@ -114,3 +127,26 @@ test("runner cannot open processing or submit an AI job", () => {
   assert.match(source, /confirmWorker\(/);
   assert.match(source, /on conflict\(id\) do nothing/);
 });
+
+test("a native Lovable commit needs a permit for that exact build label", async () => {
+  const native = { ...permit, lovableBuild: permit.lovable };
+  await checkSites(fake({ git_commit_sha: permit.lovable }), native);
+  await assert.rejects(checkSites(fake(), native));
+  await assert.rejects(checkSites(fake({ git_commit_sha: permit.lovable }), permit));
+});
+for (const key of ["cloudflare", "lovable", "lovableBuild"]) {
+  test("cannot substitute another revision for " + key, () => {
+    const wrong = { ...permit, [key]: "a".repeat(40) };
+    assert.throws(() => permitted(env, wrong, now));
+  });
+}
+for (const patch of [
+  { git_commit_sha: "dev" },
+  { git_commit_sha: permit.lovable },
+  { runtime_source_fingerprint: "a".repeat(64) },
+  { ai_runtime: "lovable-managed" },
+  { isolation: { ok: true, errors: "" } },
+]) {
+  test("rejects Cloudflare drift in " + Object.keys(patch)[0], () =>
+    assert.rejects(checkSites(fake(patch, sites[0]), permit)));
+}

@@ -6,6 +6,8 @@ This package prepares one retained fictional upload on isolated staging. It is d
 
 Review the application and isolated worker releases first. Verify both stable health responses, the exact downloaded worker files and gateway JWT enforcement independently. The worker digest in the permit records this review. The authenticated GET proves credential acceptance only. It cannot identify the deployed code. Compare the held receipt and restrictions to the earlier independent inventory. Never replace expected values with newly observed differences.
 
+Compare all 1,283 runtime Git entries from the private staging repository with the approved application. Recompute both fingerprints before approval. Record the verified repository revision in `lovable` and the separately observed hosted label in `lovableBuild`. The isolated publication can report `dev` when build metadata is absent. Only this pinned release with an explicit matching permit, exact fingerprint, schema, algorithm, count, provider modes and isolation can use that label. Cloudflare always requires the actual pinned commit. Stop if either site changes.
+
 Only after owner authorization, the protected workflow requires an approval-only commit adding the short-lived review file on the existing PR branch, followed by GitHub staging review. The permit contains the two reviewed application revisions, staging reference, worker and runtime digests, one-scan scope, original state and guard digests, and an expiry in epoch milliseconds. It must contain no credentials, student identifiers, filenames, file content or raw receipts. The workflow checks a single added file and refuses retries. The shorter of the permit and ten minutes governs recovery.
 
 ## Exact effects

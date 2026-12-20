@@ -25,6 +25,16 @@ const drain = readFileSync(dir + "drain.sql", "utf8")
   .replace(/;$/, "");
 requireMatch(holds.includes("tf211_hold_insert") && holds.includes("tf211_hold_delete"));
 
+// Repository revisions are independent from the build label reported by Lovable.
+function approvedRelease(p) {
+  return (
+    p.cloudflare === "a855062ad716fa42405869eadbf63cb475412e60" &&
+    p.lovable === "7d659065c6419007d2f431f87fa01707f3b37f9c" &&
+    p.source === expectedSource &&
+    (p.lovableBuild === p.lovable || p.lovableBuild === "dev")
+  );
+}
+
 export function permitted(env, p, now = Date.now()) {
   requireMatch(
     env.GITHUB_ACTIONS === "true" &&
@@ -34,12 +44,11 @@ export function permitted(env, p, now = Date.now()) {
       env.GITHUB_RUN_ATTEMPT === "1" &&
       env.BACKEND === base &&
       p.project === ref &&
-      p.source === expectedSource &&
+      approvedRelease(p) &&
       p.worker === "c71d4b7ea855b5c827dc6da737c57392608b483bcb045a71cfbc87699b12e905" &&
       p.mode === "one-scan-register-only" &&
       /^[0-9a-f]{64}$/.test(p.receipt) &&
       /^[0-9a-f]{32}$/.test(p.guards) &&
-      [p.cloudflare, p.lovable].every((v) => /^[0-9a-f]{40}$/.test(v)) &&
       Number.isSafeInteger(p.until) &&
       now < p.until &&
       p.until <= now + 3600000,
@@ -47,13 +56,20 @@ export function permitted(env, p, now = Date.now()) {
   return Math.min(p.until, now + 600000);
 }
 export async function checkSites(send, p) {
+  requireMatch(approvedRelease(p));
   for (const [i, host] of sites.entries()) {
     const res = await send("https://" + host + "/api/public/env-health");
     requireMatch(res.status === 200);
     const h = await res.json();
     requireMatch(
       h.hostname === host &&
-        h.git_commit_sha === [p.cloudflare, p.lovable][i] &&
+        h.git_commit_sha === [p.cloudflare, p.lovableBuild][i] &&
+        h.runtime_source_fingerprint_schema === "transitionforward-runtime-source-v1" &&
+        h.runtime_source_fingerprint_algorithm === "sha256" &&
+        h.ai_gateway_configured === (i === 1) &&
+        h.ai_runtime === (i === 1 ? "lovable-managed" : "unconfigured") &&
+        h.stripe_public_mode === "sandbox" &&
+        h.stripe_server_mode === "sandbox" &&
         h.runtime_source_fingerprint === expectedSource &&
         h.runtime_source_file_count === 1283 &&
         h.supabase_project_ref === ref &&
@@ -66,7 +82,8 @@ export async function checkSites(send, p) {
         h.stripe_mode === "sandbox" &&
         h.stripe_livemode === false &&
         h.isolation?.ok === true &&
-        h.isolation.errors?.length === 0,
+        Array.isArray(h.isolation.errors) &&
+        h.isolation.errors.length === 0,
     );
   }
 }
