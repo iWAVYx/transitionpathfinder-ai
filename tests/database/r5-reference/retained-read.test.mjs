@@ -1,3 +1,5 @@
+import "./registered-reader.test.mjs";
+import "./resolve-registered.test.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";

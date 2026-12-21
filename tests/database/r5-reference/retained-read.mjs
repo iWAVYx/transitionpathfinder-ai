@@ -1,4 +1,7 @@
-// One signed-in read per role against the reserved fictional staging upload.
+// Keep the original reservation checks for regression tests. The protected
+// entry point now checks only the independently reconciled registered sample.
+import { checkRegistered } from "./registered-reader.mjs";
+import { checkSites } from "./recovery/boundary.mjs";
 // Never log response data, identifiers, request paths, credentials or file content.
 import { createHash } from "node:crypto";
 import { strict as assert } from "node:assert";
@@ -190,11 +193,35 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         env.PUBLIC_KEY &&
         env.QA_PASSWORD,
     );
-    await inspect(fetch, env.PUBLIC_KEY, env.QA_PASSWORD, (name) => {
-      stage = name;
-      console.log(name);
-    });
-    console.log("Seven roles verified against the retained unregistered sample.");
+    const release = {
+      cloudflare: "a855062ad716fa42405869eadbf63cb475412e60",
+      lovable: "7d659065c6419007d2f431f87fa01707f3b37f9c",
+      lovableBuild: "dev",
+      source: "6360642d69bdba6fde28823e7dbcece558be852c348d2cf9eba3426cef8c83ee",
+    };
+    const health = () =>
+      checkSites(
+        (url) =>
+          fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000) }),
+        release,
+      );
+    stage = "initial site check";
+    await health();
+    assert.equal(
+      await checkRegistered({
+        request: fetch,
+        key: env.PUBLIC_KEY,
+        password: env.QA_PASSWORD,
+        progress: (role) => console.log(role + " verified"),
+        stage: (name) => {
+          stage = name;
+        },
+      }),
+      7,
+    );
+    stage = "final site check";
+    await health();
+    console.log("Seven roles verified against the registered sample. Summary still queued.");
   } catch {
     console.error("Stopped during " + stage + ". No retry.");
     process.exitCode = 1;
