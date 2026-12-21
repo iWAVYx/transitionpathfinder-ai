@@ -1,3 +1,4 @@
+import { useDocumentIntake } from "@/hooks/use-document-intake";
 import { useAuth } from "@/hooks/use-auth";
 import { RoutePageOutlet } from "@/components/RoutePageOutlet";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -85,6 +86,7 @@ function DocumentsHubPage() {
   const rescan = useServerFn(rescanDocument);
   const { user, loading: authLoading } = useAuth();
   const scopeKey = !authLoading && user?.id ? user.id : null;
+  const intakeOpen = useDocumentIntake(PROTECTED_FILE_UPLOADS_ENABLED ? scopeKey : null);
   type Scope = { key: string | null; serial: number };
   const scope = useRef<Scope>({ key: scopeKey, serial: 0 });
   if (scope.current.key !== scopeKey) scope.current = { key: scopeKey, serial: 0 };
@@ -114,7 +116,7 @@ function DocumentsHubPage() {
 
   const handleRescan = async (id: string) => {
     const request = scope.current;
-    if (!PROTECTED_FILE_UPLOADS_ENABLED || rescanning[id] || !current(request) || loadedScope !== request || !rows?.some(row => row.id === id && row.scan_status === "failed")) return;
+    if (!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen || rescanning[id] || !current(request) || loadedScope !== request || !rows?.some(row => row.id === id && row.scan_status === "failed")) return;
     setRescanning((s) => ({ ...s, [id]: true }));
     try {
       const res = await rescan({ data: { id, expected_viewer_id: request.key! } });
@@ -188,7 +190,7 @@ function DocumentsHubPage() {
           </p>
         </header>
 
-        {!PROTECTED_FILE_UPLOADS_ENABLED && (
+        {(!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen) && (
           <div
             role="status"
             className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/60 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100"
@@ -252,7 +254,7 @@ function DocumentsHubPage() {
           {rows === null ? (
             <p className="p-8 text-center text-sm text-muted-foreground">Loading documents…</p>
           ) : filtered.length === 0 ? (
-            <EmptyState />
+            <EmptyState intakeOpen={intakeOpen} />
           ) : (
             <ul className="divide-y">
               {filtered.map((d) => (
@@ -280,7 +282,7 @@ function DocumentsHubPage() {
                     </span>
                     <StatusBadge status={d.review_status} />
                     <ScanStatusBadge scan={d.scan_status} />
-                    {PROTECTED_FILE_UPLOADS_ENABLED && d.scan_status === "failed" && (
+                    {PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen && d.scan_status === "failed" && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -403,16 +405,16 @@ function ScanStatusBadge({ scan }: { scan: string | null }) {
 
 
 
-function EmptyState() {
+function EmptyState({ intakeOpen }: { intakeOpen: boolean }) {
   return (
     <div className="p-6">
       <IllustratedEmptyState
         kind="documents"
         title="No Documents Yet"
         description={
-          PROTECTED_FILE_UPLOADS_ENABLED
+          PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen
             ? "Start by opening a student and uploading their current IEP or transition assessment. We'll keep everything private and only visible to the people you invite."
-            : "New uploads are temporarily paused while private security scanning is finalized. You can continue pathway planning without attaching a document."
+            : "You can continue pathway planning without attaching a document."
         }
         action={
           <Button asChild>

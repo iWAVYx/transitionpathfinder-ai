@@ -8,7 +8,7 @@
   "source_manifest": [
     {
       "path": "src/routes/_authenticated/documents.tsx",
-      "sha256": "7fc90948ba896d0562bc9356de54ae1913f319108f5ec79553ef5b7f1d224ce6"
+      "sha256": "764ef58ecc259ddeb79e635b14a016e6a635c926ab1e0f65ea3303fad6bd495c"
     },
     {
       "path": "src/routes/_authenticated/documents.$documentId.review.tsx",
@@ -16,7 +16,7 @@
     },
     {
       "path": "src/lib/documents.functions.ts",
-      "sha256": "3c061ecc864f92f5c8ce8d632af3f601716d002cd07643f8ff7b13b69ece621f"
+      "sha256": "e780445d57b5b4dc0d702a653d63ee3ab4fa301b84908ae8283e0b70dbe97278"
     },
     {
       "path": "src/lib/extractions.functions.ts",
@@ -92,7 +92,7 @@
     },
     {
       "path": "src/components/students/FamilyDocumentUpload.tsx",
-      "sha256": "b0cf6f624395520cca61159da5a6432b28a5818899b2d0a41399e265240d1099"
+      "sha256": "491f1e74fd3c9115bd33d82dd4d60c3b87c70b7c5f6363b37cef95d40a85e7b2"
     },
     {
       "path": "src/lib/document-upload-reservation.server.ts",
@@ -364,7 +364,7 @@
     },
     {
       "path": "tests/unit/family-document-upload-outcomes.test.tsx",
-      "sha256": "e41072e619916c643dc39d8b9f8e438ad27e93b3c4f0bbc5b71c28f2a80d077d"
+      "sha256": "1c14c3fdcfcd181622decfd2dd2b86ec07292371d91f8803f2ca7dd515e203ac"
     },
     {
       "path": "docs/database-proposals/document-grant-lifecycle/retire-document-grants.review.sql",
@@ -408,11 +408,11 @@
     },
     {
       "path": "tests/unit/document-registration-boundary.test.ts",
-      "sha256": "4dc5728bed3b0a7a7840f43388d2cdeb206119206010fb2a14291357907a676e"
+      "sha256": "3c3c2cefb88e44ea179012db83ac71de5015b693a257b1276768b43f11db1e8e"
     },
     {
       "path": "tests/unit/document-hub-account-lifetime.test.tsx",
-      "sha256": "2d159174778a1fde486c6a52769e7a1808d04152c2ca652ea7045d525284797c"
+      "sha256": "bfb70df90cedcef13384a7bd37ec86a93b90faf25bee0660f34f9ab9d553aea2"
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-11-16.json",
@@ -504,7 +504,7 @@
     },
     {
       "path": "src/lib/readiness-insights.functions.ts",
-      "sha256": "706cb505f9b02b9bf39ce189a224e59bd1d5bfce3fa450ad08c7f7a3f3773365"
+      "sha256": "35546ce93f96854fe2540df119ecb87b876731c845f07dbb9cbd52543836ec4a"
     },
     {
       "path": "src/lib/readiness-sources.server.ts",
@@ -512,7 +512,7 @@
     },
     {
       "path": "tests/unit/readiness-insights-grounding.test.ts",
-      "sha256": "9f340e405695bd73bd92cdd454291413dc1b119d60437e60eb05a0cb9eaf01c2"
+      "sha256": "0a25f4d0425bed5fa645a4f699827058aec2ed37d788823b3c60b680a159a67d"
     },
     {
       "path": "tests/unit/readiness-reviewed-sources.test.ts",
@@ -608,7 +608,7 @@
     },
     {
       "path": "docs/production-readiness/proposals/student-planning-endpoint-inventory.json",
-      "sha256": "8aaf01b903e31022e044e57517febcdea1caabd8f104c169194202ad271a18f1"
+      "sha256": "27562979dd5381ca9d5685ccbe7091a49d68cdb1ba5817abdf154253ca66e105"
     },
     {
       "path": "docs/production-readiness/proposals/planning-release-package-checklist.md",
@@ -1660,7 +1660,7 @@
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
-      "sha256": "b8c2b4df28b7ce3edc726351bd123c4d6cbe3a3151fd69d9a4528f35639cf346"
+      "sha256": "e8c79141e677e32460842247401e781e12990d163c797490b7beab61c9944f42"
     },
     {
       "path": "tests/database/planning-document-boundary-native.test.mjs",
@@ -1676,7 +1676,7 @@
     },
     {
       "path": "tests/unit/document-rescan-bound-handler.test.ts",
-      "sha256": "625dc49e6e315a4276358fa55b80637004478528a4a7fd194f998268fc8f30fd"
+      "sha256": "d61a577a65d2b0af60b8b1ca826e6543e3fe8424f48538d7be1c236187f9fde9"
     },
     {
       "path": "docs/production-readiness/evidence/planning-document-boundary-2026-12-14.json",
@@ -1941,6 +1941,38 @@
     {
       "path": "docs/production-readiness/evidence/r3-staging-observation-2026-12-16.json",
       "sha256": "f82d287231a97c1fa9d1999cf7bc9bb6a6b66eee2a6f3c3273d804c5c566f39c"
+    },
+    {
+      "path": "docs/production-readiness/hosting-portability-policy.json",
+      "sha256": "a7c9a74d2873f07210d0080e37de40d3cb29f0f4a5dc93c9f760d34dbfb8ccd9"
+    },
+    {
+      "path": "tests/protected-file-upload-feature-gate.test.mjs",
+      "sha256": "46f2e271c7af089130dd445c2e8947720d391d604f76b1ca4836903adabd3108"
+    },
+    {
+      "path": "src/hooks/use-document-intake.ts",
+      "sha256": "bf2d6ead58aed9eefc042466939ba39602825b1508ec2bddd92011aece93f173"
+    },
+    {
+      "path": "src/lib/document-intake.server.ts",
+      "sha256": "dea7f9618456c6fe00223c33d42669b47d10efdf30bdf59273af167fbea5a1e3"
+    },
+    {
+      "path": "tests/unit/document-intake.test.tsx",
+      "sha256": "11a27e52e10046839ac3f03d08c21d750d0ef185f14c7a8178d2494c69e61630"
+    },
+    {
+      "path": "tests/database/retained-upload-window.test.mjs",
+      "sha256": "8707adad7a647271146f1b553f2d056cbe3e71e7b69fab12ce099174909df59d"
+    },
+    {
+      "path": "tests/database/reviewed-planning-provider.fixture.mjs",
+      "sha256": "11175733648619796868edc29277961b8c92607599859b5b51e5e89e6d593a59"
+    },
+    {
+      "path": "tests/database/reviewed-planning-readiness.test.mjs",
+      "sha256": "17fdd05758e261692c7169a024fcfebbfb70b7e9e89f621b577c9f4534208e75"
     }
   ],
   "batch": {
@@ -2542,17 +2574,17 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-16",
-    "checked_against_source": "47e40c974ceef89fc31ccf1acb1ef215ed2d25ad",
+    "date": "2026-12-21",
+    "checked_against_source": "748b92cb23df6e3c0faeb8c82ff15d2081ced2a3",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 484,
-    "corrected_entries": 5,
-    "added_entries": 6,
+    "declared_entries_checked": 492,
+    "corrected_entries": 11,
+    "added_entries": 8,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "R3 pre-freeze observation and ordered transaction copies. No hosted writes or release approval.",
+    "scope": "Local PR 211 candidate over the listed base. Reviewed intake, Readiness and supporting tests. No hosted acceptance or release authorization.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

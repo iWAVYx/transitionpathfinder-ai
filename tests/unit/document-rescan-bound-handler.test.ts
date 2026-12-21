@@ -117,3 +117,14 @@ it("refuses a cached rescan request before reading a file or reserving capacity 
     expect(call).not.toHaveBeenCalled();
   }
 });
+
+it("refuses a stale retry for a clean registration before reading the file or contacting the scanner", async () => {
+  api.read.mockResolvedValueOnce({
+    data: { ...row, scan_status: "clean", scan_verdict: { code: "clean" }, review_status: "pending_review" },
+    error: null,
+  });
+  await expect(runRescan()).rejects.toThrow("already passed the scan");
+  for (const fn of [api.preflight, api.serviceRpc, api.source, api.scan, api.enqueue, api.pipeline]) {
+    expect(fn).not.toHaveBeenCalled();
+  }
+});

@@ -44,9 +44,9 @@
     },
     {
       "path": "src/components/students/FamilyDocumentUpload.tsx",
-      "sha256": "b0cf6f624395520cca61159da5a6432b28a5818899b2d0a41399e265240d1099",
+      "sha256": "491f1e74fd3c9115bd33d82dd4d60c3b87c70b7c5f6363b37cef95d40a85e7b2",
       "classification": "caller-upload",
-      "finding": "One privacy-safe file upload uses the exact reserved path and upsert:false; uncertain upload/registration pauses and read-only reconciliation does not repeat the upload. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Reviewed-summary follow-up aligns read-only and audit wording with original-file versus summary access; no new Storage operation.",
+      "finding": "One privacy-safe file upload uses the exact reserved path and upsert:false; uncertain upload/registration pauses and read-only reconciliation does not repeat the upload. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Reviewed-summary follow-up aligns read-only and audit wording with original-file versus summary access; no new Storage operation. An unavailable or paused intake hides the picker. Earlier interrupted uploads retain read-only status recovery.",
       "remaining_boundary": "Actual Storage write/unknown-reply, access removal and service overwrite acceptance remain hosted gates."
     },
     {
@@ -130,9 +130,9 @@
     },
     {
       "path": "src/lib/documents.functions.ts",
-      "sha256": "3c061ecc864f92f5c8ce8d632af3f601716d002cd07643f8ff7b13b69ece621f",
+      "sha256": "e780445d57b5b4dc0d702a653d63ee3ab4fa301b84908ae8283e0b70dbe97278",
       "classification": "document-metadata-and-signed-link",
-      "finding": "The summary queue receives only document ID and Storage path. Registration inserts once and reads back matching metadata as the same caller before scanning. Storage operations and permissions are unchanged. Source-bound registration/rescan and confirmed archive metadata; normal links delegate to the exact current-account/source helper. Legacy application override refuses before IO; hard delete remains paused. Classification/review metadata now uses a loaded-viewer and exact-revision caller-scoped helper, with strict receipts; Storage operations are unchanged. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Individual goal batches now use an atomic save and request lookup. Neither performs Storage operations.",
+      "finding": "The summary queue receives only document ID and Storage path. Registration inserts once and reads back matching metadata as the same caller before scanning. Storage operations and permissions are unchanged. Source-bound registration/rescan and confirmed archive metadata; normal links delegate to the exact current-account/source helper. Legacy application override refuses before IO; hard delete remains paused. Classification/review metadata now uses a loaded-viewer and exact-revision caller-scoped helper, with strict receipts; Storage operations are unchanged. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Individual goal batches now use an atomic save and request lookup. Neither performs Storage operations. A viewer-bound status check exposes only availability. New upload preflight confirms processing before reservation without changing storage privileges.",
       "remaining_boundary": "Direct authenticated database grant policy/helper and Storage exception remain a release blocker. Enriched private denial probes are replaced with minimal caller audit; hosted monitoring/permission acceptance remains open."
     },
     {

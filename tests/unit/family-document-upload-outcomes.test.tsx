@@ -2,7 +2,8 @@
 import { StrictMode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const api = vi.hoisted(() => ({ register: vi.fn(), interrupted:vi.fn(), reserve: vi.fn(), recover: vi.fn(), preflight: vi.fn(), upload: vi.fn(), refresh: vi.fn(), success: vi.fn(), info: vi.fn(), error: vi.fn(), file: null as any, reviewConfirm: null as any, hash: vi.fn() }));
+const api = vi.hoisted(() => ({ intake: true, register: vi.fn(), interrupted:vi.fn(), reserve: vi.fn(), recover: vi.fn(), preflight: vi.fn(), upload: vi.fn(), refresh: vi.fn(), success: vi.fn(), info: vi.fn(), error: vi.fn(), file: null as any, reviewConfirm: null as any, hash: vi.fn() }));
+vi.mock("@/hooks/use-document-intake", () => ({ useDocumentIntake: (viewer: string | null) => !!viewer && api.intake }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: any) => <a>{children}</a> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: () => ({ upload: api.upload }) } } }));
@@ -22,7 +23,7 @@ const student = "11111111-1111-4111-8111-111111111111";
 function receipt(patch: object = {}) { return { id: "22222222-2222-4222-8222-222222222222", student_id: student,
   storage_path: `${student}/44444444-4444-4444-8444-444444444444-privacy-safe-document.txt`, scan_status: "clean", review_status: "pending_review", archived_at: null, deleted_at: null, ...patch }; }
 function pending() { let resolve!: (value: any) => void, reject!: (error: Error) => void; const promise = new Promise<any>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
-beforeEach(() => {
+beforeEach(() => { api.intake = true;
   window.sessionStorage.clear();
   vi.resetAllMocks(); api.interrupted.mockRejectedValue(new Error("PRIVATE unknown interrupted upload")); vi.spyOn(crypto, "randomUUID").mockReturnValue("44444444-4444-4444-8444-444444444444"); api.hash.mockResolvedValue("a".repeat(64));
   api.file = new File(["Fictional reviewed routine: two steps using written directions."], "privacy-safe-document.txt", { type: "text/plain" });
@@ -263,3 +264,21 @@ it("describes the actual student-access scope instead of offering unenforced pri
 });
 
 it("describes read-only access without promising downloads or claiming no files were uploaded",()=>{render(<FamilyDocumentUpload viewerId="current-viewer" studentId={student} docs={[]} canEdit={false} onChange={api.refresh}/>);expect(screen.getByText("Available Original Files")).toBeTruthy();expect(screen.getByText(/Original files are available only when your access includes them/)).toBeTruthy();expect(screen.getByText(/No original files are available here with your current access/)).toBeTruthy();expect(screen.queryByText(/Nothing uploaded yet/)).toBeNull();expect(api.upload).not.toHaveBeenCalled();});
+
+it("keeps the list available without a file picker during a processing hold", () => {
+  api.intake = false;
+  const view = render(<FamilyDocumentUpload viewerId="current-viewer" studentId={student} studentFirstName="Fictional" docs={[]} onChange={api.refresh} />);
+  expect(screen.getByText(/Document uploads are temporarily paused/)).toBeTruthy();
+  expect(screen.getByText("Uploaded Files")).toBeTruthy();
+  expect(view.container.querySelector('input[type=file]')).toBeNull();
+});
+it("does not strand an interruption reminder if processing pauses during file review", async () => {
+  api.preflight.mockResolvedValue({ ok: false, paused: true });
+  const view = open();
+  await act(async () => view.approve());
+  await waitFor(() => expect(api.info).toHaveBeenCalledWith("Document uploads are paused. No file was sent."));
+  expect(api.reserve).not.toHaveBeenCalled();
+  expect(api.upload).not.toHaveBeenCalled();
+  expect(api.register).not.toHaveBeenCalled();
+  expect(readUploadInterruption("current-viewer",student).state).toBe("clear");
+});

@@ -63,6 +63,16 @@ export const listDocuments = createServerFn({ method: "POST" })
     return { documents: (rows ?? []) as DocumentRow[] };
   });
 
+export const checkDocumentIntake = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) => z.object({ expected_viewer_id: z.string().uuid() }).strict().parse(i))
+  .handler(async ({ data, context }) => {
+    assertExpectedViewer(data, context.userId);
+    assertProtectedFileUploadsEnabled();
+    const { documentIntakeOpen } = await import("./document-intake.server");
+    return documentIntakeOpen();
+  });
+
 export const reserveDocumentUpload = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) => documentUploadReservationRequestSchema.parse(i))
@@ -687,7 +697,9 @@ export const assertCanUploadForStudent = createServerFn({ method: "POST" })
     const duplicate = data.content_hash
       ? await hasVerifiedDocumentDuplicate(supabase, userId, data.student_id, data.content_hash)
       : false;
-    return { ok: true, duplicate };
+    const { documentIntakeOpen } = await import("./document-intake.server");
+    if (!duplicate && !(await documentIntakeOpen())) return { ok: false, paused: true } as const;
+    return { ok: true, duplicate } as const;
   });
 
 export const getDocumentSignedUrl = createServerFn({ method: "POST" })

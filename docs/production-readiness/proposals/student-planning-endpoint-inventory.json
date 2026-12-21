@@ -536,10 +536,10 @@
       "id": "src/lib/readiness-insights.functions.ts#generateReadinessInsights",
       "path": "src/lib/readiness-insights.functions.ts",
       "name": "generateReadinessInsights",
-      "source_sha256": "706cb505f9b02b9bf39ce189a224e59bd1d5bfce3fa450ad08c7f7a3f3773365",
+      "source_sha256": "35546ce93f96854fe2540df119ecb87b876731c845f07dbb9cbd52543836ec4a",
       "status": "verified-source-local",
       "bundle": "V",
-      "finding": "Named source component has retained scoped verification; this does not certify hosted or whole-product acceptance.",
+      "finding": "The single-score update keeps current access and reviewed-source validation. Local grounding and disposable database checks passed. Hosted generation remains open.",
       "next_action": "Retain exact source applicability and include in final combined package/hosted acceptance.",
       "evidence": "docs/production-readiness/evidence/readiness-reviewed-sources-local-2026-11-16.json"
     },

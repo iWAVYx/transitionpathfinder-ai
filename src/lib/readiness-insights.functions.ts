@@ -197,6 +197,8 @@ export const generateReadinessInsights = createServerFn({ method: "POST" })
 
 Generate a short readiness snapshot and friendly next-step callouts for ${student.first_name}. Base every callout on the data below — never invent diagnoses, services, scores, or family wishes. If a category has no data, say so gently rather than guessing.
 
+A readiness score describes a current level only. Never infer improvement, decline or steady progress from one score. Suggest comparing dated assessments to discuss change over time.
+
 For each pillar callout: use the exact recorded pillar name when a score is supplied. Copy that recorded score without rounding or changing it; set status to "strength" (>=80), "steady" (>=60 and <80), "growing" (>=40 and <60), or "needs_focus" (<40). If there is no valid recorded score for an area, use score null and status "not_assessed". Never infer an assessed level or numeric score from a goal, interest, profile label or document summary. Required callouts may explain an unsupplied assessment and propose a question; do not invent evidence to fill the array minimum. Keep "what_we_see" attributed to the available source; keep "why_it_matters" practical and brief.
 
 For each friendly next step: assign "who" (family / student / educator / team), assign "when" (this_week / this_month / before_next_meeting), and give 1-3 concrete steps a real person can do. Steps should be small and specific, with proposed roles and timing to confirm rather than claimed agreements or eligibility. Document titles and status below are metadata, not proof that their contents were reviewed. Only the supplied human-reviewed document sections may support document-based callouts. They are reported planning information, not independent verification. An unreviewed newer document must not be replaced by an older summary. Goals (up to 20), Student Voice responses (up to eight) and planning documents (up to ten) are recent samples, not complete histories; do not claim complete coverage.
@@ -245,6 +247,9 @@ ${JSON.stringify(extractionSnapshot)}`;
           return {
             ...callout,
             pillar: callout.pillar.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim(),
+            // One observation per category can establish a level but never a trend.
+            what_we_see: score === undefined ? callout.what_we_see
+              : `The recorded score is ${score}. To check for progress, compare it with an earlier score for the same skill.`,
             score: score ?? null,
             status: score === undefined ? "not_assessed" as const
               : score >= 80 ? "strength" as const

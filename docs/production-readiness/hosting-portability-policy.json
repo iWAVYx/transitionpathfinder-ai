@@ -57,8 +57,8 @@
         "sha256": "83c904b166b8fe989b684a431fac8358875c7a98a03100fb68acf400f139556b"
       },
       "privilegedRuntimeFiles": {
-        "count": 65,
-        "sha256": "e543dabf524594c9e92151dc9c7337c0c85b7a63cd7f31229564ac0180a99e44"
+        "count": 66,
+        "sha256": "15eeba93f1cee83924c65f5ba996c8ad7841a165841995a7a9c2b86469052e58"
       },
       "explicitEndpointFiles": {
         "count": 12,
@@ -66,9 +66,9 @@
       }
     },
     "draftReview": {
-      "observedAt": "2026-11-13",
-      "baseDraftSha": "d0576ff9d3e2aa2c20aba71f90e67bb01011cf86",
-      "change": "Reviewed one additional caller-authenticated read-only server-function module for Owner pasted-text task metadata. It uses verified claims/expected viewer and two exact caller RPCs, strict private-field rejection, no service client, provider, content read, mutation, retry or release. Review-only SQL reuses transaction-held platform_owner authorization, preserves private ledger grants, and returns completed-save accounting without asserting provider cessation. Existing production/hosting no-go controls remain unchanged."
+      "observedAt": "2026-12-21",
+      "baseDraftSha": "748b92cb23df6e3c0faeb8c82ff15d2081ced2a3",
+      "change": "The new server-only document intake helper reads processing status. Its authenticated viewer check returns one boolean. The upload preflight checks editing rights first. No new host, secret, public route or database permission is needed."
     },
     "draftReviewHistory": [
       {
@@ -95,6 +95,11 @@
         "observedAt": "2026-11-13",
         "baseDraftSha": "ecc65daa9685c37744ef10fd6525a34fa1812f76",
         "change": "Reviewed one added caller-authenticated server-function module for Owner management metadata queue/inspection and retained-work audit. New functions use requireSupabaseAuth, exact viewer/verified-claim checks and caller RPCs only; no privileged client, provider call, public route, explicit endpoint file, secret, new host or database binding. The review-only SQL requires current platform_owner membership and transaction-held role proof; audit writes require verified aal2. It adds no student content access, release/retry action or private resolver grant. Lost responses require exact review-status verification. Existing production/hosting no-go decisions and separate rollout authorizations remain unchanged."
+      },
+      {
+        "observedAt": "2026-11-13",
+        "baseDraftSha": "d0576ff9d3e2aa2c20aba71f90e67bb01011cf86",
+        "change": "Reviewed one additional caller-authenticated read-only server-function module for Owner pasted-text task metadata. It uses verified claims/expected viewer and two exact caller RPCs, strict private-field rejection, no service client, provider, content read, mutation, retry or release. Review-only SQL reuses transaction-held platform_owner authorization, preserves private ledger grants, and returns completed-save accounting without asserting provider cessation. Existing production/hosting no-go controls remain unchanged."
       }
     ]
   },

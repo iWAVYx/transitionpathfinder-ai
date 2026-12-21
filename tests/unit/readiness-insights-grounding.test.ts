@@ -135,3 +135,43 @@ it("does not treat a score as unambiguous when its duplicate is beyond the first
   expect(result.pillar_callouts.map((p:any)=>[p.score,p.status])).toEqual([[null,'not_assessed'],[null,'not_assessed']]);
   expect(result.sources.some((s:any)=>s.kind==='readiness')).toBe(false);
 });
+
+it.each([0, 75, 100])("uses the recorded %i as a snapshot even when generated text implies a trend", async score => {
+  api.generate.mockResolvedValueOnce({ experimental_output: output([
+    { ...callout("Employment"), what_we_see: "A score of 99 indicates steady progress." },
+    callout("Daily Living"),
+  ]) });
+  const result = await run(context({ readiness_scores: { data: [{category:"Employment",score}] } }));
+  expect(result.pillar_callouts[0].what_we_see).toContain(`recorded score is ${score}.`);
+  expect(result.pillar_callouts[0].what_we_see).not.toMatch(/steady progress|99/);
+  expect(result.pillar_callouts[1].what_we_see).toBe(callout("Daily Living").what_we_see);
+});
+
+it("keeps a reviewed planning source separate from a single recorded score", async () => {
+  api.generate.mockResolvedValueOnce({ experimental_output: output([
+    { ...callout("Daily Living"), what_we_see: "The score dropped to 12." },
+    callout("Employment"),
+  ]) });
+  const result = await run(context({
+    reviewed: true,
+    readiness_scores: { data: [{ category: "daily_living", score: 65.5 }] },
+  }));
+  expect(result.pillar_callouts[0]).toMatchObject({ score: 65.5, status: "steady" });
+  expect(result.pillar_callouts[0].what_we_see).toContain("recorded score is 65.5.");
+  expect(result.pillar_callouts[0].what_we_see).not.toMatch(/dropped|12/);
+  expect(result.pillar_callouts[1]).toMatchObject({ score: null, status: "not_assessed" });
+  expect(result.sources).toContainEqual({ kind: "iep_extraction", label: "Reviewed document sections" });
+  expect(api.generate.mock.calls[0][0].prompt).toContain("Reviewed planning strength");
+});
+
+it("does not treat a completed worker draft as reviewed planning evidence", async () => {
+  const ctx = context({
+    ai_jobs: { data: [{ status: "completed", result_payload: { key_findings: ["Unreviewed finding"] } }] },
+    document_summaries: { data: [{ key_findings: ["Unreviewed finding"] }] },
+  });
+  const result = await run(ctx);
+  expect(ctx.supabase.from.mock.calls.map(([table]) => table)).not.toContain("ai_jobs");
+  expect(ctx.supabase.from.mock.calls.map(([table]) => table)).not.toContain("document_summaries");
+  expect(result.sources.some((source: any) => source.kind === "iep_extraction")).toBe(false);
+  expect(api.generate.mock.calls[0][0].prompt).not.toContain("Unreviewed finding");
+});

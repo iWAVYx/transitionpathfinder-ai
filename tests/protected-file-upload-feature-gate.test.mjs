@@ -66,7 +66,7 @@ test("document upload preflight and registration reject before trusted data work
   const preflightData = preflight.indexOf("const { supabase, userId } = context");
   assert.ok(preflightGate >= 0 && preflightData > preflightGate);
 
-  const clientGuard = familyUpload.indexOf("if (!PROTECTED_FILE_UPLOADS_ENABLED)");
+  const clientGuard = familyUpload.indexOf("if (!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen)");
   const serverPreflight = familyUpload.indexOf("await assertCanUpload");
   const storageWrite = familyUpload.indexOf('.from("student-documents")');
   assert.ok(clientGuard >= 0 && serverPreflight > clientGuard && storageWrite > serverPreflight);
@@ -75,9 +75,9 @@ test("document upload preflight and registration reject before trusted data work
 test("document and IEP screens explain the pause while existing work stays reachable", () => {
   assert.match(
     familyUpload,
-    /canEdit && !PROTECTED_FILE_UPLOADS_ENABLED[\s\S]{0,500}?Document uploads are temporarily paused/,
+    /canEdit && \(!PROTECTED_FILE_UPLOADS_ENABLED \|\| !intakeOpen\)[\s\S]{0,500}?Document uploads are temporarily paused/,
   );
-  assert.match(familyUpload, /canEdit && PROTECTED_FILE_UPLOADS_ENABLED/);
+  assert.match(familyUpload, /canEdit && PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen/);
   assert.match(familyUpload, /reviewing documents that are already available/);
   assert.match(documentsRoute, /New document uploads are temporarily paused/);
   assert.match(documentsRoute, /Documents already here remain available/);

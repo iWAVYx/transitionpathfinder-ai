@@ -1,3 +1,4 @@
+import { useDocumentIntake } from "@/hooks/use-document-intake";
 import { readUploadInterruption, rememberUploadInterruption, forgetCompletedUploadInterruption, confirmedInterruptedUploadOutcome } from "@/lib/document-upload-interruption";
 import { confirmDocumentUploadReservation } from "@/lib/document-upload-intent";
 import { documentUploadFingerprint } from "@/lib/document-upload-fingerprint";
@@ -172,6 +173,7 @@ function FamilyDocumentUploadSession({
   renderRowActions,
   canEdit = true,
 }: Props) {
+  const intakeOpen = useDocumentIntake(canEdit && PROTECTED_FILE_UPLOADS_ENABLED ? viewerId : null);
   const register = useServerFn(registerDocument);
   const reserve = useServerFn(reserveDocumentUpload);
   const recover = useServerFn(recoverDocumentUpload);
@@ -237,7 +239,7 @@ function FamilyDocumentUploadSession({
 
   async function upload(file: File, consentAcknowledged = consent) {
     if (!active.current || uploadPending.current || uploadUnconfirmed.current || !canEdit) return;
-    if (!PROTECTED_FILE_UPLOADS_ENABLED) {
+    if (!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen) {
       toast.error(PROTECTED_FILE_UPLOADS_MESSAGE);
       return;
     }
@@ -291,6 +293,10 @@ function FamilyDocumentUploadSession({
       prepared = true;
       const permission = await assertCanUpload({ data: { student_id: studentId, expected_viewer_id: viewerId, content_hash: contentHash } });
       if (!active.current) return;
+      if (permission?.ok === false && permission.paused === true) {
+        toast.info("Document uploads are paused. No file was sent.");
+        return;
+      }
       if (permission?.ok !== true || (permission.duplicate !== undefined && typeof permission.duplicate !== "boolean")) throw new Error("Unconfirmed upload permission");
       if (permission.duplicate === true) {
         toast.info("This file is already in this student's documents. Review the existing file; your new upload details have not been saved.");
@@ -394,9 +400,9 @@ function FamilyDocumentUploadSession({
               Documents for {firstName}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {PROTECTED_FILE_UPLOADS_ENABLED
+              {canEdit && PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen
                 ? `Upload IEPs, evaluations, and plans. Files stay private to ${firstName}'s team — you decide who sees them.`
-                : `Review the documents already stored for ${firstName}. New file uploads are paused while private security scanning is finalized.`}
+                : `Review the documents already stored for ${firstName}.`}
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
@@ -416,7 +422,7 @@ function FamilyDocumentUploadSession({
         </div>
       )}
 
-      {canEdit && !PROTECTED_FILE_UPLOADS_ENABLED && (
+      {canEdit && (!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen) && (
         <div
           role="status"
           className="flex items-start gap-2.5 border-b bg-amber-50/60 px-5 py-4 text-sm leading-relaxed text-amber-950 dark:bg-amber-950/30 dark:text-amber-100 sm:px-6"
@@ -424,13 +430,13 @@ function FamilyDocumentUploadSession({
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             <strong>Document uploads are temporarily paused.</strong>{" "}
-            {PROTECTED_FILE_UPLOADS_MESSAGE} You can continue using the student dashboard and
+            You can continue using the student dashboard and
             reviewing documents that are already available.
           </p>
         </div>
       )}
 
-      {canEdit && PROTECTED_FILE_UPLOADS_ENABLED && (
+      {canEdit && PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen && (
       <>
       {/* Guidance */}
       <Collapsible defaultOpen>
@@ -711,9 +717,9 @@ function FamilyDocumentUploadSession({
           <div className="px-5 pb-6 pt-1 text-center text-sm text-muted-foreground sm:px-6">
             {!canEdit
               ? "No original files are available here with your current access. You may still have a reviewed summary to read."
-              : PROTECTED_FILE_UPLOADS_ENABLED
+              : PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen
                 ? "Nothing uploaded yet. Start with the most recent IEP if you have it."
-                : "Nothing is stored here yet. Uploads will return after private security scanning is verified."}
+                : "Nothing is stored here yet."}
           </div>
         ) : (
           <ul className="divide-y border-t">

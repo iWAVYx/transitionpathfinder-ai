@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const api = vi.hoisted(() => ({ context: null as any, gate: vi.fn(), from: vi.fn(), rpc: vi.fn(), pipeline: vi.fn(), sniff: vi.fn(), scan: vi.fn(), duplicate: vi.fn() }));
+const api = vi.hoisted(() => ({ control: vi.fn(), context: null as any, gate: vi.fn(), from: vi.fn(), rpc: vi.fn(), pipeline: vi.fn(), sniff: vi.fn(), scan: vi.fn(), duplicate: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: api.control } }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   let validate = (input: unknown) => input;
   const builder = { middleware: () => builder, validator: (fn: typeof validate) => { validate = fn; return builder; },
@@ -12,7 +13,7 @@ vi.mock("../../src/lib/document-upload-duplicate.server", () => ({ hasVerifiedDo
 vi.mock("../../src/lib/document-pipeline.server", () => ({ recordPipelineRun: api.pipeline, newCorrelationId: () => "fictional-correlation" }));
 vi.mock("../../src/lib/document-sniff.server", () => ({ sniffUploadedDocument: api.sniff }));
 vi.mock("../../src/lib/document-av-scan.server", () => ({ scanUploadedDocument: api.scan }));
-import { registerDocument, recoverInterruptedDocumentUpload, assertCanUploadForStudent, reserveDocumentUpload, recoverDocumentUpload } from "../../src/lib/documents.functions";
+import { checkDocumentIntake, registerDocument, recoverInterruptedDocumentUpload, assertCanUploadForStudent, reserveDocumentUpload, recoverDocumentUpload } from "../../src/lib/documents.functions";
 const student = "11111111-1111-4111-8111-111111111111";
 const other = "22222222-2222-4222-8222-222222222222";
 const attempt="44444444-4444-4444-8444-444444444444";
@@ -20,7 +21,7 @@ const filename = attempt+"-privacy-safe-document.txt";
 const input = { size_bytes:25, expected_viewer_id:"99999999-9999-4999-8999-999999999999",  upload_attempt_id:attempt, upload_review_context_sha256:"b".repeat(64), content_hash:"a".repeat(64), student_id: student, title: "Fictional reviewed text", storage_path: `${student}/${filename}`, mime_type: "text/plain", consent_acknowledged: true };
 const register = (patch: object = {}) => (registerDocument as any)({ data: { ...input, ...patch } });
 beforeEach(() => {
-  vi.resetAllMocks(); api.duplicate.mockResolvedValue(false);
+  vi.resetAllMocks(); api.control.mockResolvedValue({ data: { schema: "document-operation-drain-v1", revision: 5, paused: false }, error: null }); api.duplicate.mockResolvedValue(false);
   api.context = { userId: "99999999-9999-4999-8999-999999999999", supabase: { from: api.from, rpc: api.rpc } };
   api.rpc.mockImplementation(async (name:string) => ({ data: name === "can_edit_student", error: null }));
   // A stop after authorization proves invalid inputs never enter table/pipeline work.
@@ -134,4 +135,31 @@ it("interrupted recovery requires the current loaded viewer and upload gate befo
 it.each(["private", "family", "student"])("rejects cached %s registration before permission, storage or provider work", async visibility => {
   await expect(register({ visibility })).rejects.toThrow();
   expect(api.rpc).not.toHaveBeenCalled(); noProcessing();
+});
+
+const controlData = { schema: "document-operation-drain-v1", revision: 5, paused: false };
+it.each([
+  { data: { ...controlData, paused: true }, error: null },
+  { data: null, error: null },
+  { data: { ...controlData, revision: 0 }, error: null },
+  { data: { ...controlData, paused: "false" }, error: null },
+  { data: { ...controlData, schema: "unknown" }, error: null },
+  { data: controlData, error: "Private error" },
+])("closes new uploads and retries without exposing control data for %j", async result => {
+  api.control.mockResolvedValue(result);
+  const data = { expected_viewer_id: api.context.userId };
+  expect(await (checkDocumentIntake as any)({data})).toBe(false);
+  expect(await (assertCanUploadForStudent as any)({data: {...data, student_id: student}})).toEqual({ok:false,paused:true});
+  noProcessing();
+});
+it("only returns the current availability flag to the expected viewer", async () => {
+  const data = { expected_viewer_id: api.context.userId };
+  await expect((checkDocumentIntake as any)({data:{expected_viewer_id:other}})).rejects.toThrow();
+  expect(api.control).not.toHaveBeenCalled();
+  api.control.mockResolvedValueOnce({data:{...controlData, by_kind: ["private"]},error:null});
+  expect(await (checkDocumentIntake as any)({data})).toBe(true);
+  expect(api.control).toHaveBeenCalledWith("inspect_document_operation_drain");
+  api.control.mockRejectedValueOnce(new Error("private network error"));
+  expect(await (checkDocumentIntake as any)({data})).toBe(false);
+  noProcessing();
 });
