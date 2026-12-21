@@ -1,0 +1,12 @@
+{
+  "project": "qgrertkqbwanerqqemph",
+  "source": "6360642d69bdba6fde28823e7dbcece558be852c348d2cf9eba3426cef8c83ee",
+  "cloudflare": "a855062ad716fa42405869eadbf63cb475412e60",
+  "lovable": "7d659065c6419007d2f431f87fa01707f3b37f9c",
+  "lovableBuild": "dev",
+  "worker": "c71d4b7ea855b5c827dc6da737c57392608b483bcb045a71cfbc87699b12e905",
+  "mode": "one-scan-register-only",
+  "receipt": "ee64d9b330a0b5a6edbd70fa94686646793e33bc95436bfa6bc5919da0dd5470",
+  "guards": "0269f2ccd79ace97196506f1af6a98c0",
+  "until": 1797827929335
+}
