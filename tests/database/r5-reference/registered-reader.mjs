@@ -19,9 +19,13 @@ export const roles = [
 const uuid = (s) =>
   typeof s === "string" &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(s);
-export async function checkRegistered(
+export async function checkRegistered(options, pins) {
+  return checkReader(options, pins, resolveRegistered);
+}
+export async function checkReader(
   { request, password, key, progress = () => {}, stage = () => {} },
   pins,
+  resolve,
 ) {
   expect(key && password);
   let h, doc, job, name, familyHeaders;
@@ -59,7 +63,7 @@ export async function checkRegistered(
         held: h,
         doc,
         job,
-      } = await resolveRegistered(session.user.id, (route) => send(route, { headers }), pins));
+      } = await resolve(session.user.id, (route) => send(route, { headers }), pins));
       name = h.student + "/" + h.attempt + "-privacy-safe-document.txt";
     }
     expect((session.user.id === h.actor) === allowed);
@@ -152,12 +156,8 @@ export async function checkRegistered(
     }
     progress(role);
   }
-  stage("final queued state");
-  const last = await resolveRegistered(
-    h.actor,
-    (route) => send(route, { headers: familyHeaders }),
-    pins,
-  );
+  stage("final job state");
+  const last = await resolve(h.actor, (route) => send(route, { headers: familyHeaders }), pins);
   expect(last.job === job && last.doc === doc);
   return actors.size;
 }

@@ -14,6 +14,7 @@ export async function resolveRegistered(
     "5f5c6caac09d76fc3d146c6c5ef8f417646e86bad972a928ca7764828216b05b",
     "c378a491141e7de8fd3fdcd5eca8733250fe8a2049c3a44ab866feaf0fac39dd",
   ],
+  completedPin,
 ) {
   expect(valid(actor));
   async function one(table, select, filter) {
@@ -66,8 +67,11 @@ export async function resolveRegistered(
   );
   expect(
     j.job_type === "document_summary" &&
-      j.status === "queued" &&
-      j.attempts === 0 &&
+      (completedPin === undefined
+        ? j.status === "queued" && j.attempts === 0
+        : j.status === "completed" &&
+          j.attempts === 1 &&
+          digest([prefix, object, version, doc, j.id].join("|")) === completedPin) &&
       j.locked_at === null &&
       j.triggered_by_user_id === actor &&
       j.input_source?.document_id === doc &&

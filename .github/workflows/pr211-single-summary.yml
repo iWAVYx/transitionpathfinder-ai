@@ -1,0 +1,58 @@
+name: PR211 isolated single document summary
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths: ["tests/database/r5-reference/recovery/summary-permit.json"]
+permissions:
+  contents: read
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Process the single approved staging summary' && github.run_attempt == 1 && !github.event.forced
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.16.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Verify single approval file and offline gates
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          dir=tests/database/r5-reference/recovery
+          test "$(git rev-parse HEAD^)" = "$PREVIOUS"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$dir/summary-permit.json"
+          test "$(git diff --name-only --diff-filter=A HEAD^ HEAD)" = "$dir/summary-permit.json"
+          test "$(git ls-files -s "$dir/summary-permit.json" | cut -d' ' -f1)" = 100644
+          node --test "$dir/boundary.test.mjs" "$dir/summary.test.mjs" "$dir/completed-reader.test.mjs"
+          (cd "$dir" && bun install --frozen-lockfile --ignore-scripts)
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o "$RUNNER_TEMP/ca.crt"
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  $RUNNER_TEMP/ca.crt" | sha256sum -c -
+      - name: One targeted summary with immediate guard restoration
+        id: summary
+        timeout-minutes: 6
+        env:
+          PGPASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          QA_PASSWORD: ${{ secrets.STAGING_E2E_PASSWORD }}
+          PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          BACKEND: ${{ secrets.STAGING_SUPABASE_URL }}
+          WORKER_TOKEN: ${{ secrets.STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --experimental-strip-types tests/database/r5-reference/recovery/summary-main.mjs
+      - name: Independently confirm or restore the original staging restrictions
+        if: always() && steps.summary.outcome != 'skipped'
+        timeout-minutes: 2
+        env:
+          PGPASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          BACKEND: ${{ secrets.STAGING_SUPABASE_URL }}
+        run: node --experimental-strip-types tests/database/r5-reference/recovery/summary-main.mjs restore
