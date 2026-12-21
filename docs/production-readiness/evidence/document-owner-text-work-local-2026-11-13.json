@@ -6,6 +6,11 @@
     "2.3"
   ],
   "scope": "Read-only current Owner metadata visibility for the separate pasted-text capacity/completion ledger, including held work and a completed save whose reply was lost. No student text or other private identity is returned; no mutation/retry/release is added.",
+  "hosting_policy_review": {
+    "reviewed_against": "f53b0a0650c24e0f7d597c81f709484fec684839",
+    "previous_sha256": "209c4d4b1f9d0358e743cd7c312bb57947976ac857ddcc6eeb408b29f52cd744",
+    "reason": "One server-only helper checks whether document intake is paused. Owner permissions, task metadata and the original test counts are unchanged. No new hosted proof or release authority."
+  },
   "source_manifest": [
     {
       "path": "docs/production-readiness/proposals/document-owner-text-work-review.sql",
@@ -33,7 +38,7 @@
     },
     {
       "path": "docs/production-readiness/hosting-portability-policy.json",
-      "sha256": "209c4d4b1f9d0358e743cd7c312bb57947976ac857ddcc6eeb408b29f52cd744"
+      "sha256": "a7c9a74d2873f07210d0080e37de40d3cb29f0f4a5dc93c9f760d34dbfb8ccd9"
     },
     {
       "path": "tests/database/document-owner-text-work-cases.mjs",
