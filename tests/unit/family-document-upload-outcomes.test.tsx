@@ -282,3 +282,20 @@ it("does not strand an interruption reminder if processing pauses during file re
   expect(api.register).not.toHaveBeenCalled();
   expect(readUploadInterruption("current-viewer",student).state).toBe("clear");
 });
+
+it.each([[1, "1 byte"], [135, "135 bytes"], [1024, "1 KB"]] as const)(
+  "shows the retained size of %i bytes without offering uploads",
+  (size, expected) => {
+    api.intake = false;
+    const doc = {
+      id: "existing", student_id: student, title: "Fictional reference", doc_type: "other",
+      size_bytes: size, created_at: "2026-12-20T00:00:00Z", uploaded_by: "current-viewer",
+      storage_path: "example.txt", mime_type: "text/plain", parsed_summary: null,
+      visibility: null, school_year: null, meeting_date: null, effective_date: null,
+      review_date: null, consent_acknowledged_at: null, updated_at: "2026-12-20T00:00:00Z",
+    };
+    const view = render(<FamilyDocumentUpload viewerId="current-viewer" studentId={student} docs={[doc]} onChange={api.refresh} />);
+    expect(view.container.textContent).toContain(" · " + expected + " · ");
+    expect(view.container.querySelector("input[type=file]")).toBeNull();
+  },
+);

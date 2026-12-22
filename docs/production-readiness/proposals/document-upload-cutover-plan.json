@@ -8,7 +8,7 @@
   "source_manifest": [
     {
       "path": "src/routes/_authenticated/documents.tsx",
-      "sha256": "764ef58ecc259ddeb79e635b14a016e6a635c926ab1e0f65ea3303fad6bd495c"
+      "sha256": "a9368643abf031da7f3f0ec55727d20485cf7e35cb6e6e23d113bae418afdef8"
     },
     {
       "path": "src/routes/_authenticated/documents.$documentId.review.tsx",
@@ -92,7 +92,7 @@
     },
     {
       "path": "src/components/students/FamilyDocumentUpload.tsx",
-      "sha256": "491f1e74fd3c9115bd33d82dd4d60c3b87c70b7c5f6363b37cef95d40a85e7b2"
+      "sha256": "26074bd451b7a7506e0d5e2c1a6c58d1f457d2a728d5433d118933a1a89a6822"
     },
     {
       "path": "src/lib/document-upload-reservation.server.ts",
@@ -364,7 +364,7 @@
     },
     {
       "path": "tests/unit/family-document-upload-outcomes.test.tsx",
-      "sha256": "1c14c3fdcfcd181622decfd2dd2b86ec07292371d91f8803f2ca7dd515e203ac"
+      "sha256": "dd8912dd38f128386fa2a4573c12abd86eb9addd2b7f8308d3e4c952dfb089b5"
     },
     {
       "path": "docs/database-proposals/document-grant-lifecycle/retire-document-grants.review.sql",
@@ -412,7 +412,7 @@
     },
     {
       "path": "tests/unit/document-hub-account-lifetime.test.tsx",
-      "sha256": "bfb70df90cedcef13384a7bd37ec86a93b90faf25bee0660f34f9ab9d553aea2"
+      "sha256": "68027df3d21eb5c18c1608085211d48d5a404340a0f54301a41890418afb4872"
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-11-16.json",
@@ -1973,6 +1973,14 @@
     {
       "path": "tests/database/reviewed-planning-readiness.test.mjs",
       "sha256": "17fdd05758e261692c7169a024fcfebbfb70b7e9e89f621b577c9f4534208e75"
+    },
+    {
+      "path": "src/lib/cross-docs.functions.ts",
+      "sha256": "fa835086a578da762de3a2ad080a7526334667878ce2e4a21c68ace600fb2554"
+    },
+    {
+      "path": "tests/unit/document-hub-read-status.test.ts",
+      "sha256": "45eaad248465767246cfee33626386f8549e58c2e265ae8597d0702512aa31da"
     }
   ],
   "batch": {
@@ -2574,17 +2582,17 @@
     "verified_evidence": "docs/production-readiness/evidence/document-rescan-capacity-settlement-verified-2026-11-02.json"
   },
   "source_manifest_reconciliation": {
-    "date": "2026-12-21",
-    "checked_against_source": "748b92cb23df6e3c0faeb8c82ff15d2081ced2a3",
+    "date": "2026-12-22",
+    "checked_against_source": "2ff7dbe9bd5647f560fe91b6efdf33fbc06b7ee8",
     "evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
-    "declared_entries_checked": 492,
-    "corrected_entries": 11,
-    "added_entries": 8,
+    "declared_entries_checked": 494,
+    "corrected_entries": 4,
+    "added_entries": 2,
     "complete_release_manifest": false,
     "hosted_verified": false,
     "ready_for_cutover": false,
     "prior_evidence": "docs/production-readiness/evidence/pr211-offline-recovery-2026-12-15.json",
-    "scope": "Local PR 211 candidate over the listed base. Reviewed intake, Readiness and supporting tests. No hosted acceptance or release authorization.",
+    "scope": "Local document hub pause guidance, read failures, filtering and file sizes. No hosted acceptance or release authorization.",
     "latest_component_evidence": "docs/production-readiness/evidence/r3-staging-verification-2026-12-15.json",
     "removed_superseded_entries": []
   },

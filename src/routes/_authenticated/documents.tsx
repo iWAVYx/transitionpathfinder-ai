@@ -59,25 +59,25 @@ const STATUS_META: Record<
     label: "Uploaded",
     tone: "bg-muted text-muted-foreground",
     icon: UploadCloud,
-    description: "File saved. No AI draft yet — open the student to run extraction.",
+    description: "These files are saved. No draft is available for review yet.",
   },
   ai_extracted: {
     label: "AI Drafted",
     tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300",
     icon: Sparkles,
-    description: "AI produced a draft. A human still needs to triage each section.",
+    description: "These drafts need someone to check each section.",
   },
   in_review: {
     label: "In Review",
     tone: "bg-blue-100 text-blue-900 dark:bg-blue-500/15 dark:text-blue-300",
     icon: Eye,
-    description: "Reviewer has started accepting / editing sections.",
+    description: "Someone has started reviewing these documents.",
   },
   linked: {
     label: "Linked",
     tone: "bg-primary/10 text-primary",
     icon: CheckCircle2,
-    description: "Accepted fields have been saved to the student profile.",
+    description: "These files have a saved summary or reviewed information linked to a student.",
   },
 };
 
@@ -93,6 +93,7 @@ function DocumentsHubPage() {
   const current = (request: Scope) => request.key !== null && scope.current === request;
   useEffect(() => () => { scope.current = { ...scope.current }; }, []);
   const [loadedScope, setLoadedScope] = useState<Scope | null>(null);
+  const [failedScope, setFailedScope] = useState<Scope | null>(null);
   const [storedRows, setRows] = useState<CrossDocumentRow[] | null>(null);
   const rows = loadedScope && current(loadedScope) ? storedRows : null;
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -103,9 +104,16 @@ function DocumentsHubPage() {
     const request = scope.current;
     if (!request.key) return;
     const serial = ++request.serial;
+    setFailedScope(null);
     fetchAll()
       .then((r) => { if (current(request) && request.serial === serial) { setRows(r.documents); setLoadedScope(request); } })
-      .catch(() => { if (current(request) && request.serial === serial) { setRows([]); setLoadedScope(request); } });
+      .catch(() => {
+        if (current(request) && request.serial === serial) {
+          setRows(null);
+          setLoadedScope(null);
+          setFailedScope(request);
+        }
+      });
   };
 
   useEffect(() => {
@@ -165,6 +173,18 @@ function DocumentsHubPage() {
   }, [rows]);
 
   const readinessItems = useMemo(() => buildLiveDocumentReadiness(rows ?? []), [rows]);
+
+  if (failedScope && current(failedScope)) {
+    return (
+      <SiteShell>
+        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <h1 className="font-display text-3xl">Your Documents</h1>
+          <p role="alert" className="my-4">We couldn’t load your documents. Try again to see your files.</p>
+          <Button type="button" onClick={reload}>Try again</Button>
+        </section>
+      </SiteShell>
+    );
+  }
 
   return (
     <SiteShell>
@@ -236,7 +256,13 @@ function DocumentsHubPage() {
           </p>
         )}
 
-        <MissingDocumentsChecklist rows={rows} className="mt-6" />
+        {rows && (
+          <MissingDocumentsChecklist
+            rows={rows}
+            className="mt-6"
+            ctaLabel={PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen ? "Upload from a student" : "View students"}
+          />
+        )}
 
         <div className="mt-6 flex items-center gap-3">
           <div className="relative flex-1">
@@ -244,6 +270,7 @@ function DocumentsHubPage() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              aria-label="Search by title or student"
               placeholder="Search by title or student…"
               className="pl-9"
             />
@@ -253,6 +280,13 @@ function DocumentsHubPage() {
         <div className="mt-5 rounded-2xl border bg-card shadow-soft">
           {rows === null ? (
             <p className="p-8 text-center text-sm text-muted-foreground">Loading documents…</p>
+          ) : rows.length > 0 && filtered.length === 0 ? (
+            <div className="p-6 text-center">
+              <p role="status">No documents match your filters.</p>
+              <Button variant="outline" className="mt-3" onClick={() => { setQ(""); setFilter("all"); }}>
+                Show all documents
+              </Button>
+            </div>
           ) : filtered.length === 0 ? (
             <EmptyState intakeOpen={intakeOpen} />
           ) : (
@@ -348,6 +382,7 @@ function StatChip({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`flex items-center justify-between rounded-2xl border p-4 text-left shadow-soft transition-colors ${
         active ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-muted/40"
@@ -413,7 +448,7 @@ function EmptyState({ intakeOpen }: { intakeOpen: boolean }) {
         title="No Documents Yet"
         description={
           PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen
-            ? "Start by opening a student and uploading their current IEP or transition assessment. We'll keep everything private and only visible to the people you invite."
+            ? "Open a student’s profile to see which files you can add. Access depends on your permissions."
             : "You can continue pathway planning without attaching a document."
         }
         action={

@@ -15,9 +15,8 @@ vi.mock("@/components/RoleGuard", () => ({ RoleGuard: ({ children }: any) => chi
 vi.mock("@/lib/route-role-guard", () => ({ ensureRoleAccess: vi.fn() }));
 vi.mock("@/components/site/SiteShell", () => ({ SiteShell: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/components/site/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
-vi.mock("@/components/documents/MissingDocumentsChecklist", () => ({ MissingDocumentsChecklist: () => null }));
 vi.mock("@/components/documents/DocumentReadinessMeter", () => ({ DocumentReadinessMeter: () => null }));
-vi.mock("@/components/empty/IllustratedEmptyState", () => ({ IllustratedEmptyState: () => null }));
+vi.mock("@/components/empty/IllustratedEmptyState", () => ({ IllustratedEmptyState: ({ title }: { title: string }) => <div>{title}</div> }));
 vi.mock("@/components/permissions/VisibilityBadge", () => ({ VisibilityBadge: () => <span>Team</span>, PermissionLabel: () => <span>You Can View and Comment</span> }));
 vi.mock("@/lib/cross-docs.functions", () => ({ listAllDocuments: api.list }));
 vi.mock("@/lib/documents.functions", () => ({ rescanDocument: api.rescan }));
@@ -89,4 +88,48 @@ it("keeps failed files visible without offering a retry during a processing hold
   expect(screen.getByText(/New document uploads are temporarily paused/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: /retry scan/i })).toBeNull();
   expect(api.rescan).not.toHaveBeenCalled();
+});
+
+it.each(["intake", "enabled"] as const)("offers read-only guidance when %s is off", async (gate) => {
+  api[gate] = false;
+  render(<Page />);
+  await screen.findByText("Private first account");
+  fireEvent.click(screen.getByRole("button", { name: /uploaded 1/i }));
+  expect(screen.getByRole("link", { name: "View students" }).getAttribute("href")).toBe("/students");
+  expect(screen.queryByText(/upload from a student|run extraction/i)).toBeNull();
+  expect(screen.queryByRole("button", { name: /retry scan/i })).toBeNull();
+});
+
+it("distinguishes an empty filtered result and resets both filters", async () => {
+  render(<Page />);
+  await screen.findByText("Private first account");
+  expect(screen.getByRole("link", { name: "Upload from a student" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /linked 0/i }));
+  expect(screen.getByText("No documents match your filters.")).toBeTruthy();
+  expect(screen.queryByText("No Documents Yet")).toBeNull();
+  const search = screen.getByLabelText("Search by title or student") as HTMLInputElement;
+  fireEvent.change(search, { target: { value: "no match" } });
+  fireEvent.click(screen.getByText("Show all documents"));
+  expect(search.value).toBe("");
+  expect(screen.getByRole("button", { name: /all documents 1/i }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("Private first account")).toBeTruthy();
+  expect(api.rescan).not.toHaveBeenCalled();
+});
+
+it("offers a safe reload instead of reporting a failed list as empty", async () => {
+  api.list.mockRejectedValueOnce(new Error("private details"));
+  render(<Page />);
+  await screen.findByRole("alert");
+  expect(screen.queryByText(/private details|No Documents Yet|Missing Documents Checklist/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByText("Private first account");
+  expect(api.list).toHaveBeenCalledTimes(2);
+  expect(api.rescan).not.toHaveBeenCalled();
+});
+
+it("uses the original empty view only when the list is genuinely empty", async () => {
+  api.list.mockResolvedValueOnce({ documents: [] });
+  render(<Page />);
+  expect(await screen.findByText("No Documents Yet")).toBeTruthy();
+  expect(screen.queryByText("Show all documents")).toBeNull();
 });

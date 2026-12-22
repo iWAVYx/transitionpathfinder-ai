@@ -736,9 +736,11 @@ function FamilyDocumentUploadSession({
                     <p className="truncate text-sm font-medium">{d.title}</p>
                     <p className="text-xs text-muted-foreground">
                       <span className="capitalize">{formatDocumentTypeLabel(d.doc_type)}</span>
-                      {(d.size_bytes ?? 0) > 0
-                        ? ` · ${Math.round((d.size_bytes ?? 0) / 1024)} KB`
-                        : ""}
+                      {d.size_bytes != null && d.size_bytes > 0 && (
+                        d.size_bytes < 1024
+                          ? ` · ${d.size_bytes} ${d.size_bytes === 1 ? "byte" : "bytes"}`
+                          : ` · ${Math.round(d.size_bytes / 1024)} KB`
+                      )}
                       {" · "}
                       {new Date(d.created_at).toLocaleDateString()}
                     </p>
