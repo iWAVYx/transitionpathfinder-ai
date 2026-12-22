@@ -1660,7 +1660,7 @@
     },
     {
       "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
-      "sha256": "e8c79141e677e32460842247401e781e12990d163c797490b7beab61c9944f42"
+      "sha256": "8f4ba78ba545ef9ae8594702cef872dc2563df8c2bdc5a6e54cd041944daba5e"
     },
     {
       "path": "tests/database/planning-document-boundary-native.test.mjs",
