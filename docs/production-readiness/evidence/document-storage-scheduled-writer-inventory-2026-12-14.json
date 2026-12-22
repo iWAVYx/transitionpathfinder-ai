@@ -44,9 +44,9 @@
     },
     {
       "path": "src/components/students/FamilyDocumentUpload.tsx",
-      "sha256": "491f1e74fd3c9115bd33d82dd4d60c3b87c70b7c5f6363b37cef95d40a85e7b2",
+      "sha256": "26074bd451b7a7506e0d5e2c1a6c58d1f457d2a728d5433d118933a1a89a6822",
       "classification": "caller-upload",
-      "finding": "One privacy-safe file upload uses the exact reserved path and upsert:false; uncertain upload/registration pauses and read-only reconciliation does not repeat the upload. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Reviewed-summary follow-up aligns read-only and audit wording with original-file versus summary access; no new Storage operation. An unavailable or paused intake hides the picker. Earlier interrupted uploads retain read-only status recovery.",
+      "finding": "One privacy-safe file upload uses the exact reserved path and upsert:false; uncertain upload/registration pauses and read-only reconciliation does not repeat the upload. Sharing source follow-up: account/document-bound grants/removals and truthful team-scope upload wording are prepared; Storage and database grant policies are unchanged. See document-permissions-source-local-2026-11-15.json for remaining direct-write/privacy blockers. Reviewed-summary follow-up aligns read-only and audit wording with original-file versus summary access; no new Storage operation. An unavailable or paused intake hides the picker. Earlier interrupted uploads retain read-only status recovery. Files under 1 KB now display their byte count. The upload, reservation and access paths are unchanged.",
       "remaining_boundary": "Actual Storage write/unknown-reply, access removal and service overwrite acceptance remain hosted gates."
     },
     {
