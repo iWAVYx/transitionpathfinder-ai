@@ -23,7 +23,7 @@ export async function checkRegistered(options, pins) {
   return checkReader(options, pins, resolveRegistered);
 }
 export async function checkReader(
-  { request, password, key, progress = () => {}, stage = () => {} },
+  { request, password, key, progress = () => {}, stage = () => {}, verifyEmptyRelated = false },
   pins,
   resolve,
 ) {
@@ -80,6 +80,18 @@ export async function checkReader(
       expect(
         Array.isArray(rows) && rows.length === Number(allowed) && (!allowed || rows[0].id === id),
       );
+    }
+    for (const table of verifyEmptyRelated
+      ? ["document_permissions", "document_extractions"]
+      : []) {
+      stage(role + " " + table);
+      const response = await send(
+        "/rest/v1/" + table + "?select=id&document_id=eq." + doc + "&limit=1",
+        { headers },
+      );
+      expect(response.status === 200);
+      const rows = await response.json();
+      expect(Array.isArray(rows) && rows.length === 0);
     }
     stage(role + " registration receipt");
     const rec = await send("/rest/v1/rpc/read_document_upload_recovery", {
