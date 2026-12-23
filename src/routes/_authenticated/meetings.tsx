@@ -1,3 +1,6 @@
+import {useAuth} from "@/hooks/use-auth";
+import {usePlanningLifetime} from "@/hooks/use-planning-lifetime";
+import {pendingMeetingCreation,beginMeetingCreation,confirmMeetingCreation} from "@/lib/meeting-creation-intent";
 import { RoutePageOutlet } from "@/components/RoutePageOutlet";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { RoleGuard } from "@/components/RoleGuard";
@@ -12,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import {
   listMeetings,
   createMeeting,
+  checkMeetingCreation,
   MEETING_KINDS,
   type Meeting,
   type MeetingKind,
@@ -29,10 +33,17 @@ export const Route = createFileRoute("/_authenticated/meetings")({
       },
     ],
   }),
-  component: () => (<RoutePageOutlet><RoleGuard path="/meetings"><MeetingsPage /></RoleGuard></RoutePageOutlet>),
+  component: () => (<RoutePageOutlet><RoleGuard path="/meetings"><MeetingCenterForAccount /></RoleGuard></RoutePageOutlet>),
 });
 
+function MeetingCenterForAccount(){const {user}=useAuth();return <MeetingsPage key={user?.id??"signed-out"}/>;}
+
 function MeetingsPage() {
+  const lifetime=usePlanningLifetime('meeting-center');
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const [pending,setPending]=useState<ReturnType<typeof pendingMeetingCreation>>(null);
+  const check=useServerFn(checkMeetingCreation);
   const fetchMeetings = useServerFn(listMeetings);
   const create = useServerFn(createMeeting);
   const fetchStudents = useServerFn(listStudents);
@@ -40,33 +51,35 @@ function MeetingsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [showForm, setShowForm] = useState(false);
 
-  const reload = () =>
-    fetchMeetings({ data: {} })
-      .then((r) => setMeetings(r.meetings))
-      .catch(() => setMeetings([]));
-  useEffect(() => {
-    reload();
-    fetchStudents()
-      .then((r) => setStudents(r.students))
-      .catch(() => setStudents([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function handleCreate(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const scheduledRaw = String(fd.get("scheduled_at") || "");
-    await create({
-      data: {
-        student_id: String(fd.get("student_id")),
-        kind: String(fd.get("kind")) as MeetingKind,
-        title: String(fd.get("title")),
-        location: String(fd.get("location") || "") || undefined,
-        scheduled_at: scheduledRaw ? new Date(scheduledRaw).toISOString() : undefined,
-      },
-    });
-    setShowForm(false);
-    await reload();
+  async function reload(){
+    const sequence=lifetime.nextRead();
+    try{const r=await fetchMeetings({data:{expected_viewer_id:lifetime.viewerId}});if(lifetime.currentRead(sequence)){setMeetings(r.meetings);setError(null);}}
+    catch{if(lifetime.currentRead(sequence))setError('Meetings could not be loaded. Please try again.');}
+  }
+  useEffect(()=>{
+    setMeetings(null);setStudents([]);setPending(null);setError(null);setSaving(false);
+    if(!lifetime.available)return;
+    try{setPending(pendingMeetingCreation(lifetime.viewerId!));}catch{setError('The earlier meeting request needs review before another meeting can be created.');}
+    void reload();
+    fetchStudents().then(r=>{if(lifetime.current()){if(r.loadFailed)throw Error();setStudents(r.students);}}).catch(()=>{if(lifetime.current())setError('Student choices could not be loaded. Please refresh.');});
+  },[lifetime.viewerId,lifetime.available]);
+  async function checkPending(){
+    if(!pending||!lifetime.available||saving)return;
+    setSaving(true);
+    try{const r=await check({data:{...pending,expected_viewer_id:lifetime.viewerId}});if(!lifetime.current())return;
+      confirmMeetingCreation(lifetime.viewerId!,r);setPending(null);lifetime.confirmRead();if(r.state==='committed')setShowForm(false);await reload();
+    }catch{if(lifetime.current())setError('The earlier meeting could not be checked. Please try again.');}
+    finally{if(lifetime.current())setSaving(false);}
+  }
+  async function handleCreate(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();if(pending||error||!lifetime.begin())return;
+    const fd=new FormData(e.currentTarget);setSaving(true);setError(null);
+    try{const intent=beginMeetingCreation(lifetime.viewerId!,String(fd.get('student_id')));setPending(intent);
+      const scheduledRaw=String(fd.get('scheduled_at')||'');
+      await create({data:{...intent,expected_viewer_id:lifetime.viewerId,kind:String(fd.get('kind'))as MeetingKind,title:String(fd.get('title')),location:String(fd.get('location')||'')||undefined,scheduled_at:scheduledRaw?new Date(scheduledRaw).toISOString():undefined}});
+      if(!lifetime.current())return;confirmMeetingCreation(lifetime.viewerId!,intent);setPending(null);setShowForm(false);await reload();
+    }catch{if(lifetime.current()){lifetime.markUncertain();setError('The meeting save could not be confirmed. Check the saved meeting before trying again.');}}
+    finally{lifetime.finish();if(lifetime.current())setSaving(false);}
   }
 
   const studentName = (id: string) => students.find((s) => s.id === id)?.first_name ?? "—";
@@ -104,11 +117,14 @@ function MeetingsPage() {
           </InfoBox>
         )}
 
-        {showForm && (
+        {error&&<p role="alert" className="mx-auto max-w-5xl px-4 text-sm text-destructive">{error}<Button variant="outline" onClick={()=>void reload()}>Reload Meetings</Button></p>}
+      {pending&&<div className="mx-auto max-w-5xl px-4"><Button disabled={saving} onClick={()=>void checkPending()}>Check Saved Meeting</Button></div>}
+      {showForm && (
           <form
             onSubmit={handleCreate}
             className="mt-6 grid gap-4 rounded-2xl border bg-card p-5 shadow-soft sm:grid-cols-2"
           >
+          <fieldset disabled={saving||!!pending||!!error||lifetime.uncertain||!lifetime.available} className="contents">
             <label className="text-sm">
               <span className="mb-1 block font-medium">Student *</span>
               <select required name="student_id" className="w-full rounded-lg border bg-background px-3 py-2">
@@ -158,7 +174,7 @@ function MeetingsPage() {
             <div className="sm:col-span-2 flex gap-2">
               <Button type="submit">Schedule</Button>
             </div>
-          </form>
+          </fieldset></form>
         )}
 
         <h2 className="mt-10 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

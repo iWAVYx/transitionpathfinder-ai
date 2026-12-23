@@ -1,0 +1,94 @@
+{
+  "schema": "extracted-goal-batch-review-v1",
+  "date": "2026-12-08",
+  "scope": "Existing reviewed extracted-goal bulk save and refresh-safe outcome check; source/disposable only.",
+  "completed_operations": [
+    "saveExtractedGoals",
+    "checkExtractedGoalBatch"
+  ],
+  "extracted_goal_group_source_disposable_complete": true,
+  "r1_complete": false,
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47859330563",
+  "reviewed_sql_head": "7c07e14d78eb60774617e2e938bf8f4edfae80b5",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 26,
+    "native_full_chain_installed": true,
+    "source_commit": "94d112d92d70d07a2eb517aa321b9b8881421912",
+    "draft_sha256": "17db0fce2077fb792e44d6007c882c5685477081220aac587e31b22c494d6c5e",
+    "unrelated_catalog_preserved": true,
+    "raw_composed_writer_review_complete": false,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_checkout_note": "GitHub synthetic pull-request test merge, not a merge into main; SQL independently matched by SHA-256.",
+  "native_cases": 38,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7400,
+  "full_unit_files": 443,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "global_raw_writer_review_complete": false,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "sources": [
+    {
+      "path": ".github/workflows/extracted-goal-batch-review.yml",
+      "sha256": "4d976cb3c98e82b1b7d84fc06aec0a1b10c3fed1c5ef10fd8bbb51405b6cb9cd"
+    },
+    {
+      "path": "docs/database-proposals/extracted-goal-batch/atomic-goal-batch.review.sql",
+      "sha256": "17db0fce2077fb792e44d6007c882c5685477081220aac587e31b22c494d6c5e"
+    },
+    {
+      "path": "src/hooks/use-reviewed-goal-save.ts",
+      "sha256": "cb9d840181f00029b4c5364a4b68709f95254a1f571ff568dd8723819fdc331a"
+    },
+    {
+      "path": "src/lib/documents.functions.ts",
+      "sha256": "be8da6ddf524ab3f35d55cbaa86704bff20aafeeea903e75200a9e55c45e195e"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch-intent.ts",
+      "sha256": "7af149839d6b90a8bef69d120377b7196a9e33f2e6ee645212743102f00027b2"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch-outcome.ts",
+      "sha256": "0b0b21ae0957a56bca96751ed43dd9767db8a09fb7ff337dedf55c82f0374eb1"
+    },
+    {
+      "path": "src/lib/extracted-goal-batch.server.ts",
+      "sha256": "b54f549dd5bdc41451c1192323a378cb01b38e54b3f129651fcd943bec90478e"
+    },
+    {
+      "path": "src/routes/_authenticated/students.$studentId.tsx",
+      "sha256": "97b39a46e365969d173abb5d83883790b8ba311a6e7af33dad02d6eadd571b00"
+    },
+    {
+      "path": "tests/database/extracted-goal-batch-native.test.mjs",
+      "sha256": "1d268d51c5db2162397043e20568e962055619ec44bf4fc688790b56b0aef1b6"
+    },
+    {
+      "path": "tests/database/run-extracted-goal-batch-schema.mjs",
+      "sha256": "b6b653d94de93ae22caa3bc8af8c9e8fa6f8ca583ccb68b9fc86ee04b89c919d"
+    },
+    {
+      "path": "tests/unit/document-evidence-extraction-handler.test.ts",
+      "sha256": "09d22465380b03bba5784e4d73688a8e1c2c68db58d9718de3c8db642432a478"
+    },
+    {
+      "path": "tests/unit/extracted-goal-batch.test.ts",
+      "sha256": "1102cc9665603bd489174e4c1ae1544bdb4bc8bb78244bf7edb7088d7ad50017"
+    },
+    {
+      "path": "tests/unit/student-goal-extraction-lifetime.test.tsx",
+      "sha256": "75c66168d767d530d08d626ba7d52f39bf543ec03322a5de66b98e444b2001f6"
+    }
+  ]
+}

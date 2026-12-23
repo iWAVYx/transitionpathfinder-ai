@@ -1,0 +1,88 @@
+{
+  "schema": "p1-program-student-review-v1",
+  "date": "2026-12-03",
+  "scope": "Program eligibility and final disposition of six student lifecycle/access endpoints; four source/local closures, three lifecycle endpoints remain open.",
+  "source_parent": "7fa7e3d4fa46ff9c6fdeae898d57a779adef4b5c",
+  "closed_endpoints": [
+    "getProgramEligibility",
+    "listStudents",
+    "getStudent",
+    "canEditStudent"
+  ],
+  "still_open_endpoints": [
+    "ensureOwnStudentProfile",
+    "createStudent",
+    "deleteStudent"
+  ],
+  "focused_cases": 192,
+  "eligibility_hook_cases": 3,
+  "full_unit_cases": 7239,
+  "full_unit_files": 427,
+  "typescript_passed": true,
+  "isolated_build_passed": true,
+  "database_changes": false,
+  "hosted_verified": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "ready_for_cutover": false,
+  "release_authorization_granted": false,
+  "sources": [
+    {
+      "path": "src/lib/program-eligibility.server.ts",
+      "sha256": "54c3344477e596157a2561072b14747b21220e21ac454b2f4d3563697868cd4b"
+    },
+    {
+      "path": "src/hooks/use-program-eligibility.ts",
+      "sha256": "9d0193cf0418b004db34903dad27c78a1655b8a12dfdf2cd85a7199c73daeaee"
+    },
+    {
+      "path": "src/lib/students.functions.ts",
+      "sha256": "fd3f964636e7d8e02c86617065faf4c4bf84ce732011ba4b0dd5a5f7259a1e84"
+    },
+    {
+      "path": "src/lib/bridgeforward.functions.ts",
+      "sha256": "07a14ba5d695e0b080d1ce6f9449135321e248fcb9a9bd9bea36c460e44cacb0"
+    },
+    {
+      "path": "src/lib/caseload-records.server.ts",
+      "sha256": "a754376c2a2807b495c703067fecffa812d6a3aec2a8edd60c92b5f6eb7e8d02"
+    },
+    {
+      "path": "src/components/dashboard/DashboardWidgets.tsx",
+      "sha256": "5b42de3c9da04da229edaecb51bd8c0570df34caddf0e1f190b01e704f5f8439"
+    },
+    {
+      "path": "src/routes/bridgeforward.tsx",
+      "sha256": "86dce94e4d37ac0ee38f235157bd15f7311933ad04741a847eadf39b1afefab0"
+    },
+    {
+      "path": "tests/unit/program-eligibility.test.ts",
+      "sha256": "fb4ffcc82ee8fe1c6c9780e30d9ffb8cd94990a748ee1e7fafb4af0bae3346b9"
+    },
+    {
+      "path": "tests/unit/program-eligibility-lifetime.test.tsx",
+      "sha256": "010883199a0bbdb710153466ccfbf7deaa59727b8cb8ae98a99dc7d0998dc761"
+    },
+    {
+      "path": "tests/unit/student-list-completeness.test.ts",
+      "sha256": "f0f46bcb093d93537292d882e302c980c04cdedf1997d09b48b99535e90e4f04"
+    },
+    {
+      "path": "tests/unit/caseload-read-boundaries.test.ts",
+      "sha256": "2913c94d57cf5ec7df822d401474b533146cdc06690b92f65b94c4d0b98bc380"
+    },
+    {
+      "path": "src/lib/student-lifecycle.server.ts",
+      "sha256": "4d79260698ce4e83cc8367ca45b0be3c51d2ccd01dba1de39796382dd9190f22"
+    }
+  ],
+  "inherited_database_evidence": [
+    "docs/production-readiness/evidence/student-request-resolution-2026-11-21.json",
+    "docs/production-readiness/evidence/bridgeforward-writes-native-2026-12-02.json"
+  ],
+  "limits": [
+    "No new database replay claimed. Existing draft-20 full-chain proof is unchanged.",
+    "Per-row permission rechecks and complete counted reads do not claim one database snapshot across all reads.",
+    "Lifecycle recovery and deletion blockers remain explicit; no complete personal-data or storage erasure claim."
+  ]
+}

@@ -1,366 +1,145 @@
-// Transition Channel — structured record operations (Slice D).
-//
-// Promote a message into an action / decision / question / feedback record,
-// then move it through its lifecycle. Reads and writes go through the
-// caller's RLS-scoped supabase client; channel_actions RLS enforces
-// membership (INSERT) and assignee/promoter/admin (UPDATE, DELETE).
-
+// Channel records and their requested copies commit together through the reviewed boundary.
 import { z } from "zod";
+import { assertExpectedViewer, viewerIntentSchema } from "./viewer-intent";
+import { readReportPages, readReportBatches } from "./report-query-pages";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
+import {
+  createChannelRecord,
+  writeChannelRecord,
+  resolveChannelRecord,
+} from "./channel-record-boundary.server";
 const uuid = z.string().uuid();
-
 export const RECORD_KINDS = ["action", "decision", "question", "feedback"] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
-
-export const ACTION_STATUSES = ["open", "in_progress", "resolved", "cancelled"] as const;
+export const ACTION_STATUSES = ["open", "in_progress", "resolved", "dismissed"] as const;
 export type ActionStatus = (typeof ACTION_STATUSES)[number];
-
 export const ACTION_PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 export type ActionPriority = (typeof ACTION_PRIORITIES)[number];
-
-/**
- * Promote a channel message into a structured record.
- *
- * Slice E — cross-surface integrations:
- *  - When the channel is student-scoped and kind='action', optionally mirror
- *    into `action_items` so it appears in Next Actions and the student view.
- *  - When `create_calendar_event` + `due_at` are set on a student-scoped
- *    channel, add a team-visible `calendar_events` entry.
- *  - When an assignee is set and differs from the promoter, notify them.
- *  Failures on the mirrored writes never block the primary promotion.
- */
+const creation = z.object({
+  channel_id: uuid,
+  message_id: uuid,
+  request_id: uuid,
+  expected_student_id: uuid.nullable(),
+  expected_message_body: z.string().max(4000),
+  ...viewerIntentSchema.shape,
+  kind: z.enum(RECORD_KINDS),
+  priority: z.enum(ACTION_PRIORITIES).nullable().optional(),
+  due_at: z.string().datetime({ offset: true }).nullable().optional(),
+  assignee_user_id: uuid.nullable().optional(),
+  resolution: z.string().trim().max(2000).nullable().optional(),
+  create_action_item: z.boolean().default(false),
+  create_calendar_event: z.boolean().default(false),
+});
+const actionIntent = z.object({
+  action_id: uuid,
+  expected_channel_id: uuid,
+  expected_student_id: uuid.nullable(),
+  expected_updated_at: z.string().datetime({ offset: true }),
+  ...viewerIntentSchema.shape,
+  expected_status: z.enum(ACTION_STATUSES).optional(),
+  expected_assignee_user_id: uuid.nullable().optional(),
+});
+const changes = actionIntent.extend({
+  status: z.enum(ACTION_STATUSES).optional(),
+  priority: z.enum(ACTION_PRIORITIES).nullable().optional(),
+  due_at: z.string().datetime({ offset: true }).nullable().optional(),
+  assignee_user_id: uuid.nullable().optional(),
+  resolution: z.string().trim().max(2000).nullable().optional(),
+});
 export const promoteMessageToAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(
-    (input: {
-      channel_id: string;
-      message_id: string;
-      kind: RecordKind;
-      priority?: ActionPriority | null;
-      due_at?: string | null;
-      assignee_user_id?: string | null;
-      resolution?: string | null;
-      create_action_item?: boolean;
-      create_calendar_event?: boolean;
-    }) =>
-      z
-        .object({
-          channel_id: uuid,
-          message_id: uuid,
-          kind: z.enum(RECORD_KINDS),
-          priority: z.enum(ACTION_PRIORITIES).optional().nullable(),
-          due_at: z.string().datetime().optional().nullable(),
-          assignee_user_id: uuid.optional().nullable(),
-          resolution: z.string().trim().max(2000).optional().nullable(),
-          create_action_item: z.boolean().optional().default(false),
-          create_calendar_event: z.boolean().optional().default(false),
-        })
-        .parse(input),
-  )
+  .validator((input: z.input<typeof creation>) => creation.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-
-    const { data: msg, error: mErr } = await supabase
-      .from("channel_messages")
-      .select("id, channel_id, body")
-      .eq("id", data.message_id)
-      .maybeSingle();
-    if (mErr) throw new Error(mErr.message);
-    if (!msg || msg.channel_id !== data.channel_id) {
-      throw new Error("Message not found in this channel");
-    }
-
-    const { data: channel } = await supabase
-      .from("channels")
-      .select("id, title, student_id, organization_id")
-      .eq("id", data.channel_id)
-      .maybeSingle();
-
-    const titleFromBody =
-      (msg.body ?? "").split("\n")[0].slice(0, 140).trim() || "Channel Item";
-
-    const metadata: Record<string, string> = {};
-
-    // Optional mirror #1 — action_items for student-scoped 'action' records.
-    let actionItemId: string | null = null;
-    if (
-      data.kind === "action" &&
-      data.create_action_item &&
-      channel?.student_id
-    ) {
-      const pri = data.priority ?? "normal";
-      const priorityMap: Record<string, string> = {
-        low: "low",
-        normal: "medium",
-        high: "high",
-        urgent: "high",
-      };
-      const { data: ai, error: aiErr } = await supabase
-        .from("action_items")
-        .insert({
-          student_id: channel.student_id,
-          title: titleFromBody,
-          description: data.resolution ?? null,
-          category: "family",
-          priority: priorityMap[pri] ?? "medium",
-          due_date: data.due_at
-            ? new Date(data.due_at).toISOString().slice(0, 10)
-            : null,
-          created_by_user_id: userId,
-          assigned_to_user_id: data.assignee_user_id ?? null,
-          status: "not_started",
-        })
-        .select("id")
-        .single();
-      if (!aiErr && ai) {
-        actionItemId = ai.id as string;
-        metadata.action_item_id = actionItemId;
-      }
-    }
-
-    // Optional mirror #2 — team calendar entry when a due date is set.
-    let calendarEventId: string | null = null;
-    if (
-      data.create_calendar_event &&
-      data.due_at &&
-      channel?.student_id
-    ) {
-      const dt = new Date(data.due_at);
-      const { data: cal, error: calErr } = await supabase
-        .from("calendar_events")
-        .insert({
-          owner_user_id: userId,
-          student_id: channel.student_id,
-          title: titleFromBody,
-          detail: `From ${channel.title ?? "Transition Channel"}`,
-          event_date: dt.toISOString().slice(0, 10),
-          start_time: dt.toISOString().slice(11, 16),
-          all_day: false,
-          visibility: "team",
-          event_type: "action",
-          audience_roles: [],
-          status: "scheduled",
-          reminder_settings: {},
-          source_type: "channel_action",
-          related_action_item_id: actionItemId,
-        })
-        .select("id")
-        .single();
-      if (!calErr && cal) {
-        calendarEventId = cal.id as string;
-        metadata.calendar_event_id = calendarEventId;
-      }
-    }
-
-    const { data: row, error } = await supabase
-      .from("channel_actions")
-      .insert({
-        channel_id: data.channel_id,
-        message_id: data.message_id,
-        source_message_id: data.message_id,
-        // action_kind (legacy enum, NOT NULL) — keep a safe default; the
-        // semantic type lives in `kind`.
-        action_kind: "next_action",
-        kind: data.kind,
-        priority: data.priority ?? null,
-        due_at: data.due_at ?? null,
-        assignee_user_id: data.assignee_user_id ?? null,
-        resolution: data.resolution ?? null,
-        promoted_by: userId,
-        target_id: actionItemId,
-        metadata,
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-
-    // Notify assignee (skip when self-assigned, muted, or in quiet hours).
-    if (data.assignee_user_id && data.assignee_user_id !== userId) {
-      try {
-        const { supabaseAdmin } = await import(
-          "@/integrations/supabase/client.server"
-        );
-        // Respect per-channel mute + in-app opt-out.
-        const { data: memberPref } = await supabaseAdmin
-          .from("channel_members")
-          .select("muted, notify_in_app")
-          .eq("channel_id", data.channel_id)
-          .eq("user_id", data.assignee_user_id)
-          .maybeSingle();
-        if (memberPref?.muted || memberPref?.notify_in_app === false) {
-          // Skip in-app notification when member has muted the channel.
-        } else {
-          // Respect quiet hours: if the recipient is currently inside their
-          // quiet-hours window, still insert but the digest job carries the
-          // email. In-app notification remains queryable when they return.
-          await supabaseAdmin.from("notifications").insert({
-            user_id: data.assignee_user_id,
-            notification_type: "channel_action_assigned",
-            title: `Assigned: ${titleFromBody}`,
-            message: `In ${channel?.title ?? "Transition Channel"}`,
-            related_student_id: channel?.student_id ?? null,
-            related_record_type: "channel_action",
-            related_record_id: row.id,
-            read_status: false,
-          });
-        }
-      } catch {
-        // Non-fatal: notification best-effort.
-      }
-    }
-
-    return {
-      action_id: row.id,
-      action_item_id: actionItemId,
-      calendar_event_id: calendarEventId,
-    };
+    assertExpectedViewer(data, context.userId);
+    const result = await createChannelRecord(context.supabase, context.userId, data);
+    await notifyAssigned(
+      context.userId,
+      data.assignee_user_id,
+      data.channel_id,
+      data.expected_student_id,
+      result.action_id,
+    );
+    return result;
   });
-
-/**
- * Update lifecycle fields on a promoted record.
- */
 export const updateChannelAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(
-    (input: {
-      action_id: string;
-      status?: ActionStatus;
-      priority?: ActionPriority | null;
-      due_at?: string | null;
-      assignee_user_id?: string | null;
-      resolution?: string | null;
-    }) =>
-      z
-        .object({
-          action_id: uuid,
-          status: z.enum(ACTION_STATUSES).optional(),
-          priority: z.enum(ACTION_PRIORITIES).optional().nullable(),
-          due_at: z.string().datetime().optional().nullable(),
-          assignee_user_id: uuid.optional().nullable(),
-          resolution: z.string().trim().max(2000).optional().nullable(),
-        })
-        .parse(input),
-  )
+  .validator((input: z.input<typeof changes>) => changes.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-
-    const patch: {
-      status?: ActionStatus;
-      priority?: ActionPriority | null;
-      due_at?: string | null;
-      assignee_user_id?: string | null;
-      resolution?: string | null;
-      resolved_at?: string | null;
-      resolved_by?: string | null;
-    } = {};
-    if (data.status !== undefined) patch.status = data.status;
-    if (data.priority !== undefined) patch.priority = data.priority;
-    if (data.due_at !== undefined) patch.due_at = data.due_at;
-    if (data.assignee_user_id !== undefined) patch.assignee_user_id = data.assignee_user_id;
-    if (data.resolution !== undefined) patch.resolution = data.resolution;
-
-    if (data.status === "resolved" || data.status === "cancelled") {
-      patch.resolved_at = new Date().toISOString();
-      patch.resolved_by = userId;
-    } else if (data.status === "open" || data.status === "in_progress") {
-      patch.resolved_at = null;
-      patch.resolved_by = null;
-    }
-
-    if (Object.keys(patch).length === 0) return { ok: true };
-
-    // Read current row so we can detect assignee change + mirror status.
-    const { data: prev } = await supabase
-      .from("channel_actions")
-      .select(
-        "id, channel_id, assignee_user_id, target_id, metadata, resolution",
-      )
-      .eq("id", data.action_id)
-      .maybeSingle();
-
-    const { error } = await supabase
-      .from("channel_actions")
-      .update(patch)
-      .eq("id", data.action_id);
-    if (error) throw new Error(error.message);
-
-    // Mirror status → linked action_items row.
-    const meta = (prev?.metadata as Record<string, string> | null) ?? {};
-    const linkedActionItemId =
-      (meta.action_item_id as string | undefined) ??
-      (prev?.target_id as string | undefined) ??
-      null;
-    if (linkedActionItemId && patch.status) {
-      const statusMap: Record<string, string> = {
-        open: "not_started",
-        in_progress: "in_progress",
-        resolved: "completed",
-        cancelled: "not_started",
-      };
-      const mapped = statusMap[patch.status];
-      if (mapped) {
-        await supabase
-          .from("action_items")
-          .update({ status: mapped })
-          .eq("id", linkedActionItemId);
-      }
-    }
-
-    // Notify newly assigned user.
-    const nextAssignee = data.assignee_user_id;
-    const prevAssignee = prev?.assignee_user_id ?? null;
-    if (
-      nextAssignee !== undefined &&
-      nextAssignee &&
-      nextAssignee !== prevAssignee &&
-      nextAssignee !== userId
-    ) {
-      try {
-        const { data: ch } = await supabase
-          .from("channels")
-          .select("title, student_id")
-          .eq("id", prev?.channel_id ?? "")
-          .maybeSingle();
-        const { supabaseAdmin } = await import(
-          "@/integrations/supabase/client.server"
-        );
-        await supabaseAdmin.from("notifications").insert({
-          user_id: nextAssignee,
-          notification_type: "channel_action_assigned",
-          title: "You were assigned an action",
-          message: `In ${ch?.title ?? "Transition Channel"}`,
-          related_student_id: ch?.student_id ?? null,
-          related_record_type: "channel_action",
-          related_record_id: data.action_id,
-          read_status: false,
-        });
-      } catch {
-        // Non-fatal.
-      }
-    }
-
-    return { ok: true };
+    assertExpectedViewer(data, context.userId);
+    const patch: Record<string, unknown> = {};
+    for (const key of ["status", "priority", "due_at", "assignee_user_id", "resolution"] as const)
+      if (data[key] !== undefined) patch[key] = data[key];
+    const result = await writeChannelRecord(
+      context.supabase,
+      context.userId,
+      "update",
+      data,
+      patch,
+    );
+    if (data.assignee_user_id !== data.expected_assignee_user_id)
+      await notifyAssigned(
+        context.userId,
+        data.assignee_user_id,
+        data.expected_channel_id,
+        data.expected_student_id,
+        data.action_id,
+      );
+    return result;
   });
-
-/**
- * Delete a promoted record (promoter or channel admin only, via RLS).
- */
 export const deleteChannelAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: { action_id: string }) =>
-    z.object({ action_id: uuid }).parse(input),
-  )
-  .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { error } = await supabase
-      .from("channel_actions")
-      .delete()
-      .eq("id", data.action_id);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
+  .validator((input: z.input<typeof actionIntent>) => actionIntent.parse(input))
+  .handler(async ({ data, context }) =>
+    writeChannelRecord(context.supabase, context.userId, "delete", data, {}),
+  );
+const recovery = creation.pick({
+  channel_id: true,
+  message_id: true,
+  request_id: true,
+  expected_student_id: true,
+  expected_viewer_id: true,
+});
+export const checkChannelRecordCreation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: z.input<typeof recovery>) => recovery.parse(input))
+  .handler(async ({ data, context }) =>
+    resolveChannelRecord(context.supabase, context.userId, data),
+  );
+async function notifyAssigned(
+  actor: string,
+  assignee: string | null | undefined,
+  channel: string,
+  student: string | null,
+  record: string,
+) {
+  if (!assignee || assignee === actor) return;
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: pref, error } = await supabaseAdmin
+      .from("channel_members")
+      .select("muted,notify_in_app")
+      .eq("channel_id", channel)
+      .eq("user_id", assignee)
+      .is("left_at", null)
+      .maybeSingle();
+    if (!error && pref?.muted === false && pref.notify_in_app === true)
+      await supabaseAdmin
+        .from("notifications")
+        .insert({
+          user_id: assignee,
+          notification_type: "channel_action_assigned",
+          title: "You were assigned a record",
+          message: "Open your conversation to review it.",
+          related_student_id: student,
+          related_record_type: "channel_action",
+          related_record_id: record,
+          read_status: false,
+        });
+  } catch {
+    /* Notification is best-effort after the confirmed transaction. */
+  }
+}
 
 /**
  * Return the set of members eligible to be assigned within a channel.
@@ -373,37 +152,49 @@ export type ChannelMemberOption = {
 
 export const listChannelAssigneeOptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((input: { channel_id: string }) =>
-    z.object({ channel_id: uuid }).parse(input),
+  .validator((input: { channel_id: string; expected_viewer_id?: string }) =>
+    z.object({ channel_id: uuid, ...viewerIntentSchema.shape }).parse(input),
   )
   .handler(async ({ data, context }) => {
+    assertExpectedViewer(data, context.userId);
     const { supabase } = context;
-    const { data: members, error } = await supabase
-      .from("channel_members")
-      .select("user_id, member_role")
-      .eq("channel_id", data.channel_id)
-      .is("left_at", null)
-      .limit(200);
-    if (error) throw new Error(error.message);
-
-    const ids = (members ?? []).map((m) => m.user_id);
-    const nameMap = new Map<string, string>();
-    if (ids.length > 0) {
-      const { data: profs } = await supabase
-        .from("profiles")
-        .select("id, full_name, preferred_name")
-        .in("id", ids);
-      (profs ?? []).forEach((p) =>
-        nameMap.set(p.id, (p.preferred_name || p.full_name || "").trim() || "Member"),
+    let members: { id: string; user_id: string; member_role: string }[];
+    let profiles: { id: string; full_name: string | null; preferred_name: string | null }[];
+    try {
+      members = await readReportPages((from, to) =>
+        supabase
+          .from("channel_members")
+          .select("id,user_id,member_role", { count: "exact" })
+          .eq("channel_id", data.channel_id)
+          .is("left_at", null)
+          .order("id")
+          .range(from, to),
       );
+      profiles = await readReportBatches(
+        members.map((member) => member.user_id),
+        (ids, from, to) =>
+          supabase
+            .from("profiles")
+            .select("id,full_name,preferred_name", { count: "exact" })
+            .in("id", ids)
+            .order("id")
+            .range(from, to),
+      );
+    } catch {
+      throw new Error("We couldn't load all conversation members. Please try again.");
     }
-
-    const options: ChannelMemberOption[] = (members ?? [])
-      .map((m) => ({
-        user_id: m.user_id,
-        member_role: String(m.member_role ?? "member"),
-        name: nameMap.get(m.user_id) ?? "Member",
+    const names = new Map(
+      profiles.map((profile) => [
+        profile.id,
+        (profile.preferred_name || profile.full_name || "").trim() || "Member",
+      ]),
+    );
+    const options: ChannelMemberOption[] = members
+      .map((member) => ({
+        user_id: member.user_id,
+        member_role: String(member.member_role ?? "member"),
+        name: names.get(member.user_id) ?? "Member",
       }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => a.name.localeCompare(b.name) || a.user_id.localeCompare(b.user_id));
     return { options };
   });

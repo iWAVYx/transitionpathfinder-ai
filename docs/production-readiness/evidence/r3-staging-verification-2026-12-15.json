@@ -1,0 +1,204 @@
+{
+  "schema": "r3-staging-review-v1",
+  "staging_read_only": true,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "hosted_actions": false,
+  "hosted_action_scope": "No hosted data, settings or deployment changes. Read-only staging queries and dashboard observations only.",
+  "database_checked_utc": "2026-12-15T17:17:44Z",
+  "staging_database": "qgrertkqbwanerqqemph",
+  "server": "170006",
+  "websites": {
+    "checked": "2026-12-15T21:41:44.806035+00:00",
+    "sites": [
+      {
+        "hostname": "transitionforward-staging.caysi101.workers.dev",
+        "app_env": "staging",
+        "vite_app_env": "staging",
+        "supabase_project_ref": "qgrertkqbwanerqqemph",
+        "isolation": {
+          "ok": true,
+          "errors": []
+        },
+        "stripe_mode": "sandbox",
+        "stripe_public_mode": "sandbox",
+        "stripe_server_mode": "sandbox",
+        "stripe_livemode": false,
+        "ai_gateway_configured": false,
+        "ai_runtime": "unconfigured",
+        "git_commit_sha": "7814afa7369bc4a74470457856fb6b7c71deaa6e",
+        "runtime_source_fingerprint": "c95a008f5ae678a66311b906fffd8983ca790f9fb6738c24daa60f4a906ae5c8",
+        "runtime_source_file_count": 1190
+      },
+      {
+        "hostname": "gentle-forward-reach.lovable.app",
+        "app_env": "staging",
+        "vite_app_env": "staging",
+        "supabase_project_ref": "qgrertkqbwanerqqemph",
+        "isolation": {
+          "ok": true,
+          "errors": []
+        },
+        "stripe_mode": "sandbox",
+        "stripe_public_mode": "sandbox",
+        "stripe_server_mode": "sandbox",
+        "stripe_livemode": false,
+        "ai_gateway_configured": true,
+        "ai_runtime": "lovable-managed",
+        "git_commit_sha": "c2396acbcd6b4e47b44de2a725e2ca3a77faaa10",
+        "runtime_source_fingerprint": "c95a008f5ae678a66311b906fffd8983ca790f9fb6738c24daa60f4a906ae5c8",
+        "runtime_source_file_count": 1190
+      }
+    ]
+  },
+  "worker_deployed": false,
+  "worker_runtime_verified": false,
+  "worker_setting_names_observed": [
+    "LOVABLE_API_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY"
+  ],
+  "worker_url_directly_observed": false,
+  "scheduled_backups": false,
+  "point_in_time_recovery": false,
+  "verified_external_backup": false,
+  "plan": "Free",
+  "impact": {
+    "documents": 0,
+    "pipeline_runs": 0,
+    "storage_objects": 0,
+    "private_buckets_checked": 2,
+    "held_jobs": 0,
+    "active_schedules": 2,
+    "known_non_document_schedules": 2,
+    "queued_http": 0
+  },
+  "ledger": {
+    "versions": 210,
+    "version_digest": "fb890263fc76e96318d0c53c764e7ac6",
+    "with_statements": 205,
+    "missing": [
+      "20260803161500",
+      "20260909010000",
+      "20260918190000",
+      "20260927210000",
+      "20260928030000"
+    ],
+    "statement_digest": "591dc536848e3060de674d9260d24e23",
+    "last_five_digest": "b251fcc1eab3b2b7d66741cc74f00d0e",
+    "statement_equality_verified": false
+  },
+  "observed_effects": {
+    "scoped_policies": 5,
+    "role_constraint_validated": true,
+    "layout_column_present": true,
+    "channel_bucket_private": true,
+    "old_site_media_policy": false,
+    "anonymous_reads_on_nine_tables": 0,
+    "affected_routines": 10
+  },
+  "observed_catalog": [
+    "cols|2118|6b614472467b2b3090fc67514fc9cc68",
+    "constraints|633|837160e7951affa49ac087d2100d94d4",
+    "fn|112|405055aae4406a2aa8cf701c757a64b7",
+    "grants|2653|4db1d1a78fa8830e59620506b5c3ce4b",
+    "pol|518|d44bb1dae1863283adbf6d31184819b4",
+    "trg|137|9b16f3c5a7b38368363de5cafeebfbe8"
+  ],
+  "exact_function_bodies": 91,
+  "crlf_function_bodies": 21,
+  "lf_body_digest": "48d6632a16a0cb28483d971dc34d92ac",
+  "exact_group_digest": "45fde5594b69c6a296b619c941f93afb",
+  "canonical_replay_run": 49601679479,
+  "verification_run": 49654280194,
+  "rehearsals": [
+    {
+      "source_commit": "4cb39427c4298f17bb8b4dfc64d968d6cd002fad",
+      "staging_profile": false,
+      "effective_manifest_sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f",
+      "server": "150008",
+      "baseline_catalog": [
+        "cols|2118|6b614472467b2b3090fc67514fc9cc68",
+        "constraints|633|837160e7951affa49ac087d2100d94d4",
+        "fn|112|f03805370588ff9201e1acb61e561cc7",
+        "grants|2653|4db1d1a78fa8830e59620506b5c3ce4b",
+        "pol|518|d44bb1dae1863283adbf6d31184819b4",
+        "trg|137|9b16f3c5a7b38368363de5cafeebfbe8"
+      ],
+      "package_sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f",
+      "image": "sha256:ad8849ed9d00f834e78eadaccba74a67bed8f8675fbb024dec231aa1234b3432",
+      "canonical_prefix": 210,
+      "versioned_entries": 83,
+      "ledger_verified": 293,
+      "routines": 347,
+      "rollback_entries": [
+        1,
+        36,
+        83
+      ],
+      "restored_clusters": [
+        "after",
+        "before"
+      ],
+      "database_scopes": [
+        "public",
+        "auth",
+        "storage",
+        "supabase_migrations",
+        "r3_fixture"
+      ],
+      "role_metadata_verified": true,
+      "external_fictional_objects_restored": 2,
+      "mixed_checkpoints_rejected": 2,
+      "provider_storage_verified": false,
+      "hosted_actions": false,
+      "production_access": false,
+      "ready_for_cutover": false,
+      "release_authorization_granted": false
+    },
+    {
+      "source_commit": "4cb39427c4298f17bb8b4dfc64d968d6cd002fad",
+      "staging_profile": true,
+      "effective_manifest_sha256": "18fb596ae08c0d6f61f04229a2bbef0c0a202e0cf243c458d0a75115f0903ffd",
+      "server": "170006",
+      "baseline_catalog": [
+        "cols|2118|6b614472467b2b3090fc67514fc9cc68",
+        "constraints|633|837160e7951affa49ac087d2100d94d4",
+        "fn|112|405055aae4406a2aa8cf701c757a64b7",
+        "grants|2653|4db1d1a78fa8830e59620506b5c3ce4b",
+        "pol|518|d44bb1dae1863283adbf6d31184819b4",
+        "trg|137|9b16f3c5a7b38368363de5cafeebfbe8"
+      ],
+      "package_sha256": "37c81bf25957889a92dca6c9a45c95f49fb6f958ce684922f9a0b90c24120d0f",
+      "image": "sha256:6291866b0f14119ba3c2e60231b9d893705b1d23b18607fd0738287cfeec8b39",
+      "canonical_prefix": 210,
+      "versioned_entries": 83,
+      "ledger_verified": 293,
+      "routines": 347,
+      "rollback_entries": [
+        1,
+        36,
+        83
+      ],
+      "restored_clusters": [
+        "after",
+        "before"
+      ],
+      "database_scopes": [
+        "public",
+        "auth",
+        "storage",
+        "supabase_migrations",
+        "r3_fixture"
+      ],
+      "role_metadata_verified": true,
+      "external_fictional_objects_restored": 2,
+      "mixed_checkpoints_rejected": 2,
+      "provider_storage_verified": false,
+      "hosted_actions": false,
+      "production_access": false,
+      "ready_for_cutover": false,
+      "release_authorization_granted": false
+    }
+  ]
+}

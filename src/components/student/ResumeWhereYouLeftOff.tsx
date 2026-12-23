@@ -12,9 +12,19 @@ import { useNextBestStep } from "@/hooks/use-next-best-step";
  * surface owns the empty state — the loop never dead-ends.
  */
 export function ResumeWhereYouLeftOff() {
-  const { step, loading } = useNextBestStep();
+  const { step, loading, error, refresh } = useNextBestStep();
 
-  if (loading || !step.isResume) return null;
+  if (loading) return null;
+  if (error)
+    return (
+      <div role="status" className="rounded-2xl border border-border p-4 text-sm">
+        <p>{error}</p>
+        <button type="button" onClick={refresh} className="mt-2 underline">
+          Try Again
+        </button>
+      </div>
+    );
+  if (!step.isResume) return null;
 
   return (
     <div
@@ -29,9 +39,7 @@ export function ResumeWhereYouLeftOff() {
         <p className="text-xs uppercase tracking-wide text-muted-foreground">
           Resume Where You Left Off
         </p>
-        <p className="mt-0.5 font-medium text-foreground truncate">
-          {step.label}
-        </p>
+        <p className="mt-0.5 font-medium text-foreground truncate">{step.label}</p>
       </div>
       <Link
         to={step.to}

@@ -1,0 +1,117 @@
+{
+  "schema": "meeting-template-boundary-review-v1",
+  "date": "2026-12-05",
+  "scope": "Six existing template write endpoints, complete template/meeting readers and direct-write retirement for six bounded meeting tables. Other R1 writers and hosted release remain open.",
+  "completed_template_endpoints": [
+    "createMeetingTemplate",
+    "updateMeetingTemplate",
+    "deleteMeetingTemplate",
+    "upsertTemplateItem",
+    "deleteTemplateItem",
+    "applyMeetingTemplate"
+  ],
+  "bounded_direct_write_tables": [
+    "meetings",
+    "meeting_agenda_items",
+    "meeting_questions",
+    "meeting_action_items",
+    "meeting_templates",
+    "meeting_template_items"
+  ],
+  "bounded_reviewed_writer_catalogue": [
+    "apply_student_meeting_template",
+    "complete_student_meeting",
+    "create_student_meeting",
+    "write_meeting_template",
+    "write_student_meeting"
+  ],
+  "bounded_meeting_raw_writers_retired": true,
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/47580912204",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 24,
+    "native_full_chain_installed": true,
+    "source_commit": "5db4caf5ffe0857236d4067accfde289406f8a5e",
+    "draft_sha256": "7802bd2aaa499f8db2bd5130e4d07e69d11be12fb5a9195fe465c2ad49ee7525",
+    "unrelated_catalog_preserved": true,
+    "raw_composed_writer_review_complete": false,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_cases": 50,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7389,
+  "full_unit_files": 440,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "sources": [
+    {
+      "path": ".github/workflows/meeting-template-boundary-review.yml",
+      "sha256": "253e82e08d9b7afd0198d7e2fa065405e59be0fc8a3122879a51c23713e12485"
+    },
+    {
+      "path": "docs/database-proposals/meeting-template-boundary/template-saves.review.sql",
+      "sha256": "7802bd2aaa499f8db2bd5130e4d07e69d11be12fb5a9195fe465c2ad49ee7525"
+    },
+    {
+      "path": "src/lib/meeting-reader.server.ts",
+      "sha256": "248c8a49be5e8cce2d52064806009638baa946b68b68679ae7dadfdf007d1782"
+    },
+    {
+      "path": "src/lib/meeting-template-boundary.server.ts",
+      "sha256": "5e2d5521e9d28c342a4ced03de8c1027c1e8a126bb843542f0c590df6e492802"
+    },
+    {
+      "path": "src/lib/meeting-templates.functions.ts",
+      "sha256": "a5c44a281299f37a7244bc3b34593efabc54c5044d3d9e7cb46986877c115fd6"
+    },
+    {
+      "path": "src/lib/meetings.functions.ts",
+      "sha256": "92231032ff7d2c801529075432eb9082931c2660d6d6d64749af96c7cc336e63"
+    },
+    {
+      "path": "src/routes/_authenticated/meeting-templates.tsx",
+      "sha256": "60728aa188a76e71fb323517384ab506ea7e0fee1c99ddbab1ec15bbd63304a4"
+    },
+    {
+      "path": "src/routes/_authenticated/meetings.$meetingId.tsx",
+      "sha256": "b955a82f04e454601ca536eb37e599673fffd310a6344af37eb5bd34248206ad"
+    },
+    {
+      "path": "tests/database/meeting-template-boundary-native.test.mjs",
+      "sha256": "508948c8ae7575bde21da3515f500f1a36bc6a2b778f6fa4106ebd8d673d5ae5"
+    },
+    {
+      "path": "tests/database/run-meeting-template-boundary-schema.mjs",
+      "sha256": "55237504a3afe0d72251b4843680ada7506f5947a39c8d27b00dd1871086f4ca"
+    },
+    {
+      "path": "tests/unit/meeting-reader-safety.test.ts",
+      "sha256": "60b54aa233dd3d062e81987cb95ca0a8b608f91562899c6893c8b60ead99f2a0"
+    },
+    {
+      "path": "tests/unit/meeting-template-api.test.ts",
+      "sha256": "e5ee4d9c8c003c2f16dc7eac664162c98817aa97d060e9eef3880ee24209618c"
+    },
+    {
+      "path": "tests/unit/meeting-template-boundary.test.ts",
+      "sha256": "267b36fdd95c3358247abfb8150f79d21a003bd6feef51eecab58ac3a2caa9c6"
+    },
+    {
+      "path": "tests/unit/meeting-template-readers.test.ts",
+      "sha256": "7dc696a646e6d719cd7d5ed8997deffcaa55ff0ad42a9f9e688bedd06319eb3a"
+    },
+    {
+      "path": "tests/unit/meeting-template-ui.test.tsx",
+      "sha256": "e8d255f85a3c0fb079be006e0c4fa4aa59f37a59d0f91bc97a22b2e79d33f51f"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: Family identity can manage only its own draft; foreign reads/writes stay denied
+ok 1 - Family identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 747.857125
+  type: 'test'
+  ...
+# Subtest: Student identity can manage only its own draft; foreign reads/writes stay denied
+ok 2 - Student identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 5.554791
+  type: 'test'
+  ...
+# Subtest: Educator identity can manage only its own draft; foreign reads/writes stay denied
+ok 3 - Educator identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 4.287792
+  type: 'test'
+  ...
+# Subtest: Owner identity can manage only its own draft; foreign reads/writes stay denied
+ok 4 - Owner identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 5.009125
+  type: 'test'
+  ...
+# Subtest: School identity can manage only its own draft; foreign reads/writes stay denied
+ok 5 - School identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 3.429458
+  type: 'test'
+  ...
+# Subtest: District identity can manage only its own draft; foreign reads/writes stay denied
+ok 6 - District identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 2.976291
+  type: 'test'
+  ...
+# Subtest: Partner identity can manage only its own draft; foreign reads/writes stay denied
+ok 7 - Partner identity can manage only its own draft; foreign reads/writes stay denied
+  ---
+  duration_ms: 2.98775
+  type: 'test'
+  ...
+# Subtest: owner cannot transfer a draft to another account
+ok 8 - owner cannot transfer a draft to another account
+  ---
+  duration_ms: 3.486542
+  type: 'test'
+  ...
+# Subtest: anonymous clients cannot read or change personal drafts
+ok 9 - anonymous clients cannot read or change personal drafts
+  ---
+  duration_ms: 4.161417
+  type: 'test'
+  ...
+# Subtest: create-only duplicate leaves existing content unchanged
+ok 10 - create-only duplicate leaves existing content unchanged
+  ---
+  duration_ms: 4.399708
+  type: 'test'
+  ...
+# Subtest: stale loaded update and delete return no row after a successful save
+ok 11 - stale loaded update and delete return no row after a successful save
+  ---
+  duration_ms: 3.575917
+  type: 'test'
+  ...
+# Subtest: exact delete returns the removed row and a second attempt cannot claim success
+ok 12 - exact delete returns the removed row and a second attempt cannot claim success
+  ---
+  duration_ms: 2.680791
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 871.717792

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
   CheckCircle2,
@@ -12,8 +11,9 @@ import {
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { createStudentActionItem } from "@/lib/action-items.functions";
-import { createCalendarEvent } from "@/lib/calendar.functions";
+import {useCreatePlanningAction} from "@/hooks/use-create-planning-action";
+import {useAuth} from "@/hooks/use-auth";
+import {useCalendarCreation} from "@/hooks/use-calendar-creation";
 import type { PathwayReport } from "@/lib/pathway.functions";
 
 type Source =
@@ -119,17 +119,13 @@ function collectItems(report: PathwayReport): ConnectableItem[] {
 
 type Status = "idle" | "saving-action" | "saving-event" | "added-action" | "added-event";
 
-export function ConnectToPlan({
-  report,
-  studentId,
-  reportId,
-}: {
-  report: PathwayReport;
-  studentId?: string;
-  reportId?: string;
-}) {
-  const addAction = useServerFn(createStudentActionItem);
-  const addEvent = useServerFn(createCalendarEvent);
+type ConnectProps={report:PathwayReport;studentId?:string;reportId?:string};
+export function ConnectToPlan(props:ConnectProps){
+ const{user}=useAuth();const revision=useMemo(()=>crypto.randomUUID(),[props.report]);return <ConnectToPlanSession key={`${user?.id??'anonymous'}:${props.studentId??''}:${props.reportId??''}:${revision}`} {...props}/>;
+}
+function ConnectToPlanSession({report,studentId,reportId}:ConnectProps){
+ const action=useCreatePlanningAction(`${studentId??''}:${reportId??''}`);
+  const calendar=useCalendarCreation(studentId??null);
   const items = useMemo(() => collectItems(report), [report]);
   const [statuses, setStatuses] = useState<Record<string, Status>>({});
   const safeReportId =
@@ -140,14 +136,13 @@ export function ConnectToPlan({
 
   if (items.length === 0) return null;
 
-  const linked = Boolean(studentId);
+  const linked = Boolean(studentId&&action.available);
 
   async function handleAddAction(item: ConnectableItem) {
-    if (!studentId) return;
+    if (!studentId||action.pending||action.uncertain) return;
     setStatuses((s) => ({ ...s, [item.id]: "saving-action" }));
     try {
-      await addAction({
-        data: {
+      const saved=await action.run({
           student_id: studentId,
           title: item.text.slice(0, 200),
           description: `From pathway report · ${item.source}`,
@@ -155,22 +150,22 @@ export function ConnectToPlan({
           priority: "medium",
           due_date: todayPlus(item.dueOffsetDays),
           pathway_report_id: safeReportId,
-        },
       });
+      if(!saved){if(action.current())setStatuses(s=>({...s,[item.id]:"idle"}));return;}
       setStatuses((s) => ({ ...s, [item.id]: "added-action" }));
       toast.success("Added to Action Items");
     } catch (e) {
+      if(!action.current())return;
       setStatuses((s) => ({ ...s, [item.id]: "idle" }));
       toast.error(e instanceof Error ? e.message : "Could not add action item");
     }
   }
 
   async function handleAddEvent(item: ConnectableItem) {
-    if (!studentId) return;
+    if (!studentId||!action.current()) return;
     setStatuses((s) => ({ ...s, [item.id]: "saving-event" }));
     try {
-      await addEvent({
-        data: {
+      if(!await calendar.create({
           title: item.text.slice(0, 200),
           detail: `From pathway report · ${item.source}`,
           event_date: todayPlus(item.dueOffsetDays),
@@ -180,11 +175,12 @@ export function ConnectToPlan({
           student_id: studentId,
           related_pathway_report_id: safeReportId,
           all_day: true,
-        },
-      });
+      }))return;
+      if(!action.current())return;
       setStatuses((s) => ({ ...s, [item.id]: "added-event" }));
       toast.success("Added to Calendar");
     } catch (e) {
+      if(!action.current())return;
       setStatuses((s) => ({ ...s, [item.id]: "idle" }));
       toast.error(e instanceof Error ? e.message : "Could not add calendar event");
     }
@@ -192,6 +188,8 @@ export function ConnectToPlan({
 
   return (
     <section className="no-print report-section mt-10">
+      {linked && calendar.unavailable && <p role="alert">Enable browser storage to save calendar events.</p>}
+      {linked && calendar.pending && !calendar.busy && <button type="button" className="text-primary underline" onClick={()=>void calendar.recover()}>Check Earlier Calendar Save</button>}
       <div className="rounded-2xl border border-border/60 bg-card p-6 sm:p-8">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -218,6 +216,7 @@ export function ConnectToPlan({
           )}
         </div>
 
+        {action.uncertain&&<p role="status" className="mb-4 text-sm">Check saved action items, then refresh this page before trying again.</p>}
         <ul className="grid gap-3">
           {items.map((item) => {
             const st = statuses[item.id] ?? "idle";
@@ -245,7 +244,7 @@ export function ConnectToPlan({
                   <Button
                     size="sm"
                     variant={addedAction ? "secondary" : "outline"}
-                    disabled={!linked || st === "saving-action" || addedAction}
+                    disabled={!linked || action.pending || action.uncertain || st === "saving-action" || addedAction}
                     onClick={() => handleAddAction(item)}
                   >
                     {st === "saving-action" ? (
@@ -260,7 +259,7 @@ export function ConnectToPlan({
                   <Button
                     size="sm"
                     variant={addedEvent ? "secondary" : "outline"}
-                    disabled={!linked || st === "saving-event" || addedEvent}
+                    disabled={!linked || calendar.busy || calendar.pending || calendar.unavailable || st === "saving-event" || addedEvent}
                     onClick={() => handleAddEvent(item)}
                   >
                     {st === "saving-event" ? (

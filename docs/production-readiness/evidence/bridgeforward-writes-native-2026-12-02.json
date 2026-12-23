@@ -1,0 +1,75 @@
+{
+  "canonical_count": 225,
+  "prior_review_drafts": 41,
+  "separate_review_drafts": 20,
+  "native_full_chain_installed": true,
+  "source_commit": "9e1ec96dde1c7218e7063a0bed0802d9e85b4bb7",
+  "draft_sha256": "ddc3e8edd03b628023f8077a09a1b0a6874e24c62e14c948bbc6d4ab94b3fd2c",
+  "unrelated_catalog_preserved": true,
+  "hosted_applied": false,
+  "ready_for_cutover": false,
+  "schema": "bridgeforward-writes-native-v1",
+  "date": "2026-12-02",
+  "run": 46910132164,
+  "native_cases": 69,
+  "native_skips": 0,
+  "full_unit_cases": 7207,
+  "full_unit_files": 425,
+  "typescript_passed": true,
+  "isolated_build_passed": true,
+  "source_disposable_complete": true,
+  "hosted_verified": false,
+  "release_authorization_granted": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "sources": [
+    {
+      "path": "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql",
+      "sha256": "ddc3e8edd03b628023f8077a09a1b0a6874e24c62e14c948bbc6d4ab94b3fd2c"
+    },
+    {
+      "path": ".github/workflows/bridgeforward-write-review.yml",
+      "sha256": "97daa4c1c014135ad4bc25ba0784055365b3a5a4b88113e3fb73904fd28148c7"
+    },
+    {
+      "path": "tests/database/run-bridgeforward-writes-schema.mjs",
+      "sha256": "d2bc00bc45bc7d58faacc6f1c8d3990cab0a048ed2eef74cd1f15b31ba7cefcd"
+    },
+    {
+      "path": "tests/database/bridgeforward-writes-native.test.mjs",
+      "sha256": "7086e10c9f222495bb294eff8487347c30fb35f586c34159440e5a5842adea44"
+    },
+    {
+      "path": "src/lib/bridgeforward.functions.ts",
+      "sha256": "94a5fc7a7408e022cb5ecddb59fa4149e6f58e066aba41cab1707e0b7b9e88fd"
+    },
+    {
+      "path": "src/lib/bridgeforward-write.server.ts",
+      "sha256": "5c45203ea897f14a494d5655afa51f3f1a4a7fdeb78c5c94787341534d6a07b6"
+    },
+    {
+      "path": "src/lib/bridgeforward-write-intent.ts",
+      "sha256": "3554e8828eef70a22b7e0adf6dcb05cb295c837420bcd2c15a9f76a0f58a8b2d"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.intake.tsx",
+      "sha256": "f47c50c28b7f6c0b3604f276168567735a97077827e5c5a1bec921996dc0a1d2"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.fit-finder.tsx",
+      "sha256": "09360b590e57313c78508ade4c027b126092ed841b6035e9f1529bcc441e772f"
+    },
+    {
+      "path": "src/routes/_authenticated/bridgeforward.snapshot.tsx",
+      "sha256": "59fb42a0d21174c6a91a74acc29bb4f7caecc73cac5411e28a6a0df01d33c6f6"
+    },
+    {
+      "path": "tests/unit/bridgeforward-write-confirmation.test.ts",
+      "sha256": "dca7962f65acae58a1eb06ea15f07406dd5e15f05c3e9e74240021ec7aaf9b0f"
+    },
+    {
+      "path": "tests/unit/bridgeforward-session-safety.test.tsx",
+      "sha256": "5914e0945b9a4f7d4caec499098edfa875fc5d6816a79e7750227ac780ba0776"
+    }
+  ]
+}

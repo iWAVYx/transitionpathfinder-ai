@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: parent personal create/edit/delete, stale edits and recovery
+ok 1 - parent personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 34.246106
+  type: 'test'
+  ...
+# Subtest: parent linked event and meeting preparation follow explicit editing rights
+ok 2 - parent linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 23.556653
+  type: 'test'
+  ...
+# Subtest: parent cannot read private events or change another owner’s calendar
+ok 3 - parent cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 18.321502
+  type: 'test'
+  ...
+# Subtest: case_manager personal create/edit/delete, stale edits and recovery
+ok 4 - case_manager personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 18.098859
+  type: 'test'
+  ...
+# Subtest: case_manager linked event and meeting preparation follow explicit editing rights
+ok 5 - case_manager linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 20.789064
+  type: 'test'
+  ...
+# Subtest: case_manager cannot read private events or change another owner’s calendar
+ok 6 - case_manager cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 16.992416
+  type: 'test'
+  ...
+# Subtest: student personal create/edit/delete, stale edits and recovery
+ok 7 - student personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 19.09326
+  type: 'test'
+  ...
+# Subtest: student linked event and meeting preparation follow explicit editing rights
+ok 8 - student linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 22.211315
+  type: 'test'
+  ...
+# Subtest: student cannot read private events or change another owner’s calendar
+ok 9 - student cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 17.991336
+  type: 'test'
+  ...
+# Subtest: school_admin personal create/edit/delete, stale edits and recovery
+ok 10 - school_admin personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 17.181606
+  type: 'test'
+  ...
+# Subtest: school_admin linked event and meeting preparation follow explicit editing rights
+ok 11 - school_admin linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 22.844746
+  type: 'test'
+  ...
+# Subtest: school_admin cannot read private events or change another owner’s calendar
+ok 12 - school_admin cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 17.241569
+  type: 'test'
+  ...
+# Subtest: district_admin personal create/edit/delete, stale edits and recovery
+ok 13 - district_admin personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 17.472782
+  type: 'test'
+  ...
+# Subtest: district_admin linked event and meeting preparation follow explicit editing rights
+ok 14 - district_admin linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 22.502341
+  type: 'test'
+  ...
+# Subtest: district_admin cannot read private events or change another owner’s calendar
+ok 15 - district_admin cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 18.2709
+  type: 'test'
+  ...
+# Subtest: admin personal create/edit/delete, stale edits and recovery
+ok 16 - admin personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 18.877483
+  type: 'test'
+  ...
+# Subtest: admin linked event and meeting preparation follow explicit editing rights
+ok 17 - admin linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 20.827647
+  type: 'test'
+  ...
+# Subtest: admin cannot read private events or change another owner’s calendar
+ok 18 - admin cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 16.812287
+  type: 'test'
+  ...
+# Subtest: partner personal create/edit/delete, stale edits and recovery
+ok 19 - partner personal create/edit/delete, stale edits and recovery
+  ---
+  duration_ms: 17.274124
+  type: 'test'
+  ...
+# Subtest: partner linked event and meeting preparation follow explicit editing rights
+ok 20 - partner linked event and meeting preparation follow explicit editing rights
+  ---
+  duration_ms: 13.914851
+  type: 'test'
+  ...
+# Subtest: partner cannot read private events or change another owner’s calendar
+ok 21 - partner cannot read private events or change another owner’s calendar
+  ---
+  duration_ms: 18.697099
+  type: 'test'
+  ...
+# Subtest: unused identity permanently cancelled
+ok 22 - unused identity permanently cancelled
+  ---
+  duration_ms: 13.87966
+  type: 'test'
+  ...
+# Subtest: ownership removal blocks linked read, change and recovery
+ok 23 - ownership removal blocks linked read, change and recovery
+  ---
+  duration_ms: 19.059816
+  type: 'test'
+  ...
+# Subtest: cancelled or mismatched meetings cannot receive completion changes
+ok 24 - cancelled or mismatched meetings cannot receive completion changes
+  ---
+  duration_ms: 19.338441
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create title
+ok 25 - invalid or unauthorized create title
+  ---
+  duration_ms: 16.629335
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create visibility
+ok 26 - invalid or unauthorized create visibility
+  ---
+  duration_ms: 14.895351
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create visibility
+ok 27 - invalid or unauthorized create visibility
+  ---
+  duration_ms: 15.063769
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create related_meeting_id
+ok 28 - invalid or unauthorized create related_meeting_id
+  ---
+  duration_ms: 13.602157
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create related_organization_id
+ok 29 - invalid or unauthorized create related_organization_id
+  ---
+  duration_ms: 15.726869
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create related_pathway_report_id
+ok 30 - invalid or unauthorized create related_pathway_report_id
+  ---
+  duration_ms: 14.31793
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create related_action_item_id
+ok 31 - invalid or unauthorized create related_action_item_id
+  ---
+  duration_ms: 14.132608
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create owner_user_id
+ok 32 - invalid or unauthorized create owner_user_id
+  ---
+  duration_ms: 13.081197
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create meeting_link
+ok 33 - invalid or unauthorized create meeting_link
+  ---
+  duration_ms: 15.332102
+  type: 'test'
+  ...
+# Subtest: invalid or unauthorized create event_date
+ok 34 - invalid or unauthorized create event_date
+  ---
+  duration_ms: 13.951391
+  type: 'test'
+  ...
+# Subtest: create suppressed writes cannot report success
+ok 35 - create suppressed writes cannot report success
+  ---
+  duration_ms: 19.674554
+  type: 'test'
+  ...
+# Subtest: update suppressed writes cannot report success
+ok 36 - update suppressed writes cannot report success
+  ---
+  duration_ms: 19.362174
+  type: 'test'
+  ...
+# Subtest: delete suppressed writes cannot report success
+ok 37 - delete suppressed writes cannot report success
+  ---
+  duration_ms: 20.789393
+  type: 'test'
+  ...
+# Subtest: prep suppressed writes cannot report success
+ok 38 - prep suppressed writes cannot report success
+  ---
+  duration_ms: 22.151627
+  type: 'test'
+  ...
+# Subtest: receipt suppressed writes cannot report success
+ok 39 - receipt suppressed writes cannot report success
+  ---
+  duration_ms: 19.734366
+  type: 'test'
+  ...
+# Subtest: check waits for COMMIT
+ok 40 - check waits for COMMIT
+  ---
+  duration_ms: 83.001805
+  type: 'test'
+  ...
+# Subtest: removal waits for COMMIT
+ok 41 - removal waits for COMMIT
+  ---
+  duration_ms: 77.150467
+  type: 'test'
+  ...
+# Subtest: cancellation waits for COMMIT
+ok 42 - cancellation waits for COMMIT
+  ---
+  duration_ms: 79.259808
+  type: 'test'
+  ...
+# Subtest: check waits for ROLLBACK
+ok 43 - check waits for ROLLBACK
+  ---
+  duration_ms: 80.667914
+  type: 'test'
+  ...
+# Subtest: removal waits for ROLLBACK
+ok 44 - removal waits for ROLLBACK
+  ---
+  duration_ms: 81.259533
+  type: 'test'
+  ...
+# Subtest: cancellation waits for ROLLBACK
+ok 45 - cancellation waits for ROLLBACK
+  ---
+  duration_ms: 81.815468
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1256.445094
