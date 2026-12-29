@@ -1420,6 +1420,7 @@ export type Database = {
           action_kind: Database["public"]["Enums"]["channel_action_kind"]
           assignee_user_id: string | null
           channel_id: string
+          updated_at: string
           created_at: string
           due_at: string | null
           id: string
@@ -1439,6 +1440,7 @@ export type Database = {
           action_kind: Database["public"]["Enums"]["channel_action_kind"]
           assignee_user_id?: string | null
           channel_id: string
+          updated_at?: string
           created_at?: string
           due_at?: string | null
           id?: string
@@ -1458,6 +1460,7 @@ export type Database = {
           action_kind?: Database["public"]["Enums"]["channel_action_kind"]
           assignee_user_id?: string | null
           channel_id?: string
+          updated_at?: string
           created_at?: string
           due_at?: string | null
           id?: string

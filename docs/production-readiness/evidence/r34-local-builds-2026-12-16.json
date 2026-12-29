@@ -1,0 +1,18 @@
+{
+  "source_commit": "cdbb33d42881d2e6b33f745a8d4cf50d028601ba",
+  "review_only": true,
+  "hosted_authorized": false,
+  "configuration": "fictional staging public values, existing local dependencies",
+  "builds": {
+    "staging": {
+      "directory": ".output",
+      "files": 1067,
+      "file_list_sha256": "4fc877c56d686fe7dc251cc6e85252d0bf6304a911d9004d83734553141e2ac3"
+    },
+    "dev": {
+      "directory": "dist",
+      "files": 1064,
+      "file_list_sha256": "dc1510b184ae9f461df97de6bbebf61a7af7e578ec70e75546de10c7e1ea8539"
+    }
+  }
+}

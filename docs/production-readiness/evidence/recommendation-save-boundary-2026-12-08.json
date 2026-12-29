@@ -1,0 +1,94 @@
+{
+  "schema": "recommendation-save-boundary-review-v1",
+  "date": "2026-12-08",
+  "scope": "Existing resource/partner recommendation calendar and next-meeting preparation creation, exact receipts and refresh-safe outcome checks; source/disposable only.",
+  "completed_operations": [
+    "addRecommendationToCalendar",
+    "addRecommendationToNextMeetingPrep",
+    "checkRecommendationFollowup"
+  ],
+  "recommendation_group_source_disposable_complete": true,
+  "r1_complete": false,
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/48079752068",
+  "reviewed_source_head": "830ed7e3fd01987e4dc9ea4b164369fa7fefaabd",
+  "database_evidence": {
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 27,
+    "native_full_chain_installed": true,
+    "source_commit": "830ed7e3fd01987e4dc9ea4b164369fa7fefaabd",
+    "draft_sha256": "17563fe6d0c103d4c8dc05b366b19f05df01317cd343067b1308851aa4f98516",
+    "unrelated_catalog_preserved": true,
+    "raw_composed_writer_review_complete": false,
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "native_cases": 59,
+  "native_failures": 0,
+  "native_skipped": 0,
+  "full_unit_cases": 7421,
+  "full_unit_files": 444,
+  "typescript_passed": true,
+  "isolated_staging_build_passed": true,
+  "global_raw_writer_review_complete": false,
+  "hosted_verified": false,
+  "hosted_applied": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "sources": [
+    {
+      "path": ".github/workflows/recommendation-save-boundary-review.yml",
+      "sha256": "d0c683ee8e5b0e771c5e5a7d3b2e272a1481034f0a5693626167a2e61584c9cf"
+    },
+    {
+      "path": "docs/database-proposals/recommendation-save-boundary/recommendation-saves.review.sql",
+      "sha256": "17563fe6d0c103d4c8dc05b366b19f05df01317cd343067b1308851aa4f98516"
+    },
+    {
+      "path": "src/components/students/RecommendedPartnersPanel.tsx",
+      "sha256": "f6e002edb12707a85be7f9beb0001c6c07851ed915520352a0c2ee070d8ea0fd"
+    },
+    {
+      "path": "src/components/students/RecommendedResourcesPanel.tsx",
+      "sha256": "34b51f6feb50eb251b01a5c4e0a436bce5548861378e00d875017a2422f647db"
+    },
+    {
+      "path": "src/hooks/use-recommendation-save.ts",
+      "sha256": "43916288d1fa5e0863f72a8f70de1ec0f0113d52c28ee534b00d8a6aadfce8aa"
+    },
+    {
+      "path": "src/lib/recommendation-actions.functions.ts",
+      "sha256": "bea4b3239959fa1a1ec1904c2710c6e0f70ea453a859b31b1205d8dc31042d17"
+    },
+    {
+      "path": "src/lib/recommendation-save-intent.ts",
+      "sha256": "9190acfd0075a1795883e6a2a438c7d6dde87e4242a7dddb46617a113fb2e1a6"
+    },
+    {
+      "path": "src/lib/recommendation-save.server.ts",
+      "sha256": "d5e6805193ba0038d68edcaf269ee1fe2c748b3122ff33b79fd7ad5aa7cb8346"
+    },
+    {
+      "path": "tests/database/recommendation-save-boundary-native.test.mjs",
+      "sha256": "467df2861242e0a4c2d78f6c58cf87c610f88d488269a3706e8e029d73876110"
+    },
+    {
+      "path": "tests/database/run-recommendation-save-boundary-schema.mjs",
+      "sha256": "df7f656c0935c0e98ad1ab4dbbcb36584608e298ea700d26ef88f8693c91ad43"
+    },
+    {
+      "path": "tests/unit/recommendation-creation-recovery.test.tsx",
+      "sha256": "05c0ac3ddcef4b3d87724e34c6c283fe517e78b40090cd83c512aef204a069a4"
+    },
+    {
+      "path": "tests/unit/recommendation-save-intent.test.ts",
+      "sha256": "d3287efd5fa85a2170c632c57a7e55886930584a492495318ae077e3857e9075"
+    },
+    {
+      "path": "tests/unit/remaining-planning-save-paths.test.ts",
+      "sha256": "5ce0bc980519a881e6912c8535b764589062e7e57e22e9092dafdc1be801e533"
+    }
+  ]
+}

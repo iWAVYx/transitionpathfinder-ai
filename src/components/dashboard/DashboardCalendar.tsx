@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {useAuth} from "@/hooks/use-auth";
+import {useCalendarCreation} from "@/hooks/use-calendar-creation";
+import {isActionItemComplete} from "@/lib/action-item-values";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarDays,
@@ -34,7 +37,6 @@ import {
 import { toast } from "sonner";
 import {
   listCalendarEvents,
-  createCalendarEvent,
   deleteCalendarEvent,
   updateCalendarEvent,
   listMyCalendarOrganizations,
@@ -43,10 +45,12 @@ import {
 } from "@/lib/calendar.functions";
 import {
   buildGoogleCalendarUrl,
+  calendarRecordForExport as toIcsEvent,
+  calendarRecordForDisplay,
   downloadDashboardIcs,
-  type CalendarEvent as IcsEvent,
 } from "@/lib/calendar-events";
 
+import { browserCalendarTimeZone } from "@/lib/calendar-day";
 import { TransitionCalendar } from "@/components/calendar/TransitionCalendar";
 
 const TIMEZONES = [
@@ -146,27 +150,13 @@ function kindStyles(kind: TeamCalendarEvent["kind"]) {
   }
 }
 
-function toIcsEvent(ev: TeamCalendarEvent): IcsEvent {
-  return {
-    id: ev.id,
-    date: parseDate(ev.event_date),
-    title: ev.title,
-    detail: ev.detail,
-    kind: ev.kind === "meeting"
-      ? "meeting"
-      : ev.kind === "prep"
-        ? "prep"
-        : ev.kind === "action"
-          ? "action"
-          : "goal",
-  };
-}
-
 type OrgOption = { id: string; name: string };
 
 type Props = {
   /** Scope the calendar to a single student. Omit for "all my collaborations." */
   studentId?: string | null;
+  /** Narrow the permitted view to one active organization membership. */
+  organizationId?: string | null;
   /** Compact mode shrinks day cells. */
   compact?: boolean;
   /** Override displayed title. */
@@ -195,8 +185,14 @@ const ALL_VISIBILITIES: CalendarVisibility[] = [
   "public_event",
 ];
 
-export function DashboardCalendar({
+export function DashboardCalendar(props: Props) {
+  const {user}=useAuth();
+  return <DashboardCalendarSession key={JSON.stringify([user?.id,props.studentId ?? null, props.organizationId ?? null])} {...props} />;
+}
+
+function DashboardCalendarSession({
   studentId = null,
+  organizationId = null,
   compact = false,
   title = "Calendar",
   subtitle = "Meetings, action items, prep deadlines, and team events.",
@@ -205,14 +201,26 @@ export function DashboardCalendar({
   defaultVisibility,
   allowedVisibilities,
 }: Props) {
+  const alive = useRef(false);
+  const loadRequest = useRef(0);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; loadRequest.current += 1; };
+  }, []);
   const fetchEvents = useServerFn(listCalendarEvents);
-  const createEvent = useServerFn(createCalendarEvent);
+  const {user}=useAuth();
+  const creation=useCalendarCreation(studentId);
+  const [canCreatePublic,setCanCreatePublic]=useState(false);
+  const changing=useRef(new Set<string>());
   const removeEvent = useServerFn(deleteCalendarEvent);
   const updateEvent = useServerFn(updateCalendarEvent);
   const fetchOrgs = useServerFn(listMyCalendarOrganizations);
 
   const [events, setEvents] = useState<TeamCalendarEvent[]>([]);
   const [orgs, setOrgs] = useState<OrgOption[]>(organizationOptions ?? []);
+  const [organizationError, setOrganizationError] = useState(false);
+  const [organizationsLoading, setOrganizationsLoading] = useState(organizationOptions === undefined);
+  const [organizationAttempt, setOrganizationAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [cursor, setCursor] = useState<Date>(() => startOfMonth(new Date()));
   const [tz, setTz] = useState<string>(getBrowserTz);
@@ -220,20 +228,26 @@ export function DashboardCalendar({
   const [filterKind, setFilterKind] = useState<string>("all");
 
   const reload = useCallback(async () => {
+    if (!alive.current) return;
+    const request = ++loadRequest.current;
+    const current = () => alive.current && request === loadRequest.current;
     setLoading(true);
     try {
       const res = await fetchEvents({
-        data: studentId ? { student_id: studentId } : {},
+        data: { ...(!studentId&&!organizationId?{include_create_options:true}:{}), expected_viewer_id:user?.id, timezone: browserCalendarTimeZone(), ...(studentId ? { student_id: studentId } : {}), ...(organizationId ? { organization_id: organizationId } : {}) },
       });
-      setEvents(res.events);
-      const upcoming = res.events.find((e) => !isPastIso(e.event_date));
+      if (!current()) return;
+      const rows = res.events.map(calendarRecordForDisplay);
+      setCanCreatePublic(res.canCreatePublic===true);
+      setEvents(rows);
+      const upcoming = rows.find((e) => !isPastIso(e.event_date));
       if (upcoming) setCursor(startOfMonth(parseDate(upcoming.event_date)));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not load calendar.");
+      if (current()) toast.error(err instanceof Error ? err.message : "Could not load calendar.");
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
-  }, [fetchEvents, studentId]);
+  }, [fetchEvents, studentId, organizationId]);
 
   useEffect(() => {
     reload();
@@ -242,18 +256,23 @@ export function DashboardCalendar({
   useEffect(() => {
     if (organizationOptions !== undefined) {
       setOrgs(organizationOptions);
+      setOrganizationError(false);
+      setOrganizationsLoading(false);
       return;
     }
     let cancelled = false;
+    setOrganizationError(false);
+    setOrganizationsLoading(true);
     fetchOrgs()
       .then((r) => {
         if (!cancelled) setOrgs(r.organizations);
       })
-      .catch(() => {});
+      .catch(() => { if (!cancelled) { setOrgs([]); setOrganizationError(true); } })
+      .finally(() => { if (!cancelled) setOrganizationsLoading(false); });
     return () => {
       cancelled = true;
     };
-  }, [fetchOrgs, organizationOptions]);
+  }, [fetchOrgs, organizationOptions, organizationAttempt]);
 
   const filteredEvents = useMemo(() => {
     if (filterKind === "all") return events;
@@ -293,34 +312,34 @@ export function DashboardCalendar({
   const today = new Date();
   const todayIso = toIsoDate(today);
 
-  async function handleDelete(ev: TeamCalendarEvent) {
-    if (!ev.id.startsWith("cal-") || !ev.is_mine) return;
-    const id = ev.id.slice("cal-".length);
-    try {
-      await removeEvent({ data: { id } });
-      setEvents((prev) => prev.filter((e) => e.id !== ev.id));
-      toast.success("Event removed.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not delete.");
+  async function changeEvent(ev: TeamCalendarEvent, remove: boolean) {
+    if (!ev.id.startsWith("cal-") || !ev.is_mine || !user || changing.current.has(ev.id)) return;
+    if (!ev.updated_at || ev.owner_user_id!==user.id) {
+      toast.error("Reload the calendar before changing this event.");
+      await reload(); return;
     }
+    const id=ev.id.slice(4);
+    const data={id,student_id:ev.student_id,expected_viewer_id:user.id,expected_updated_at:ev.updated_at};
+    const next=ev.event_status==="completed"?"scheduled":"completed";
+    changing.current.add(ev.id);
+    try{
+      const result=remove?await removeEvent({data}):await updateEvent({data:{...data,status:next}});
+      if(!alive.current)return;
+      if(result.ok!==true||result.operation!==(remove?"delete":"update")||result.id!==id||result.student_id!==ev.student_id||result.actor_id!==user.id||!result.updated_at)throw Error();
+      ++loadRequest.current;
+      setLoading(false);
+      setEvents(prev=>prev.flatMap(e=>e.id!==ev.id||e.updated_at!==ev.updated_at?[e]:remove?[]:[{...e,event_status:next,updated_at:result.updated_at}]));
+      toast.success(remove?"Event removed.":next==="completed"?"Marked complete.":"Reopened.");
+    } catch {
+      if(alive.current){toast.error("We couldn’t confirm the change. Check the refreshed calendar.");await reload();}
+    } finally {changing.current.delete(ev.id);}
   }
+  const handleDelete=(ev:TeamCalendarEvent)=>changeEvent(ev,true);
+  const handleComplete=(ev:TeamCalendarEvent)=>changeEvent(ev,false);
 
-  async function handleComplete(ev: TeamCalendarEvent) {
-    if (!ev.id.startsWith("cal-") || !ev.is_mine) return;
-    const id = ev.id.slice("cal-".length);
-    const next = ev.event_status === "completed" ? "scheduled" : "completed";
-    try {
-      await updateEvent({ data: { id, status: next } });
-      setEvents((prev) =>
-        prev.map((e) => (e.id === ev.id ? { ...e, event_status: next } : e)),
-      );
-      toast.success(next === "completed" ? "Marked complete." : "Reopened.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not update event.");
-    }
-  }
-
-  const visibilityChoices = (allowedVisibilities ?? ALL_VISIBILITIES);
+  const visibilityChoices = useMemo(()=>(allowedVisibilities ?? ALL_VISIBILITIES).filter(
+    value=>canCreatePublic || (value!=="platform_admin_only" && value!=="public_event")
+  ),[allowedVisibilities,canCreatePublic]);
 
   return (
     <section className="rounded-3xl border bg-card p-6 shadow-soft">
@@ -360,6 +379,13 @@ export function DashboardCalendar({
               ))}
             </SelectContent>
           </Select>
+          {organizationsLoading && <span role="status" className="text-xs text-foreground/75">Loading organization choices…</span>}
+          {organizationError && <div role="alert" className="text-xs text-foreground/75">
+            Organization choices could not be loaded. Try again before adding an organization event.
+            <button type="button" className="ml-2 font-medium text-primary underline" onClick={() => setOrganizationAttempt(value => value + 1)}>Retry Organization Choices</button>
+          </div>}
+          {creation.unavailable ? <p role="alert">Calendar saving needs browser storage. Enable it and refresh.</p> :
+          creation.pending && !creation.busy ? <Button disabled={creation.busy} onClick={async()=>{if(await creation.recover() && alive.current){setAddOpen(false);await reload();}}}>Check Earlier Calendar Save</Button> :
           <AddEventPopover
             open={addOpen}
             onOpenChange={setAddOpen}
@@ -369,7 +395,13 @@ export function DashboardCalendar({
             visibilityChoices={visibilityChoices}
             defaultVisibility={defaultVisibility ?? "private"}
             onCreate={async (input) => {
-              await createEvent({ data: input });
+              try {
+                if(!await creation.create({ ...input, related_organization_id: organizationId ?? input.related_organization_id }))return;
+              } catch (error) {
+                if (!alive.current) return;
+                throw error;
+              }
+              if (!alive.current) return;
               setAddOpen(false);
               toast.success(
                 input.visibility === "private"
@@ -378,7 +410,7 @@ export function DashboardCalendar({
               );
               await reload();
             }}
-          />
+          />}
           <Button
             type="button"
             variant="outline"
@@ -489,7 +521,7 @@ export function DashboardCalendar({
             events={filteredEvents.map((event) => ({
               id: event.id,
               title: event.title,
-              start: `${event.event_date}T${event.all_day ? "00:00:00" : event.start_time || "00:00:00"}`,
+              start: event.start_at ?? `${event.event_date}T${event.all_day ? "00:00:00" : event.start_time || "00:00:00"}`,
               location: event.location ?? undefined,
               allDay: event.all_day,
               type: event.kind === "action" ? "action-item" : event.kind,
@@ -528,7 +560,7 @@ export function DashboardCalendar({
                 month: "short",
                 day: "numeric",
               });
-              const isDone = ev.status === "complete";
+              const isDone = isActionItemComplete(ev.status);
               return (
                 <li
                   key={ev.id}
@@ -720,11 +752,12 @@ function AddEventPopover({
   // what data the user has (e.g. only show "school_team" if they belong to an org).
   const availableVisibilities = useMemo<CalendarVisibility[]>(() => {
     return visibilityChoices.filter((v) => {
-      if (v === "private" || v === "platform_admin_only" || v === "public_event") return true;
+      if (v === "private") return true;
+      if (v === "platform_admin_only" || v === "public_event") return !defaultStudentId;
       if (v === "team" || v === "student_team" || v === "family_team") return teamPossible;
       return orgPossible;
     });
-  }, [visibilityChoices, teamPossible, orgPossible]);
+  }, [visibilityChoices, teamPossible, orgPossible, defaultStudentId]);
 
   useEffect(() => {
     if (!open) return;

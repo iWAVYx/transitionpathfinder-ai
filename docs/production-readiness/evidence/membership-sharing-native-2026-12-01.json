@@ -1,0 +1,76 @@
+{
+  "canonical_count": 225,
+  "prior_review_drafts": 41,
+  "separate_review_drafts": 19,
+  "native_full_chain_installed": true,
+  "source_commit": "cc4128804c39d71505c24deb151fc0c5b1889cdc",
+  "draft_sha256": "92bcf46525c8904e28b3f5f1a330b6abb6ab25da0b9d3b297cb9e429de20474a",
+  "unrelated_catalog_preserved": true,
+  "hosted_applied": false,
+  "ready_for_cutover": false,
+  "schema": "membership-sharing-native-v1",
+  "date": "2026-12-01",
+  "run": 46756126866,
+  "native_cases": 92,
+  "native_skips": 0,
+  "focused_application_cases": 90,
+  "source_disposable_complete": true,
+  "hosted_verified": false,
+  "release_authorization_granted": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "sources": [
+    {
+      "path": "docs/database-proposals/membership-sharing/atomic-membership-sharing.review.sql",
+      "sha256": "92bcf46525c8904e28b3f5f1a330b6abb6ab25da0b9d3b297cb9e429de20474a"
+    },
+    {
+      "path": "tests/database/membership-sharing-native.test.mjs",
+      "sha256": "b237a7adf0402445cf5f43cc561c1fa6c2626b4093087f66033208e4a672f4fe"
+    },
+    {
+      "path": "tests/database/run-membership-sharing-schema.mjs",
+      "sha256": "1ae5f41ddf906a45b1605e0c646596000ed811fa127faf5912ed225065320b9a"
+    },
+    {
+      "path": ".github/workflows/membership-sharing-review.yml",
+      "sha256": "3b22ef942f142acf7b8874a6e82a5912363eb2078b780fef08fb59beaa20d207"
+    },
+    {
+      "path": "src/lib/membership-sharing-write.server.ts",
+      "sha256": "a6e8b7c281a8d2de1ee3143c36d0f0b774d4277d0374f38a2466fe227e4f6e1e"
+    },
+    {
+      "path": "src/lib/membership-sharing-intent.ts",
+      "sha256": "f87a9081f56e6dfc9446394ffaa1aa3cc41eb3dd1f2de232058d33e30b0f7572"
+    },
+    {
+      "path": "src/lib/membership-sharing-pending.ts",
+      "sha256": "50a0d845ab54a85e0df3744084ce4e99a9eda444ff3021aa956c24192f8f3de6"
+    },
+    {
+      "path": "src/lib/student-membership.functions.ts",
+      "sha256": "efdc7c8c1130a0f5d8eceb33248c58324b8236c3886316b996ca3f5f177c2cdf"
+    },
+    {
+      "path": "src/lib/students.functions.ts",
+      "sha256": "97d72db3f1db33e6a6c2f6d0e958c9539d44aeec75665d3c1f9d2f26e904b101"
+    },
+    {
+      "path": "src/components/students/MembershipPanel.tsx",
+      "sha256": "3ea2d3b9d6a8f28ec303bb0610185610360f934edc9c1cc1fe55743be43cdcc6"
+    },
+    {
+      "path": "src/routes/_authenticated/reports.$reportId.tsx",
+      "sha256": "dab6cb09dced09e65f40179479e52adfef9bfc462f18c60a70a9d3932fe70e56"
+    }
+  ],
+  "broader_suite": {
+    "total": 7104,
+    "passed": 7102,
+    "failed": 2,
+    "affected_existing_suite": "tests/unit/student-voice-workspace.test.tsx",
+    "focused_recheck_passed": 12,
+    "disposition": "Existing P1 follow-up: intermittent draft initialization/save readiness failures. Not counted as a new release gate; not claimed resolved by a focused pass."
+  }
+}

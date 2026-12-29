@@ -1,0 +1,2 @@
+import { z } from "zod";
+export const goalBatchOutcome = z.object({ actor_id: z.string(), student_id: z.string().uuid(), request_id: z.string().uuid(), schema: z.literal("extracted-goal-batch-outcome-v1"), state: z.enum(["committed", "cancelled"]), saved_count: z.number().int().min(0).max(20), remaining_count: z.number().int().min(0).max(20) }).refine(v => v.remaining_count <= v.saved_count && (v.state === "cancelled" ? v.saved_count === 0 : v.saved_count > 0));

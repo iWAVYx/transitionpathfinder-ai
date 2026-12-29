@@ -1,0 +1,71 @@
+{
+  "schema": "document-interruption-review-v1",
+  "date": "2026-12-14",
+  "head": "319973567f10a150f8e451fa81a4ab200c9a2627",
+  "native_run": "https://github.com/iWAVYx/transitionpathfinder-ai/actions/runs/49369418252",
+  "cases": [
+    {
+      "name": "legacy",
+      "sha256": "b3b855e6113bca48517f999aca0a07da6e0d0cd07f39dccbbf61efd6877eec50",
+      "test": "R2 legacy inventory distinguishes missing controls from zero work and suppresses private data"
+    },
+    {
+      "name": "claim-reply-lost",
+      "sha256": "e0d060b10d34eda8959e9f55affdc96a0f367bf9ebc503316aabaa624b92c887",
+      "test": "R2 interrupted worker retains capacity on claim-reply-lost"
+    },
+    {
+      "name": "provider-pending",
+      "sha256": "c92aede016db068f8c3a65ec692261cdc8c5e6571e064ed2662187d25e202b1c",
+      "test": "R2 interrupted worker retains capacity on provider-pending"
+    },
+    {
+      "name": "hold-reply-lost",
+      "sha256": "7fecc54c6147958fce6a068f24e0e0dd0b11f9e61ccf31150c35c0ac7edae3f4",
+      "test": "R2 interrupted worker retains capacity on hold-reply-lost"
+    }
+  ],
+  "unit_tests": 7484,
+  "unit_files": 445,
+  "focused_contracts": 82,
+  "malformed_threat_lists_reproduced_then_blocked": 5,
+  "clean_staging_build": true,
+  "typescript": true,
+  "hosted_actions": false,
+  "hosted_verified": false,
+  "production_access": false,
+  "provider_calls": 0,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false,
+  "r2_complete": false,
+  "sources": [
+    {
+      "path": ".github/workflows/recommendation-save-boundary-review.yml",
+      "sha256": "ca28922aa51df7ca6af53da6dfd91b811467c93db62ac6b266297dbeccca93d5"
+    },
+    {
+      "path": "docs/production-readiness/evidence/document-storage-scheduled-writer-inventory-2026-12-14.json",
+      "sha256": "c4136909389183d6b5fa106345c385a5be530a416538984f3583989d8abff302"
+    },
+    {
+      "path": "src/lib/document-av-scan.server.ts",
+      "sha256": "7abbab6a5b31a9c256ca1e215670e22b56ed54540f6d27ed61ab652af7814cd2"
+    },
+    {
+      "path": "tests/database/document-interrupted-worker.mjs",
+      "sha256": "721e5dfe0dd9d3c50f2a22b2a375708563918281e88f3e78e97fe3b64c3ce670"
+    },
+    {
+      "path": "tests/database/document-interruption-native.test.mjs",
+      "sha256": "8f3097c98db92c716cd8976f6a7fb426f6e2b84d0629fc1da820c65e2fb30778"
+    },
+    {
+      "path": "tests/database/document-preinstall-inventory.sql",
+      "sha256": "6ba1499312ce41857edb5df9927d19dd3b63c5faff68bfc689c0ce485eeb8549"
+    },
+    {
+      "path": "tests/unit/document-reviewed-copy.test.ts",
+      "sha256": "7782371f428f8165397e0cd13de123a7bbcfb8c58a8a98afe221d5d01dd5b7c2"
+    }
+  ]
+}

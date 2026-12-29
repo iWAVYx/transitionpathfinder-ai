@@ -1,0 +1,340 @@
+TAP version 13
+# Subtest: parent: copies require explicit student editing, never implicit Owner privilege
+ok 1 - parent: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 38.854814
+  type: 'test'
+  ...
+# Subtest: case_manager: copies require explicit student editing, never implicit Owner privilege
+ok 2 - case_manager: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 24.0103
+  type: 'test'
+  ...
+# Subtest: student: copies require explicit student editing, never implicit Owner privilege
+ok 3 - student: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 22.788527
+  type: 'test'
+  ...
+# Subtest: school_admin: copies require explicit student editing, never implicit Owner privilege
+ok 4 - school_admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 21.905408
+  type: 'test'
+  ...
+# Subtest: district_admin: copies require explicit student editing, never implicit Owner privilege
+ok 5 - district_admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 28.727613
+  type: 'test'
+  ...
+# Subtest: admin: copies require explicit student editing, never implicit Owner privilege
+ok 6 - admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 24.471508
+  type: 'test'
+  ...
+# Subtest: partner: copies require explicit student editing, never implicit Owner privilege
+ok 7 - partner: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 18.819193
+  type: 'test'
+  ...
+# Subtest: action: record-only promotion does not create copies
+ok 8 - action: record-only promotion does not create copies
+  ---
+  duration_ms: 19.856579
+  type: 'test'
+  ...
+# Subtest: decision: record-only promotion does not create copies
+ok 9 - decision: record-only promotion does not create copies
+  ---
+  duration_ms: 20.819257
+  type: 'test'
+  ...
+# Subtest: question: record-only promotion does not create copies
+ok 10 - question: record-only promotion does not create copies
+  ---
+  duration_ms: 20.389486
+  type: 'test'
+  ...
+# Subtest: feedback: record-only promotion does not create copies
+ok 11 - feedback: record-only promotion does not create copies
+  ---
+  duration_ms: 21.986036
+  type: 'test'
+  ...
+# Subtest: channel_actions: suppressed insert rolls back the primary, copies and receipt
+ok 12 - channel_actions: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 23.880023
+  type: 'test'
+  ...
+# Subtest: action_items: suppressed insert rolls back the primary, copies and receipt
+ok 13 - action_items: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 27.6129
+  type: 'test'
+  ...
+# Subtest: calendar_events: suppressed insert rolls back the primary, copies and receipt
+ok 14 - calendar_events: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 27.132847
+  type: 'test'
+  ...
+# Subtest: channel_record_requests: suppressed insert rolls back the primary, copies and receipt
+ok 15 - channel_record_requests: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 26.069909
+  type: 'test'
+  ...
+# Subtest: channel_record_mirrors: suppressed insert rolls back the primary, copies and receipt
+ok 16 - channel_record_mirrors: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 25.515275
+  type: 'test'
+  ...
+# Subtest: status, task completion and activity commit together; old revision and replay fail
+ok 17 - status, task completion and activity commit together; old revision and replay fail
+  ---
+  duration_ms: 30.794984
+  type: 'test'
+  ...
+# Subtest: suppressed channel update rolls task completion and activity back
+ok 18 - suppressed channel update rolls task completion and activity back
+  ---
+  duration_ms: 32.265084
+  type: 'test'
+  ...
+# Subtest: membership: changed context prevents all creation
+ok 19 - membership: changed context prevents all creation
+  ---
+  duration_ms: 24.59846
+  type: 'test'
+  ...
+# Subtest: student_access: changed context prevents all creation
+ok 20 - student_access: changed context prevents all creation
+  ---
+  duration_ms: 22.975395
+  type: 'test'
+  ...
+# Subtest: archive: changed context prevents all creation
+ok 21 - archive: changed context prevents all creation
+  ---
+  duration_ms: 19.414006
+  type: 'test'
+  ...
+# Subtest: message: changed context prevents all creation
+ok 22 - message: changed context prevents all creation
+  ---
+  duration_ms: 20.22032
+  type: 'test'
+  ...
+# Subtest: unused request is cancelled permanently and cannot later create
+ok 23 - unused request is cancelled permanently and cannot later create
+  ---
+  duration_ms: 33.090271
+  type: 'test'
+  ...
+# Subtest: record deletion retains copies and recovery reports deleted without recreation
+ok 24 - record deletion retains copies and recovery reports deleted without recreation
+  ---
+  duration_ms: 25.414124
+  type: 'test'
+  ...
+# Subtest: independently edited task prevents a partial channel status update
+ok 25 - independently edited task prevents a partial channel status update
+  ---
+  duration_ms: 23.415331
+  type: 'test'
+  ...
+# Subtest: unverified legacy links cannot be silently adopted
+ok 26 - unverified legacy links cannot be silently adopted
+  ---
+  duration_ms: 23.50739
+  type: 'test'
+  ...
+# Subtest: recovery waits for creation COMMIT without replay
+ok 27 - recovery waits for creation COMMIT without replay
+  ---
+  duration_ms: 95.806204
+  type: 'test'
+  ...
+# Subtest: recovery waits for creation ROLLBACK without replay
+ok 28 - recovery waits for creation ROLLBACK without replay
+  ---
+  duration_ms: 94.45908
+  type: 'test'
+  ...
+# Subtest: membership: removal/edit waits until creation commits
+ok 29 - membership: removal/edit waits until creation commits
+  ---
+  duration_ms: 87.094104
+  type: 'test'
+  ...
+# Subtest: student_access: removal/edit waits until creation commits
+ok 30 - student_access: removal/edit waits until creation commits
+  ---
+  duration_ms: 91.728271
+  type: 'test'
+  ...
+# Subtest: message: removal/edit waits until creation commits
+ok 31 - message: removal/edit waits until creation commits
+  ---
+  duration_ms: 85.716149
+  type: 'test'
+  ...
+# Subtest: anon: direct writes and private recovery data are unavailable
+ok 32 - anon: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 6.907986
+  type: 'test'
+  ...
+# Subtest: authenticated: direct writes and private recovery data are unavailable
+ok 33 - authenticated: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 6.785629
+  type: 'test'
+  ...
+# Subtest: service_role: direct writes and private recovery data are unavailable
+ok 34 - service_role: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 5.448027
+  type: 'test'
+  ...
+# Subtest: parent: channel membership alone never supplies missing student access
+ok 35 - parent: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 22.525273
+  type: 'test'
+  ...
+# Subtest: case_manager: channel membership alone never supplies missing student access
+ok 36 - case_manager: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 23.946311
+  type: 'test'
+  ...
+# Subtest: student: channel membership alone never supplies missing student access
+ok 37 - student: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 20.455119
+  type: 'test'
+  ...
+# Subtest: school_admin: channel membership alone never supplies missing student access
+ok 38 - school_admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 26.234494
+  type: 'test'
+  ...
+# Subtest: district_admin: channel membership alone never supplies missing student access
+ok 39 - district_admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 20.602086
+  type: 'test'
+  ...
+# Subtest: admin: channel membership alone never supplies missing student access
+ok 40 - admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 20.779766
+  type: 'test'
+  ...
+# Subtest: partner: channel membership alone never supplies missing student access
+ok 41 - partner: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 20.890088
+  type: 'test'
+  ...
+# Subtest: existing record reads disappear after explicit student access is removed
+ok 42 - existing record reads disappear after explicit student access is removed
+  ---
+  duration_ms: 28.735464
+  type: 'test'
+  ...
+# Subtest: bounded channel writer catalogue has only the reviewed creation and write operations
+ok 43 - bounded channel writer catalogue has only the reviewed creation and write operations
+  ---
+  duration_ms: 14.519216
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"kind":"bad"}
+ok 44 - invalid creation fields fail before saving: {"kind":"bad"}
+  ---
+  duration_ms: 17.869926
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"priority":"bad"}
+ok 45 - invalid creation fields fail before saving: {"priority":"bad"}
+  ---
+  duration_ms: 17.353052
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"due_at":"infinity"}
+ok 46 - invalid creation fields fail before saving: {"due_at":"infinity"}
+  ---
+  duration_ms: 18.410958
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"unexpected":"field"}
+ok 47 - invalid creation fields fail before saving: {"unexpected":"field"}
+  ---
+  duration_ms: 16.502289
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"create_action_item":"true"}
+ok 48 - invalid creation fields fail before saving: {"create_action_item":"true"}
+  ---
+  duration_ms: 24.699499
+  type: 'test'
+  ...
+# Subtest: a channel assignee cannot receive a student task without explicit student access
+ok 49 - a channel assignee cannot receive a student task without explicit student access
+  ---
+  duration_ms: 26.424775
+  type: 'test'
+  ...
+# Subtest: null operation is rejected without writing a record
+ok 50 - null operation is rejected without writing a record
+  ---
+  duration_ms: 23.079522
+  type: 'test'
+  ...
+# Subtest: chat removal remove blocks active records even when student access remains
+ok 51 - chat removal remove blocks active records even when student access remains
+  ---
+  duration_ms: 24.233195
+  type: 'test'
+  ...
+# Subtest: chat removal keep_read_only blocks active records even when student access remains
+ok 52 - chat removal keep_read_only blocks active records even when student access remains
+  ---
+  duration_ms: 25.94122
+  type: 'test'
+  ...
+# Subtest: anon: reviewed RPC grants and private context helper are exact
+ok 53 - anon: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 7.64212
+  type: 'test'
+  ...
+# Subtest: authenticated: reviewed RPC grants and private context helper are exact
+ok 54 - authenticated: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 8.745626
+  type: 'test'
+  ...
+# Subtest: service_role: reviewed RPC grants and private context helper are exact
+ok 55 - service_role: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 6.451186
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1598.567119

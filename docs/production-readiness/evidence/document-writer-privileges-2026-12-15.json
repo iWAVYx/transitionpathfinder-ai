@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-15",
+  "schema": "document-writer-privileges-disposable-v1",
+  "database": {
+    "source_commit": "1a228659fa95dcc83a2d2286684b5b3c042eee3e",
+    "canonical_count": 225,
+    "prior_review_drafts": 41,
+    "separate_review_drafts": 30,
+    "draft_sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97",
+    "hosted_applied": false,
+    "ready_for_cutover": false
+  },
+  "results": {
+    "native.tap": {
+      "passed": 278,
+      "sha256": "6d8a1b92d833dae29f87dbf0e5279f70f0336178a7f41fcb9b0b703a6eba355a"
+    },
+    "document-writers.tap": {
+      "passed": 14,
+      "sha256": "7626856126ee4997871ba8b368cbd11ce9912651ada99b8fa7a9a24e5b2744c1"
+    },
+    "interrupt-claim-reply-lost.tap": {
+      "passed": 1,
+      "sha256": "4c3cece4ba27bb59d6b70c56b8738e84b9a226a9565aff17f57591530fe0418b"
+    },
+    "interrupt-legacy.tap": {
+      "passed": 1,
+      "sha256": "402faba42ef2249beeb55a8906e09a58a72d49123a0eb5f56a7768078bfa5a8c"
+    },
+    "interrupt-hold-reply-lost.tap": {
+      "passed": 1,
+      "sha256": "11422c6a9395207f1f25ab04bbf10169d3b850d1b13a4d76aaed2508f7163da5"
+    },
+    "interrupt-provider-pending.tap": {
+      "passed": 1,
+      "sha256": "ffa1fdbf9e92e6caca2c7af7b28a95d07e51c829569751e4b34e6b1355f88a41"
+    }
+  },
+  "source_inputs": [
+    {
+      "path": "docs/database-proposals/document-writer-privileges/restrict-document-writers.review.sql",
+      "sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97"
+    },
+    {
+      "path": "tests/database/document-writer-privileges-native.test.mjs",
+      "sha256": "03df2c869ce75201832cd3484d60167a2cc153ee05af9f744418bef5a9bdb318"
+    },
+    {
+      "path": ".github/workflows/recommendation-save-boundary-review.yml",
+      "sha256": "ee444fa3c47dbdf0d1b01efd7e1732319bff840228863006e1d8d6508a27adba"
+    }
+  ],
+  "verification_run": 49550835629,
+  "hosted_actions": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "ready_for_cutover": false
+}

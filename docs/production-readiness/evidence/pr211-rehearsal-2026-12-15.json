@@ -1,0 +1,173 @@
+{
+  "source_commit": "2a45ec3f19c8d79331717dc4b52348e1f8bc53ac",
+  "canonical_count": 225,
+  "prior_review_drafts": 41,
+  "separate_review_drafts": 30,
+  "draft_sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97",
+  "hosted_applied": false,
+  "ready_for_cutover": false,
+  "routines": 347,
+  "routine_catalog_sha256": "dff3c7b12295337682f94f2e8b091cb7a618257208afae20235ad082cdaa1071",
+  "restored_control_tables": 2,
+  "rollback_verified": true,
+  "full_backup_verified": false,
+  "production_access": false,
+  "release_authorization_granted": false,
+  "schema": "pr211-offline-rehearsal-v1",
+  "verification_run": 49556890343,
+  "hosted_actions": false,
+  "stage_hashes_checked": 30,
+  "scope": "Disposable PostgreSQL replay only. Control table definitions and rows restored without ACLs or post-data objects. Rollback limited to the restored settings.",
+  "separate_stages": [
+    {
+      "order": 1,
+      "proof_path": "document-grant-full-chain/full-chain.json",
+      "draft_sha256": "2e6302818b3cb4af98b9fec9614f8538659d6ec9ab9c6c15b8df2faa7b4ff079"
+    },
+    {
+      "order": 2,
+      "proof_path": "document-permission-parent-schema/full-chain.json",
+      "draft_sha256": "ea25ac327c157169eb90b5a03d39dd3297f4051b2e71dfbf4712eb65c6e5bb21"
+    },
+    {
+      "order": 3,
+      "proof_path": "document-original-access-schema/full-chain.json",
+      "draft_sha256": "8ecdce7ae2eff1122281de91dc6a5e6be2a123998d4d86af51d8c46506fbe109"
+    },
+    {
+      "order": 4,
+      "proof_path": "document-summary-scope-schema/full-chain.json",
+      "draft_sha256": "2cfc905c944941420e2bdcdf540e6cfe7ab9fb21cfac6d545b4928369d589aad"
+    },
+    {
+      "order": 5,
+      "proof_path": "document-grant-lifecycle-schema/full-chain.json",
+      "draft_sha256": "48bde74faf84d99be3a2beb5c4f6e8dcb2c83a4349f1a5f7a20bb238795ce2fe"
+    },
+    {
+      "order": 6,
+      "proof_path": "document-legacy-privacy-schema/full-chain.json",
+      "draft_sha256": "523dfb4db8f475fa2e496ddad23be650591f23b27308f9b7d37fe53d1b7bba9a"
+    },
+    {
+      "order": 7,
+      "proof_path": "rights-status-consistency-schema/full-chain.json",
+      "draft_sha256": "4937ccb7464a01efdbcdc2144bf46a3119179e676a961de93a6f2e4dd89ebc53"
+    },
+    {
+      "order": 8,
+      "proof_path": "progress-access-consistency-schema/full-chain.json",
+      "draft_sha256": "330ebd618f9280b5d635c1d67d2883d424b1a1885183009e58ce6319e072b1bd"
+    },
+    {
+      "order": 9,
+      "proof_path": "student-voice-consistency-schema/full-chain.json",
+      "draft_sha256": "72bdeec65e2cb14092553b816d6500069880fbd332e39ce5fbcad3bf01ea1d8c"
+    },
+    {
+      "order": 10,
+      "proof_path": "action-item-value-compatibility-schema/full-chain.json",
+      "draft_sha256": "ed9e4cf80cf759c97535218031c0ec27bfc2752431de98d5c03aadd46e854e23"
+    },
+    {
+      "order": 11,
+      "proof_path": "action-completion-atomicity-schema/full-chain.json",
+      "draft_sha256": "84f3a0aa467731a37ef194ab3eb47e3dda19226a672001e7cbd5d0c4097822bc"
+    },
+    {
+      "order": 12,
+      "proof_path": "planning-record-delete-schema/full-chain.json",
+      "draft_sha256": "1deca22478a819ae10a5d1da73f547262d40e0308a636dd971632f3dc0a0c141"
+    },
+    {
+      "order": 13,
+      "proof_path": "planning-record-write-schema/full-chain.json",
+      "draft_sha256": "c3dec341fbf59d3ce6e3526ef7f476849ea7f44762c248371ae8bafbbc89d2a7"
+    },
+    {
+      "order": 14,
+      "proof_path": "student-creation-atomicity-schema/full-chain.json",
+      "draft_sha256": "b19004bfa832121e318af16d37261c692a1a53178775c021841c168cb7190c9f"
+    },
+    {
+      "order": 15,
+      "proof_path": "meeting-completion-atomicity-schema/full-chain.json",
+      "draft_sha256": "4136b892329ae2afd79ace4b59937ea3f6d0b0b0217420bbfd4e0f9f3825f71a"
+    },
+    {
+      "order": 16,
+      "proof_path": "student-lifecycle-recovery-schema/full-chain.json",
+      "draft_sha256": "09774a579fa26b49ba688e3bca5df82fe656fdf8dbc7607e39449c2100af8436"
+    },
+    {
+      "order": 17,
+      "proof_path": "student-request-resolution-schema/full-chain.json",
+      "draft_sha256": "4b267abb3e3313bf1d5706d17c8010ab1dd9849fdf5d6a69d0e23b373376ef26"
+    },
+    {
+      "order": 18,
+      "proof_path": "private-notes-history-schema/full-chain.json",
+      "draft_sha256": "6374b15a8dfbef8c06f528a117b851c984bef2bf70c84023fe13ab3ce9f45ff6"
+    },
+    {
+      "order": 19,
+      "proof_path": "membership-sharing-schema/full-chain.json",
+      "draft_sha256": "92bcf46525c8904e28b3f5f1a330b6abb6ab25da0b9d3b297cb9e429de20474a"
+    },
+    {
+      "order": 20,
+      "proof_path": "bridgeforward-writes-schema/full-chain.json",
+      "draft_sha256": "ddc3e8edd03b628023f8077a09a1b0a6874e24c62e14c948bbc6d4ab94b3fd2c"
+    },
+    {
+      "order": 21,
+      "proof_path": "student-lifecycle-boundary-schema/full-chain.json",
+      "draft_sha256": "dc2fda3918b0ea5e0be6400a9ae89ce26de9eca8c558e102e2b6122020c261f9"
+    },
+    {
+      "order": 22,
+      "proof_path": "planning-endpoint-final-schema/full-chain.json",
+      "draft_sha256": "b7555d2a31c6f6a2d71abb71c2b4163ae7a0f00b2ed9272edb0ac43c5505664a"
+    },
+    {
+      "order": 23,
+      "proof_path": "meeting-save-boundary-schema/full-chain.json",
+      "draft_sha256": "843e3702c1cc012c74310828fd7ef7dd8adee20f3f150358e3cd3837681f3410"
+    },
+    {
+      "order": 24,
+      "proof_path": "meeting-template-boundary-schema/full-chain.json",
+      "draft_sha256": "7802bd2aaa499f8db2bd5130e4d07e69d11be12fb5a9195fe465c2ad49ee7525"
+    },
+    {
+      "order": 25,
+      "proof_path": "channel-record-boundary-schema/full-chain.json",
+      "draft_sha256": "164a43d13f34afa7ba74b4a1567fb524bafaaa3471c6d07730bd050a3149c7dd"
+    },
+    {
+      "order": 26,
+      "proof_path": "extracted-goal-batch-schema/full-chain.json",
+      "draft_sha256": "17db0fce2077fb792e44d6007c882c5685477081220aac587e31b22c494d6c5e"
+    },
+    {
+      "order": 27,
+      "proof_path": "recommendation-save-boundary-schema/full-chain.json",
+      "draft_sha256": "17563fe6d0c103d4c8dc05b366b19f05df01317cd343067b1308851aa4f98516"
+    },
+    {
+      "order": 28,
+      "proof_path": "calendar-controls-schema/full-chain.json",
+      "draft_sha256": "6026c02525cf9d63d3ec2e3844bbc35da81af0cbea5a0e98255ee6d0cad869ff"
+    },
+    {
+      "order": 29,
+      "proof_path": "planning-document-boundary-schema/full-chain.json",
+      "draft_sha256": "b3448d38e8289e0a2535b10276996a0cc0030227ae131792df0173547d5d7096"
+    },
+    {
+      "order": 30,
+      "proof_path": "planning-document-boundary-schema/document-writers.json",
+      "draft_sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: Family save-first COMMIT
+ok 1 - Family save-first COMMIT
+  ---
+  duration_ms: 78.421731
+  type: 'test'
+  ...
+# Subtest: Family save-first ROLLBACK
+ok 2 - Family save-first ROLLBACK
+  ---
+  duration_ms: 58.941454
+  type: 'test'
+  ...
+# Subtest: Family remove-first COMMIT
+ok 3 - Family remove-first COMMIT
+  ---
+  duration_ms: 57.064941
+  type: 'test'
+  ...
+# Subtest: Family remove-first ROLLBACK
+ok 4 - Family remove-first ROLLBACK
+  ---
+  duration_ms: 59.88998
+  type: 'test'
+  ...
+# Subtest: Student save-first COMMIT
+ok 5 - Student save-first COMMIT
+  ---
+  duration_ms: 62.229738
+  type: 'test'
+  ...
+# Subtest: Student save-first ROLLBACK
+ok 6 - Student save-first ROLLBACK
+  ---
+  duration_ms: 61.375452
+  type: 'test'
+  ...
+# Subtest: Student remove-first COMMIT
+ok 7 - Student remove-first COMMIT
+  ---
+  duration_ms: 57.371492
+  type: 'test'
+  ...
+# Subtest: Student remove-first ROLLBACK
+ok 8 - Student remove-first ROLLBACK
+  ---
+  duration_ms: 64.111004
+  type: 'test'
+  ...
+# Subtest: Educator save-first COMMIT
+ok 9 - Educator save-first COMMIT
+  ---
+  duration_ms: 62.967779
+  type: 'test'
+  ...
+# Subtest: Educator save-first ROLLBACK
+ok 10 - Educator save-first ROLLBACK
+  ---
+  duration_ms: 68.136984
+  type: 'test'
+  ...
+# Subtest: Educator remove-first COMMIT
+ok 11 - Educator remove-first COMMIT
+  ---
+  duration_ms: 61.035578
+  type: 'test'
+  ...
+# Subtest: Educator remove-first ROLLBACK
+ok 12 - Educator remove-first ROLLBACK
+  ---
+  duration_ms: 62.06838
+  type: 'test'
+  ...
+# Subtest: Owner save-first COMMIT
+ok 13 - Owner save-first COMMIT
+  ---
+  duration_ms: 63.523109
+  type: 'test'
+  ...
+# Subtest: Owner save-first ROLLBACK
+ok 14 - Owner save-first ROLLBACK
+  ---
+  duration_ms: 58.789143
+  type: 'test'
+  ...
+# Subtest: Owner remove-first COMMIT
+ok 15 - Owner remove-first COMMIT
+  ---
+  duration_ms: 58.788438
+  type: 'test'
+  ...
+# Subtest: Owner remove-first ROLLBACK
+ok 16 - Owner remove-first ROLLBACK
+  ---
+  duration_ms: 58.445976
+  type: 'test'
+  ...
+# Subtest: School save-first COMMIT
+ok 17 - School save-first COMMIT
+  ---
+  duration_ms: 59.49079
+  type: 'test'
+  ...
+# Subtest: School save-first ROLLBACK
+ok 18 - School save-first ROLLBACK
+  ---
+  duration_ms: 61.729652
+  type: 'test'
+  ...
+# Subtest: School remove-first COMMIT
+ok 19 - School remove-first COMMIT
+  ---
+  duration_ms: 57.128692
+  type: 'test'
+  ...
+# Subtest: School remove-first ROLLBACK
+ok 20 - School remove-first ROLLBACK
+  ---
+  duration_ms: 58.425259
+  type: 'test'
+  ...
+# Subtest: District save-first COMMIT
+ok 21 - District save-first COMMIT
+  ---
+  duration_ms: 58.204026
+  type: 'test'
+  ...
+# Subtest: District save-first ROLLBACK
+ok 22 - District save-first ROLLBACK
+  ---
+  duration_ms: 36.063907
+  type: 'test'
+  ...
+# Subtest: District remove-first COMMIT
+ok 23 - District remove-first COMMIT
+  ---
+  duration_ms: 51.727032
+  type: 'test'
+  ...
+# Subtest: District remove-first ROLLBACK
+ok 24 - District remove-first ROLLBACK
+  ---
+  duration_ms: 54.727588
+  type: 'test'
+  ...
+# Subtest: PartnerTransition save-first COMMIT
+ok 25 - PartnerTransition save-first COMMIT
+  ---
+  duration_ms: 56.011067
+  type: 'test'
+  ...
+# Subtest: PartnerTransition save-first ROLLBACK
+ok 26 - PartnerTransition save-first ROLLBACK
+  ---
+  duration_ms: 56.101396
+  type: 'test'
+  ...
+# Subtest: PartnerTransition remove-first COMMIT
+ok 27 - PartnerTransition remove-first COMMIT
+  ---
+  duration_ms: 55.86875
+  type: 'test'
+  ...
+# Subtest: PartnerTransition remove-first ROLLBACK
+ok 28 - PartnerTransition remove-first ROLLBACK
+  ---
+  duration_ms: 68.043523
+  type: 'test'
+  ...
+# Subtest: administrator UPDATE save-first COMMIT
+ok 29 - administrator UPDATE save-first COMMIT
+  ---
+  duration_ms: 60.683818
+  type: 'test'
+  ...
+# Subtest: administrator UPDATE save-first ROLLBACK
+ok 30 - administrator UPDATE save-first ROLLBACK
+  ---
+  duration_ms: 58.587227
+  type: 'test'
+  ...
+# Subtest: administrator UPDATE remove-first COMMIT
+ok 31 - administrator UPDATE remove-first COMMIT
+  ---
+  duration_ms: 56.486206
+  type: 'test'
+  ...
+# Subtest: administrator UPDATE remove-first ROLLBACK
+ok 32 - administrator UPDATE remove-first ROLLBACK
+  ---
+  duration_ms: 60.49624
+  type: 'test'
+  ...
+# Subtest: administrator DELETE save-first COMMIT
+ok 33 - administrator DELETE save-first COMMIT
+  ---
+  duration_ms: 58.594403
+  type: 'test'
+  ...
+# Subtest: administrator DELETE save-first ROLLBACK
+ok 34 - administrator DELETE save-first ROLLBACK
+  ---
+  duration_ms: 59.834123
+  type: 'test'
+  ...
+# Subtest: administrator DELETE remove-first COMMIT
+ok 35 - administrator DELETE remove-first COMMIT
+  ---
+  duration_ms: 54.594864
+  type: 'test'
+  ...
+# Subtest: administrator DELETE remove-first ROLLBACK
+ok 36 - administrator DELETE remove-first ROLLBACK
+  ---
+  duration_ms: 55.838121
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2192.472275

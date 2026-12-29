@@ -1,0 +1,760 @@
+{
+  "schema": "pr211-versioned-review-v1",
+  "hosted_authorized": false,
+  "production_access": false,
+  "candidate_sha256": "911f611f55f828702251222b366426e94cb5995dbdca2c64e357131cb344dee3",
+  "prefix_versions": 210,
+  "final_versions": 293,
+  "entries": [
+    {
+      "version": "20261029010000",
+      "name": "apply_reviewed_document_extraction",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029010000_apply_reviewed_document_extraction.sql"
+      ],
+      "sha256": "cc0ded8c47b1a009cbe7477e84f2902fe43fedeb4845a52ebd15d50689200600"
+    },
+    {
+      "version": "20261029020000",
+      "name": "document_path_exclusivity",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020000_document_path_exclusivity.sql"
+      ],
+      "sha256": "3c657d0ac2fb4f25f93666d9d3b63cafbabbf37328e11d91176f7d9646fb7adc"
+    },
+    {
+      "version": "20261029020100",
+      "name": "document_scan_state_boundary",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020100_document_scan_state_boundary.sql"
+      ],
+      "sha256": "534c18804293fb5ada192ac53aaa811e386a3e3fad252aac55b363b14d32d99e"
+    },
+    {
+      "version": "20261029020200",
+      "name": "document_storage_write_boundary",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020200_document_storage_write_boundary.sql"
+      ],
+      "sha256": "8aba6cb1d578a4e09a4d1d5b077db968c07274571767329ccf9a2f8ebcda78d2"
+    },
+    {
+      "version": "20261029020300",
+      "name": "document_storage_binding",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020300_document_storage_binding.sql"
+      ],
+      "sha256": "2c9700a8e60e952d52c2e84774b3a571ff8509965634e5cc96f8e33e4722462c"
+    },
+    {
+      "version": "20261029020400",
+      "name": "document_summary_job_boundary",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020400_document_summary_job_boundary.sql"
+      ],
+      "sha256": "47171c1e9e795e177b8e9d5de2c177c1b89acecf4ec75819e33de3f7d07cd398"
+    },
+    {
+      "version": "20261029020500",
+      "name": "verified_document_summary_source",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020500_verified_document_summary_source.sql"
+      ],
+      "sha256": "1bc6a08a987ad92bccdce5726c9c74da8883e3a4852907112477eb9263ed2830"
+    },
+    {
+      "version": "20261029020600",
+      "name": "document_upload_reservations",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020600_document_upload_reservations.sql"
+      ],
+      "sha256": "b124a0a76d9e9502dcf29ca9b884653be71862a23ff585252f8a20d4fb68c6ef"
+    },
+    {
+      "version": "20261029020700",
+      "name": "document_upload_registration",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020700_document_upload_registration.sql"
+      ],
+      "sha256": "828646de769fda93fb2bbc856aab9b1826a5dacd1025d23b359d21f7504ac1b9"
+    },
+    {
+      "version": "20261029020800",
+      "name": "document_quarantine_read_boundary",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020800_document_quarantine_read_boundary.sql"
+      ],
+      "sha256": "31076fda2f24a847c096928263f9ed21e9ba37446358ac1ee1a31f3627058e7e"
+    },
+    {
+      "version": "20261029020900",
+      "name": "document_upload_review_hold",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029020900_document_upload_review_hold.sql"
+      ],
+      "sha256": "f029cd68ebca8e2e3de3f83f29d65be6dfd442a9ce1e5a96c43661d9ab5a8b07"
+    },
+    {
+      "version": "20261029021000",
+      "name": "document_upload_admission_limits",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029021000_document_upload_admission_limits.sql"
+      ],
+      "sha256": "8801594b167d665186f38ad705913f0a62a9b21144d0326fae251a4ba903327e"
+    },
+    {
+      "version": "20261029021100",
+      "name": "document_upload_recovery_read",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029021100_document_upload_recovery_read.sql"
+      ],
+      "sha256": "b1a3864cff49c6c349968c8e03b9fc84d68e38c18b056d3f876e727422368835"
+    },
+    {
+      "version": "20261029021200",
+      "name": "document_upload_resolution_claim",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029021200_document_upload_resolution_claim.sql"
+      ],
+      "sha256": "d10c99e907edd8162288c417d04025cff4034f8ddd81390f45d932b307d23f6c"
+    },
+    {
+      "version": "20261029021300",
+      "name": "document_summary_source_binding",
+      "executor": "postgres",
+      "paths": [
+        "supabase/migrations/20261029021300_document_summary_source_binding.sql"
+      ],
+      "sha256": "3b9a7077cec49856de04f2d53f1dc4328a12465b25522c790e55c8d44b30be2c"
+    },
+    {
+      "version": "20261215160000",
+      "name": "document_operation_admission",
+      "executor": "supabase_admin",
+      "paths": [
+        "docs/production-readiness/proposals/document-operation-admission.sql"
+      ],
+      "sha256": "f92db0acab30c4e56ddc56a9fb6d479d0061e9f053d39e22a0b05a29fd4163eb"
+    },
+    {
+      "version": "20261215160100",
+      "name": "document_apply_admission",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-apply-admission.sql"
+      ],
+      "sha256": "e79a8d152da88eb6f6c85f5bffcb2b246a6f0af83b31a8cd2acf6a0b761dc0ff"
+    },
+    {
+      "version": "20261215160200",
+      "name": "document_upload_pause_fence",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-upload-pause-fence.sql"
+      ],
+      "sha256": "ff2514440ae8c1db042f7c38d341d1fe589fbe5274672a8dfaf3844f16827ec1"
+    },
+    {
+      "version": "20261215160300",
+      "name": "document_upload_interval",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-upload-interval.sql"
+      ],
+      "sha256": "9b7d66415058e341dcc1a06cfed64113cea64bbe18d6908f67597298687824ad"
+    },
+    {
+      "version": "20261215160400",
+      "name": "document_upload_retained_limits",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-upload-retained-limits.sql"
+      ],
+      "sha256": "d051f8bb35649d85d6512fb8f2352730583e3d9cdf89c6c9552b89b99501251a"
+    },
+    {
+      "version": "20261215160500",
+      "name": "document_summary_operation_handoff",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-summary-operation-handoff.sql"
+      ],
+      "sha256": "638a1a90bbd3aa7c1816a69a6b7e6dd357b7a63da1d1516bb38e0e8a66643ed5"
+    },
+    {
+      "version": "20261215160600",
+      "name": "document_capacity_ledger_foundation",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-capacity-ledger-foundation.sql"
+      ],
+      "sha256": "0892b4312a4845aae7e6ab5b9a68b1332b32ab36b7a44adc33b5b3087b89e021"
+    },
+    {
+      "version": "20261215160700",
+      "name": "document_summary_capacity_settlement",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-summary-capacity-settlement.sql"
+      ],
+      "sha256": "861d744fc1352e5305f8a4c34ac5c6997c6d422930f0b8ad0743a8605447667b"
+    },
+    {
+      "version": "20261215160800",
+      "name": "document_registration_capacity_settlement",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-registration-capacity-settlement.sql"
+      ],
+      "sha256": "194ba968ed3b4008c89d59c95cb92951032a7bbc7035a8d874f3c62941d3562f"
+    },
+    {
+      "version": "20261215160900",
+      "name": "document_rescan_source_claim",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-source-claim.sql"
+      ],
+      "sha256": "fad01efea48b9d10d2b6d01ae9cb92369c2001192eaa89065247a68ccf720406"
+    },
+    {
+      "version": "20261215161000",
+      "name": "document_rescan_pending_transition",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-pending-transition.sql"
+      ],
+      "sha256": "4b0e72d6efab8470cbd2952eb03292320827ce8418cc4235d17f776fe3c4d0d9"
+    },
+    {
+      "version": "20261215161100",
+      "name": "document_rescan_outcome_queue",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-outcome-queue.sql"
+      ],
+      "sha256": "02d44e5eb75159b2aaa722e367e9010834713108e9c38a6aab180cbd6f0891a6"
+    },
+    {
+      "version": "20261215161200",
+      "name": "document_rescan_capacity_settlement",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-capacity-settlement.sql"
+      ],
+      "sha256": "b86a3065a5cd7fd0a174398e27dfd727f8ed2bf3218234ca983e904c1c5e54d6"
+    },
+    {
+      "version": "20261215161300",
+      "name": "document_counted_summary_handoff",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-counted-summary-handoff.sql"
+      ],
+      "sha256": "e8cfaf76d29a293cfb592bce8e02c4c5994d11ffbd0867a9e90d6e3eae211a1c"
+    },
+    {
+      "version": "20261215161400",
+      "name": "document_automatic_summary_settlement",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-automatic-summary-settlement.sql"
+      ],
+      "sha256": "59979fc2c2f5c5fd42694f4f12b7dd20210aa97ed75d89006d66b7abeab0e931"
+    },
+    {
+      "version": "20261215161500",
+      "name": "document_rescan_service_boundary",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-service-boundary.sql"
+      ],
+      "sha256": "bf3f953f69c1878ee4999dc18f97d554281969a0ca61f71d223efc35b30de8ee"
+    },
+    {
+      "version": "20261215161600",
+      "name": "document_registration_capacity_admission",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-registration-capacity-admission.sql"
+      ],
+      "sha256": "71224aff2d490d4686f67c82d009d0c53e1d08e013f34fd3bdca142523df49da"
+    },
+    {
+      "version": "20261215161700",
+      "name": "document_registration_queue_transfer",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-registration-queue-transfer.sql"
+      ],
+      "sha256": "bb237c4ac1508857bbf3e76fe8f070f2ebda36918b7e2dbda8e4a75111f38dc6"
+    },
+    {
+      "version": "20261215161800",
+      "name": "document_registration_automatic_release",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-registration-automatic-release.sql"
+      ],
+      "sha256": "ade89b1e38cf985cc0de3b911e8a561a0b26ce4f2111d7ff616d6356f9fe64d0"
+    },
+    {
+      "version": "20261215161900",
+      "name": "document_rescan_automatic_release",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-rescan-automatic-release.sql"
+      ],
+      "sha256": "98050642564389e3bc2cea07999ff23464c9008e08e2f580194f00ee301f7a2d"
+    },
+    {
+      "version": "20261215162000",
+      "name": "document_apply_atomic",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-apply-source-capacity.sql",
+        "docs/production-readiness/proposals/document-apply-bound-save.sql",
+        "docs/production-readiness/proposals/document-apply-completion-receipt.sql",
+        "docs/production-readiness/proposals/document-apply-capacity-release.sql"
+      ],
+      "sha256": "76dd50e4b65d6f12e053ff3b758de71dda70e0255f2307bc0c6c1acdc974449f"
+    },
+    {
+      "version": "20261215162100",
+      "name": "document_capacity_selected_policy",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-capacity-selected-policy.sql"
+      ],
+      "sha256": "163e0e01f98a4dadfce64f1a09addd6b623aa0f15b5703723374cb9831cd3f21"
+    },
+    {
+      "version": "20261215162200",
+      "name": "document_operation_review",
+      "executor": "postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-operation-review.sql"
+      ],
+      "sha256": "7d4b5ee80ac137aeeb9f8114f9a2d8ca0ceb40cd20e575555ef722f2c16b4c16"
+    },
+    {
+      "version": "20261215162300",
+      "name": "document_apply_no_save_reconciliation",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-apply-no-save-reconciliation.sql"
+      ],
+      "sha256": "1147e4950eeeaf90a19713ba319b818cd2c179e786df0ba8ad3a90bbddf4bd07"
+    },
+    {
+      "version": "20261215162400",
+      "name": "document_private_operation_admission",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-private-operation-admission.sql"
+      ],
+      "sha256": "5e7861721abaa2022ded87715d3c1f4fc9929ab4e7bb9d8aff5526133ba7af88"
+    },
+    {
+      "version": "20261215162500",
+      "name": "document_summary_claim_write_fence",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-summary-claim-write-fence.sql"
+      ],
+      "sha256": "f14500b6706e63921703b4957c9b257883c664770f0ea4153e9ec11ef7105fe0"
+    },
+    {
+      "version": "20261215162600",
+      "name": "document_summary_queue_entry_fence",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-summary-queue-entry-fence.sql"
+      ],
+      "sha256": "52c55637dc94c51c3da305e613947830e2f4f83b8ae48825baa88764f6619247"
+    },
+    {
+      "version": "20261215162700",
+      "name": "document_text_review_save",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-text-review-save.sql"
+      ],
+      "sha256": "1e5721be2ed060549acb1dcdea983a76c20d35929645f9f2e7b6e32f300a5837"
+    },
+    {
+      "version": "20261215162800",
+      "name": "document_text_review_authority_lock",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-text-review-authority-lock.sql"
+      ],
+      "sha256": "10e495557d29e4729ee5741caa3c8a694fe4d73ffcffb8d46acd24fbcf0967d5"
+    },
+    {
+      "version": "20261215162900",
+      "name": "document_text_capacity_foundation",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-text-capacity-foundation.sql"
+      ],
+      "sha256": "d7ea4c4b5b80e63a1c8e83a474d6b429ab7a1536e70721af0efea2a41bb60974"
+    },
+    {
+      "version": "20261215163000",
+      "name": "document_text_bound_save_completion",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-text-bound-save-completion.sql"
+      ],
+      "sha256": "f0a019d92cc8c2058bac12f1cbc4cebe12842dbc75dead528c8e95875cf6b3c5"
+    },
+    {
+      "version": "20261215163100",
+      "name": "document_text_source_admission",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-text-source-admission.sql"
+      ],
+      "sha256": "3bcba9bf30b73734ad1e9c3d2cdf46e4e8b6d4953b918b5d7d9bda4fa976b5ba"
+    },
+    {
+      "version": "20261215163200",
+      "name": "document_extraction_source_write_fence",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-extraction-source-write-fence.sql"
+      ],
+      "sha256": "7e9205ac3353b1e0b8a21e6df69abd1b4966b5646a6fe40fd47d09f52c302069"
+    },
+    {
+      "version": "20261215163300",
+      "name": "document_extraction_completion_marker_fence",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-extraction-completion-marker-fence.sql"
+      ],
+      "sha256": "58877488d0cb42e35c3ae6a897fc89de915af700f53df0f1bacd5bc761b3c7b0"
+    },
+    {
+      "version": "20261215163400",
+      "name": "document_summary_authority_lock",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-summary-authority-lock.sql"
+      ],
+      "sha256": "42936e91ad6e9d721c839360e589011cbeebf97ad7557a09ad99ae8174265d97"
+    },
+    {
+      "version": "20261215163500",
+      "name": "document_producer_authority_lock",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-producer-authority-lock.sql"
+      ],
+      "sha256": "3974bb53390e88a5b0ab43451a9fab97715d58c6a6ee594952f35145c5ad6fb8"
+    },
+    {
+      "version": "20261215163600",
+      "name": "document_owner_review_boundary",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-owner-review-boundary.sql"
+      ],
+      "sha256": "70cdc3b80c1b5dbf7b92f06a4595ba910aae96be9bcc8821c8942d3b1305c160"
+    },
+    {
+      "version": "20261215163700",
+      "name": "document_owner_text_work_review",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/production-readiness/proposals/document-owner-text-work-review.sql"
+      ],
+      "sha256": "20b0529fac9b96fb6769173e9201288123304993288d8c02cb57f5ccc231f327"
+    },
+    {
+      "version": "20261215163800",
+      "name": "retire_admin_document_grants",
+      "executor": "admin_as_postgres",
+      "paths": [
+        "docs/database-proposals/document-admin-grant-retirement/retire-admin-document-grants.review.sql"
+      ],
+      "sha256": "2e6302818b3cb4af98b9fec9614f8538659d6ec9ab9c6c15b8df2faa7b4ff079"
+    },
+    {
+      "version": "20261215163900",
+      "name": "bind_document_permission_parent",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-permission-parent/bind-document-permission-parent.review.sql"
+      ],
+      "sha256": "ea25ac327c157169eb90b5a03d39dd3297f4051b2e71dfbf4712eb65c6e5bb21"
+    },
+    {
+      "version": "20261215164000",
+      "name": "restrict_original_file_grants",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-original-access/restrict-original-file-grants.review.sql"
+      ],
+      "sha256": "8ecdce7ae2eff1122281de91dc6a5e6be2a123998d4d86af51d8c46506fbe109"
+    },
+    {
+      "version": "20261215164100",
+      "name": "separate_reviewed_summary_access",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-summary-scope/separate-reviewed-summary-access.review.sql"
+      ],
+      "sha256": "2cfc905c944941420e2bdcdf540e6cfe7ab9fb21cfac6d545b4928369d589aad"
+    },
+    {
+      "version": "20261215164200",
+      "name": "retire_document_grants",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-grant-lifecycle/retire-document-grants.review.sql"
+      ],
+      "sha256": "48bde74faf84d99be3a2beb5c4f6e8dcb2c83a4349f1a5f7a20bb238795ce2fe"
+    },
+    {
+      "version": "20261215164300",
+      "name": "restrict_legacy_document_visibility",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-legacy-privacy/restrict-legacy-document-visibility.review.sql"
+      ],
+      "sha256": "523dfb4db8f475fa2e496ddad23be650591f23b27308f9b7d37fe53d1b7bba9a"
+    },
+    {
+      "version": "20261215164400",
+      "name": "atomic_rights_review",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/rights-status-consistency/atomic-rights-review.review.sql"
+      ],
+      "sha256": "4937ccb7464a01efdbcdc2144bf46a3119179e676a961de93a6f2e4dd89ebc53"
+    },
+    {
+      "version": "20261215164500",
+      "name": "guard_progress_access",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/progress-access-consistency/guard-progress-access.review.sql"
+      ],
+      "sha256": "330ebd618f9280b5d635c1d67d2883d424b1a1885183009e58ce6319e072b1bd"
+    },
+    {
+      "version": "20261215164600",
+      "name": "guard_student_voice",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/student-voice-consistency/guard-student-voice.review.sql"
+      ],
+      "sha256": "72bdeec65e2cb14092553b816d6500069880fbd332e39ce5fbcad3bf01ea1d8c"
+    },
+    {
+      "version": "20261215164700",
+      "name": "allow_current_action_values",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/action-item-value-compatibility/allow-current-action-values.review.sql"
+      ],
+      "sha256": "ed9e4cf80cf759c97535218031c0ec27bfc2752431de98d5c03aadd46e854e23"
+    },
+    {
+      "version": "20261215164800",
+      "name": "atomic_action_update",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/action-completion-atomicity/atomic-action-update.review.sql"
+      ],
+      "sha256": "84f3a0aa467731a37ef194ab3eb47e3dda19226a672001e7cbd5d0c4097822bc"
+    },
+    {
+      "version": "20261215164900",
+      "name": "atomic_planning_delete",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/planning-record-delete/atomic-planning-delete.review.sql"
+      ],
+      "sha256": "1deca22478a819ae10a5d1da73f547262d40e0308a636dd971632f3dc0a0c141"
+    },
+    {
+      "version": "20261215165000",
+      "name": "atomic_planning_write",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/planning-record-write/atomic-planning-write.review.sql"
+      ],
+      "sha256": "c3dec341fbf59d3ce6e3526ef7f476849ea7f44762c248371ae8bafbbc89d2a7"
+    },
+    {
+      "version": "20261215165100",
+      "name": "create_student",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/student-creation-atomicity/create-student.review.sql"
+      ],
+      "sha256": "b19004bfa832121e318af16d37261c692a1a53178775c021841c168cb7190c9f"
+    },
+    {
+      "version": "20261215165200",
+      "name": "complete_meeting",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/meeting-completion-atomicity/complete-meeting.review.sql"
+      ],
+      "sha256": "4136b892329ae2afd79ace4b59937ea3f6d0b0b0217420bbfd4e0f9f3825f71a"
+    },
+    {
+      "version": "20261215165300",
+      "name": "student_lifecycle",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/student-lifecycle-recovery/student-lifecycle.review.sql"
+      ],
+      "sha256": "09774a579fa26b49ba688e3bca5df82fe656fdf8dbc7607e39449c2100af8436"
+    },
+    {
+      "version": "20261215165400",
+      "name": "resolve_and_cleanup",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/student-request-resolution/resolve-and-cleanup.review.sql"
+      ],
+      "sha256": "4b267abb3e3313bf1d5706d17c8010ab1dd9849fdf5d6a69d0e23b373376ef26"
+    },
+    {
+      "version": "20261215165500",
+      "name": "restrict_private_history",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/private-notes-history/restrict-private-history.review.sql"
+      ],
+      "sha256": "6374b15a8dfbef8c06f528a117b851c984bef2bf70c84023fe13ab3ce9f45ff6"
+    },
+    {
+      "version": "20261215165600",
+      "name": "atomic_membership_sharing",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/membership-sharing/atomic-membership-sharing.review.sql"
+      ],
+      "sha256": "92bcf46525c8904e28b3f5f1a330b6abb6ab25da0b9d3b297cb9e429de20474a"
+    },
+    {
+      "version": "20261215165700",
+      "name": "atomic_bridgeforward",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/bridgeforward-writes/atomic-bridgeforward.review.sql"
+      ],
+      "sha256": "ddc3e8edd03b628023f8077a09a1b0a6874e24c62e14c948bbc6d4ab94b3fd2c"
+    },
+    {
+      "version": "20261215165800",
+      "name": "close_student_lifecycle",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/student-lifecycle-boundary/close-student-lifecycle.review.sql"
+      ],
+      "sha256": "dc2fda3918b0ea5e0be6400a9ae89ce26de9eca8c558e102e2b6122020c261f9"
+    },
+    {
+      "version": "20261215165900",
+      "name": "reconcile_planning_creation",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/planning-creation-recovery/reconcile-planning-creation.review.sql"
+      ],
+      "sha256": "b7555d2a31c6f6a2d71abb71c2b4163ae7a0f00b2ed9272edb0ac43c5505664a"
+    },
+    {
+      "version": "20261215170000",
+      "name": "atomic_meeting_saves",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/meeting-save-boundary/atomic-meeting-saves.review.sql"
+      ],
+      "sha256": "843e3702c1cc012c74310828fd7ef7dd8adee20f3f150358e3cd3837681f3410"
+    },
+    {
+      "version": "20261215170100",
+      "name": "template_saves",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/meeting-template-boundary/template-saves.review.sql"
+      ],
+      "sha256": "7802bd2aaa499f8db2bd5130e4d07e69d11be12fb5a9195fe465c2ad49ee7525"
+    },
+    {
+      "version": "20261215170200",
+      "name": "channel_records",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/channel-record-boundary/channel-records.review.sql"
+      ],
+      "sha256": "164a43d13f34afa7ba74b4a1567fb524bafaaa3471c6d07730bd050a3149c7dd"
+    },
+    {
+      "version": "20261215170300",
+      "name": "atomic_goal_batch",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/extracted-goal-batch/atomic-goal-batch.review.sql"
+      ],
+      "sha256": "17db0fce2077fb792e44d6007c882c5685477081220aac587e31b22c494d6c5e"
+    },
+    {
+      "version": "20261215170400",
+      "name": "recommendation_saves",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/recommendation-save-boundary/recommendation-saves.review.sql"
+      ],
+      "sha256": "17563fe6d0c103d4c8dc05b366b19f05df01317cd343067b1308851aa4f98516"
+    },
+    {
+      "version": "20261215170500",
+      "name": "calendar_controls",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/calendar-controls/calendar-controls.review.sql"
+      ],
+      "sha256": "6026c02525cf9d63d3ec2e3844bbc35da81af0cbea5a0e98255ee6d0cad869ff"
+    },
+    {
+      "version": "20261215170600",
+      "name": "planning_document_boundary",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/planning-document-boundary/planning-document-boundary.review.sql"
+      ],
+      "sha256": "b3448d38e8289e0a2535b10276996a0cc0030227ae131792df0173547d5d7096"
+    },
+    {
+      "version": "20261215170700",
+      "name": "restrict_document_writers",
+      "executor": "postgres",
+      "paths": [
+        "docs/database-proposals/document-writer-privileges/restrict-document-writers.review.sql"
+      ],
+      "sha256": "5ccbb21c80489ceb7df7bec1e445d3cef2fdf24da3a0416f46a5aaf1f8859e97"
+    }
+  ]
+}

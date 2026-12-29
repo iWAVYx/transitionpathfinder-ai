@@ -1,0 +1,31 @@
+name: PR211 retained upload privacy check
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths: ["tests/database/r5-reference/retained-read.mjs"]
+permissions:
+  contents: read
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'iWAVYx/transitionpathfinder-ai' && github.event.head_commit.message == 'Inspect the retained fictional staging upload without processing it' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22.16.0"
+      - name: Verify offline responses before loading staging sign-ins
+        run: node --test tests/database/r5-reference/retained-read.test.mjs
+      - name: Check seven roles and compare one fictional sample in memory
+        env:
+          QA_PASSWORD: ${{ secrets.STAGING_E2E_PASSWORD }}
+          PUBLIC_KEY: ${{ secrets.STAGING_SUPABASE_PUBLISHABLE_KEY }}
+          BACKEND: ${{ secrets.STAGING_SUPABASE_URL }}
+        run: node tests/database/r5-reference/retained-read.mjs

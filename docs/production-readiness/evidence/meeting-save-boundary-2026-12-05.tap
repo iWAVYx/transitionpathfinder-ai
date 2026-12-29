@@ -1,0 +1,562 @@
+TAP version 13
+# Subtest: parent: create requires explicit editing authority
+ok 1 - parent: create requires explicit editing authority
+  ---
+  duration_ms: 41.657525
+  type: 'test'
+  ...
+# Subtest: parent: fields requires explicit editing authority
+ok 2 - parent: fields requires explicit editing authority
+  ---
+  duration_ms: 20.535722
+  type: 'test'
+  ...
+# Subtest: parent: agenda_add requires explicit editing authority
+ok 3 - parent: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 25.202241
+  type: 'test'
+  ...
+# Subtest: parent: agenda_edit requires explicit editing authority
+ok 4 - parent: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 20.363592
+  type: 'test'
+  ...
+# Subtest: parent: agenda_delete requires explicit editing authority
+ok 5 - parent: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.705392
+  type: 'test'
+  ...
+# Subtest: parent: question_add requires explicit editing authority
+ok 6 - parent: question_add requires explicit editing authority
+  ---
+  duration_ms: 22.45056
+  type: 'test'
+  ...
+# Subtest: parent: action_add requires explicit editing authority
+ok 7 - parent: action_add requires explicit editing authority
+  ---
+  duration_ms: 27.957223
+  type: 'test'
+  ...
+# Subtest: parent: action_status requires explicit editing authority
+ok 8 - parent: action_status requires explicit editing authority
+  ---
+  duration_ms: 29.770646
+  type: 'test'
+  ...
+# Subtest: case_manager: create requires explicit editing authority
+ok 9 - case_manager: create requires explicit editing authority
+  ---
+  duration_ms: 56.716749
+  type: 'test'
+  ...
+# Subtest: case_manager: fields requires explicit editing authority
+ok 10 - case_manager: fields requires explicit editing authority
+  ---
+  duration_ms: 37.162849
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_add requires explicit editing authority
+ok 11 - case_manager: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 29.957808
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_edit requires explicit editing authority
+ok 12 - case_manager: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 28.802609
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_delete requires explicit editing authority
+ok 13 - case_manager: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 136.121301
+  type: 'test'
+  ...
+# Subtest: case_manager: question_add requires explicit editing authority
+ok 14 - case_manager: question_add requires explicit editing authority
+  ---
+  duration_ms: 85.31854
+  type: 'test'
+  ...
+# Subtest: case_manager: action_add requires explicit editing authority
+ok 15 - case_manager: action_add requires explicit editing authority
+  ---
+  duration_ms: 21.335129
+  type: 'test'
+  ...
+# Subtest: case_manager: action_status requires explicit editing authority
+ok 16 - case_manager: action_status requires explicit editing authority
+  ---
+  duration_ms: 74.585944
+  type: 'test'
+  ...
+# Subtest: student: create requires explicit editing authority
+ok 17 - student: create requires explicit editing authority
+  ---
+  duration_ms: 105.942872
+  type: 'test'
+  ...
+# Subtest: student: fields requires explicit editing authority
+ok 18 - student: fields requires explicit editing authority
+  ---
+  duration_ms: 19.738998
+  type: 'test'
+  ...
+# Subtest: student: agenda_add requires explicit editing authority
+ok 19 - student: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 20.090928
+  type: 'test'
+  ...
+# Subtest: student: agenda_edit requires explicit editing authority
+ok 20 - student: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 21.0384
+  type: 'test'
+  ...
+# Subtest: student: agenda_delete requires explicit editing authority
+ok 21 - student: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.014965
+  type: 'test'
+  ...
+# Subtest: student: question_add requires explicit editing authority
+ok 22 - student: question_add requires explicit editing authority
+  ---
+  duration_ms: 18.941678
+  type: 'test'
+  ...
+# Subtest: student: action_add requires explicit editing authority
+ok 23 - student: action_add requires explicit editing authority
+  ---
+  duration_ms: 19.158689
+  type: 'test'
+  ...
+# Subtest: student: action_status requires explicit editing authority
+ok 24 - student: action_status requires explicit editing authority
+  ---
+  duration_ms: 50.176415
+  type: 'test'
+  ...
+# Subtest: school_admin: create requires explicit editing authority
+ok 25 - school_admin: create requires explicit editing authority
+  ---
+  duration_ms: 20.802701
+  type: 'test'
+  ...
+# Subtest: school_admin: fields requires explicit editing authority
+ok 26 - school_admin: fields requires explicit editing authority
+  ---
+  duration_ms: 108.060365
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_add requires explicit editing authority
+ok 27 - school_admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 21.814929
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_edit requires explicit editing authority
+ok 28 - school_admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 20.183555
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_delete requires explicit editing authority
+ok 29 - school_admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.341519
+  type: 'test'
+  ...
+# Subtest: school_admin: question_add requires explicit editing authority
+ok 30 - school_admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 20.442028
+  type: 'test'
+  ...
+# Subtest: school_admin: action_add requires explicit editing authority
+ok 31 - school_admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 19.579225
+  type: 'test'
+  ...
+# Subtest: school_admin: action_status requires explicit editing authority
+ok 32 - school_admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 21.568115
+  type: 'test'
+  ...
+# Subtest: district_admin: create requires explicit editing authority
+ok 33 - district_admin: create requires explicit editing authority
+  ---
+  duration_ms: 21.890516
+  type: 'test'
+  ...
+# Subtest: district_admin: fields requires explicit editing authority
+ok 34 - district_admin: fields requires explicit editing authority
+  ---
+  duration_ms: 21.245693
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_add requires explicit editing authority
+ok 35 - district_admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 22.039271
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_edit requires explicit editing authority
+ok 36 - district_admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 21.393601
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_delete requires explicit editing authority
+ok 37 - district_admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 46.855391
+  type: 'test'
+  ...
+# Subtest: district_admin: question_add requires explicit editing authority
+ok 38 - district_admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 20.415849
+  type: 'test'
+  ...
+# Subtest: district_admin: action_add requires explicit editing authority
+ok 39 - district_admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 19.156165
+  type: 'test'
+  ...
+# Subtest: district_admin: action_status requires explicit editing authority
+ok 40 - district_admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 19.991737
+  type: 'test'
+  ...
+# Subtest: admin: create requires explicit editing authority
+ok 41 - admin: create requires explicit editing authority
+  ---
+  duration_ms: 19.701482
+  type: 'test'
+  ...
+# Subtest: admin: fields requires explicit editing authority
+ok 42 - admin: fields requires explicit editing authority
+  ---
+  duration_ms: 36.901138
+  type: 'test'
+  ...
+# Subtest: admin: agenda_add requires explicit editing authority
+ok 43 - admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 18.960405
+  type: 'test'
+  ...
+# Subtest: admin: agenda_edit requires explicit editing authority
+ok 44 - admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 19.434507
+  type: 'test'
+  ...
+# Subtest: admin: agenda_delete requires explicit editing authority
+ok 45 - admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.812405
+  type: 'test'
+  ...
+# Subtest: admin: question_add requires explicit editing authority
+ok 46 - admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 20.782321
+  type: 'test'
+  ...
+# Subtest: admin: action_add requires explicit editing authority
+ok 47 - admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 29.109583
+  type: 'test'
+  ...
+# Subtest: admin: action_status requires explicit editing authority
+ok 48 - admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 26.33649
+  type: 'test'
+  ...
+# Subtest: partner: create requires explicit editing authority
+ok 49 - partner: create requires explicit editing authority
+  ---
+  duration_ms: 18.066403
+  type: 'test'
+  ...
+# Subtest: partner: fields requires explicit editing authority
+ok 50 - partner: fields requires explicit editing authority
+  ---
+  duration_ms: 17.964461
+  type: 'test'
+  ...
+# Subtest: partner: agenda_add requires explicit editing authority
+ok 51 - partner: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 17.36853
+  type: 'test'
+  ...
+# Subtest: partner: agenda_edit requires explicit editing authority
+ok 52 - partner: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 18.370792
+  type: 'test'
+  ...
+# Subtest: partner: agenda_delete requires explicit editing authority
+ok 53 - partner: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 18.519543
+  type: 'test'
+  ...
+# Subtest: partner: question_add requires explicit editing authority
+ok 54 - partner: question_add requires explicit editing authority
+  ---
+  duration_ms: 18.448829
+  type: 'test'
+  ...
+# Subtest: partner: action_add requires explicit editing authority
+ok 55 - partner: action_add requires explicit editing authority
+  ---
+  duration_ms: 18.363412
+  type: 'test'
+  ...
+# Subtest: partner: action_status requires explicit editing authority
+ok 56 - partner: action_status requires explicit editing authority
+  ---
+  duration_ms: 17.765797
+  type: 'test'
+  ...
+# Subtest: create: access removal denies admin writes
+ok 57 - create: access removal denies admin writes
+  ---
+  duration_ms: 32.49984
+  type: 'test'
+  ...
+# Subtest: fields: access removal denies admin writes
+ok 58 - fields: access removal denies admin writes
+  ---
+  duration_ms: 24.493632
+  type: 'test'
+  ...
+# Subtest: agenda_add: access removal denies admin writes
+ok 59 - agenda_add: access removal denies admin writes
+  ---
+  duration_ms: 24.129334
+  type: 'test'
+  ...
+# Subtest: agenda_edit: access removal denies admin writes
+ok 60 - agenda_edit: access removal denies admin writes
+  ---
+  duration_ms: 24.051479
+  type: 'test'
+  ...
+# Subtest: agenda_delete: access removal denies admin writes
+ok 61 - agenda_delete: access removal denies admin writes
+  ---
+  duration_ms: 29.366924
+  type: 'test'
+  ...
+# Subtest: question_add: access removal denies admin writes
+ok 62 - question_add: access removal denies admin writes
+  ---
+  duration_ms: 23.569095
+  type: 'test'
+  ...
+# Subtest: action_add: access removal denies admin writes
+ok 63 - action_add: access removal denies admin writes
+  ---
+  duration_ms: 28.704244
+  type: 'test'
+  ...
+# Subtest: action_status: access removal denies admin writes
+ok 64 - action_status: access removal denies admin writes
+  ---
+  duration_ms: 24.343751
+  type: 'test'
+  ...
+# Subtest: fields: stale parent version is rejected
+ok 65 - fields: stale parent version is rejected
+  ---
+  duration_ms: 19.858435
+  type: 'test'
+  ...
+# Subtest: agenda_add: stale parent version is rejected
+ok 66 - agenda_add: stale parent version is rejected
+  ---
+  duration_ms: 21.409559
+  type: 'test'
+  ...
+# Subtest: agenda_edit: stale parent version is rejected
+ok 67 - agenda_edit: stale parent version is rejected
+  ---
+  duration_ms: 21.297213
+  type: 'test'
+  ...
+# Subtest: agenda_delete: stale parent version is rejected
+ok 68 - agenda_delete: stale parent version is rejected
+  ---
+  duration_ms: 21.789272
+  type: 'test'
+  ...
+# Subtest: question_add: stale parent version is rejected
+ok 69 - question_add: stale parent version is rejected
+  ---
+  duration_ms: 20.352255
+  type: 'test'
+  ...
+# Subtest: action_add: stale parent version is rejected
+ok 70 - action_add: stale parent version is rejected
+  ---
+  duration_ms: 20.184275
+  type: 'test'
+  ...
+# Subtest: action_status: stale parent version is rejected
+ok 71 - action_status: stale parent version is rejected
+  ---
+  duration_ms: 21.027965
+  type: 'test'
+  ...
+# Subtest: agenda_edit: other meeting child is denied
+ok 72 - agenda_edit: other meeting child is denied
+  ---
+  duration_ms: 21.972513
+  type: 'test'
+  ...
+# Subtest: agenda_delete: other meeting child is denied
+ok 73 - agenda_delete: other meeting child is denied
+  ---
+  duration_ms: 51.871443
+  type: 'test'
+  ...
+# Subtest: action_status: other meeting child is denied
+ok 74 - action_status: other meeting child is denied
+  ---
+  duration_ms: 22.843661
+  type: 'test'
+  ...
+# Subtest: agenda_add: completed meeting is immutable
+ok 75 - agenda_add: completed meeting is immutable
+  ---
+  duration_ms: 19.947276
+  type: 'test'
+  ...
+# Subtest: agenda_edit: completed meeting is immutable
+ok 76 - agenda_edit: completed meeting is immutable
+  ---
+  duration_ms: 18.465858
+  type: 'test'
+  ...
+# Subtest: agenda_delete: completed meeting is immutable
+ok 77 - agenda_delete: completed meeting is immutable
+  ---
+  duration_ms: 18.436576
+  type: 'test'
+  ...
+# Subtest: question_add: completed meeting is immutable
+ok 78 - question_add: completed meeting is immutable
+  ---
+  duration_ms: 18.647893
+  type: 'test'
+  ...
+# Subtest: action_add: completed meeting is immutable
+ok 79 - action_add: completed meeting is immutable
+  ---
+  duration_ms: 20.813402
+  type: 'test'
+  ...
+# Subtest: action_status: completed meeting is immutable
+ok 80 - action_status: completed meeting is immutable
+  ---
+  duration_ms: 19.124914
+  type: 'test'
+  ...
+# Subtest: creation receipt resolves without another meeting, agenda or activity
+ok 81 - creation receipt resolves without another meeting, agenda or activity
+  ---
+  duration_ms: 31.053901
+  type: 'test'
+  ...
+# Subtest: cancelled creation refuses delayed raw and RPC inserts
+ok 82 - cancelled creation refuses delayed raw and RPC inserts
+  ---
+  duration_ms: 19.491732
+  type: 'test'
+  ...
+# Subtest: creation recovery waits for COMMIT
+ok 83 - creation recovery waits for COMMIT
+  ---
+  duration_ms: 55.245166
+  type: 'test'
+  ...
+# Subtest: creation recovery waits for ROLLBACK
+ok 84 - creation recovery waits for ROLLBACK
+  ---
+  duration_ms: 56.711715
+  type: 'test'
+  ...
+# Subtest: fields: authority is held until transaction ends
+ok 85 - fields: authority is held until transaction ends
+  ---
+  duration_ms: 58.273375
+  type: 'test'
+  ...
+# Subtest: agenda_add: authority is held until transaction ends
+ok 86 - agenda_add: authority is held until transaction ends
+  ---
+  duration_ms: 59.674666
+  type: 'test'
+  ...
+# Subtest: question_add: authority is held until transaction ends
+ok 87 - question_add: authority is held until transaction ends
+  ---
+  duration_ms: 69.455757
+  type: 'test'
+  ...
+# Subtest: action_status: authority is held until transaction ends
+ok 88 - action_status: authority is held until transaction ends
+  ---
+  duration_ms: 61.599688
+  type: 'test'
+  ...
+# Subtest: completion waits for follow-up save and rejects old loaded revision
+ok 89 - completion waits for follow-up save and rejects old loaded revision
+  ---
+  duration_ms: 64.580778
+  type: 'test'
+  ...
+# Subtest: creation rolls back meeting, agenda, activity and receipt when meeting_agenda_items fails
+ok 90 - creation rolls back meeting, agenda, activity and receipt when meeting_agenda_items fails
+  ---
+  duration_ms: 22.686134
+  type: 'test'
+  ...
+# Subtest: creation rolls back meeting, agenda, activity and receipt when feed_events fails
+ok 91 - creation rolls back meeting, agenda, activity and receipt when feed_events fails
+  ---
+  duration_ms: 23.049476
+  type: 'test'
+  ...
+# Subtest: suppressed agenda save cannot produce a parent revision or false success
+ok 92 - suppressed agenda save cannot produce a parent revision or false success
+  ---
+  duration_ms: 21.807369
+  type: 'test'
+  ...
+1..92
+# tests 92
+# suites 0
+# pass 92
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2916.971789

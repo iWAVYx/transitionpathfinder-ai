@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { SiteShell } from "@/components/site/SiteShell";
 import { FaqSection } from "@/components/site/FaqSection";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
@@ -16,7 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { getProgramEligibility } from "@/lib/bridgeforward.functions";
+import { useProgramEligibility } from "@/hooks/use-program-eligibility";
 import { HeroCTAs } from "@/components/site/HeroCTAs";
 import { CardGrid } from "@/components/layout/CardGrid";
 import {
@@ -110,26 +108,8 @@ const BRIDGE_FAQ = [
 
 function BridgeForwardPublicPage() {
   const { user } = useAuth();
-  const fetchElig = useServerFn(getProgramEligibility);
-  const [eligible, setEligible] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    if (!user) {
-      setEligible(null);
-      return;
-    }
-    let cancelled = false;
-    fetchElig()
-      .then((r: { hasMiddleSchoolStudent: boolean; isPartner: boolean }) => {
-        if (!cancelled) setEligible(Boolean(r.hasMiddleSchoolStudent));
-      })
-      .catch(() => {
-        if (!cancelled) setEligible(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user, fetchElig]);
+  const {eligibility,error:eligibilityError,retry}=useProgramEligibility();
+  const eligible=eligibility?.hasMiddleSchoolStudent??null;
 
   return (
     <SiteShell>
@@ -163,7 +143,7 @@ function BridgeForwardPublicPage() {
 
             <HeroCTAs className="mt-6">
               {user ? (
-                eligible === null ? (
+                eligibilityError ? (<Button size="lg" variant="outline" onClick={retry}>Try Checking Program Access Again</Button>) : eligible === null ? (
                   <Button size="lg" disabled>
                     Checking access…
                   </Button>

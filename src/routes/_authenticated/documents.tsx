@@ -1,8 +1,10 @@
+import { useDocumentIntake } from "@/hooks/use-document-intake";
+import { useAuth } from "@/hooks/use-auth";
 import { RoutePageOutlet } from "@/components/RoutePageOutlet";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { RoleGuard } from "@/components/RoleGuard";
 import { ensureRoleAccess } from "@/lib/route-role-guard";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   FileText,
@@ -25,7 +27,6 @@ import { toast } from "sonner";
 import { MissingDocumentsChecklist } from "@/components/documents/MissingDocumentsChecklist";
 import { DocumentReadinessMeter } from "@/components/documents/DocumentReadinessMeter";
 import { buildLiveDocumentReadiness } from "@/lib/document-readiness";
-import { VisibilityBadge, PermissionLabel } from "@/components/permissions/VisibilityBadge";
 import {
   listAllDocuments,
   type CrossDocumentRow,
@@ -34,7 +35,6 @@ import {
 import { rescanDocument } from "@/lib/documents.functions";
 import {
   PROTECTED_FILE_UPLOADS_ENABLED,
-  PROTECTED_FILE_UPLOADS_MESSAGE,
 } from "@/lib/protected-file-uploads";
 
 
@@ -59,68 +59,91 @@ const STATUS_META: Record<
     label: "Uploaded",
     tone: "bg-muted text-muted-foreground",
     icon: UploadCloud,
-    description: "File saved. No AI draft yet — open the student to run extraction.",
+    description: "These files are saved. No draft is available for review yet.",
   },
   ai_extracted: {
     label: "AI Drafted",
     tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300",
     icon: Sparkles,
-    description: "AI produced a draft. A human still needs to triage each section.",
+    description: "These drafts need someone to check each section.",
   },
   in_review: {
     label: "In Review",
     tone: "bg-blue-100 text-blue-900 dark:bg-blue-500/15 dark:text-blue-300",
     icon: Eye,
-    description: "Reviewer has started accepting / editing sections.",
+    description: "Someone has started reviewing these documents.",
   },
   linked: {
     label: "Linked",
     tone: "bg-primary/10 text-primary",
     icon: CheckCircle2,
-    description: "Accepted fields have been saved to the student profile.",
+    description: "These files have a saved summary or reviewed information linked to a student.",
   },
 };
 
 function DocumentsHubPage() {
   const fetchAll = useServerFn(listAllDocuments);
   const rescan = useServerFn(rescanDocument);
-  const [rows, setRows] = useState<CrossDocumentRow[] | null>(null);
+  const { user, loading: authLoading } = useAuth();
+  const scopeKey = !authLoading && user?.id ? user.id : null;
+  const intakeOpen = useDocumentIntake(PROTECTED_FILE_UPLOADS_ENABLED ? scopeKey : null);
+  type Scope = { key: string | null; serial: number };
+  const scope = useRef<Scope>({ key: scopeKey, serial: 0 });
+  if (scope.current.key !== scopeKey) scope.current = { key: scopeKey, serial: 0 };
+  const current = (request: Scope) => request.key !== null && scope.current === request;
+  useEffect(() => () => { scope.current = { ...scope.current }; }, []);
+  const [loadedScope, setLoadedScope] = useState<Scope | null>(null);
+  const [failedScope, setFailedScope] = useState<Scope | null>(null);
+  const [storedRows, setRows] = useState<CrossDocumentRow[] | null>(null);
+  const rows = loadedScope && current(loadedScope) ? storedRows : null;
   const [filter, setFilter] = useState<FilterKey>("all");
   const [q, setQ] = useState("");
   const [rescanning, setRescanning] = useState<Record<string, boolean>>({});
 
   const reload = () => {
+    const request = scope.current;
+    if (!request.key) return;
+    const serial = ++request.serial;
+    setFailedScope(null);
     fetchAll()
-      .then((r) => setRows(r.documents))
-      .catch(() => setRows([]));
+      .then((r) => { if (current(request) && request.serial === serial) { setRows(r.documents); setLoadedScope(request); } })
+      .catch(() => {
+        if (current(request) && request.serial === serial) {
+          setRows(null);
+          setLoadedScope(null);
+          setFailedScope(request);
+        }
+      });
   };
 
   useEffect(() => {
+    setRows(null); setLoadedScope(null); setRescanning({}); setFilter("all"); setQ("");
     reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fetchAll]);
+  }, [fetchAll, scopeKey]);
 
   const handleRescan = async (id: string) => {
+    const request = scope.current;
+    if (!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen || rescanning[id] || !current(request) || loadedScope !== request || !rows?.some(row => row.id === id && row.scan_status === "failed")) return;
     setRescanning((s) => ({ ...s, [id]: true }));
     try {
-      const res = await rescan({ data: { id } });
+      const res = await rescan({ data: { id, expected_viewer_id: request.key! } });
+      if (!current(request)) return;
       if (res.ok) {
-        toast.success("Scan clean — sending to AI for review.");
+        toast.success("Scan clean — summary review queued.");
       } else {
-        toast.error(
-          res.code === "infected"
-            ? "Threat detected. File removed from storage."
-            : `Rescan still ${res.code}. File remains quarantined.`,
-        );
+        toast.error(res.code === "infected"
+          ? "Threat detected. The file is quarantined; removal has not been confirmed."
+          : "The scan could not clear this file. It remains quarantined.");
       }
       reload();
     } catch (err) {
+      if (!current(request)) return;
       toast.error(err instanceof Error ? err.message : "Could not rescan document.");
+      reload();
     } finally {
-      setRescanning((s) => {
-        const next = { ...s };
-        delete next[id];
-        return next;
+      if (current(request)) setRescanning((s) => {
+        const next = { ...s }; delete next[id]; return next;
       });
     }
   };
@@ -151,6 +174,18 @@ function DocumentsHubPage() {
 
   const readinessItems = useMemo(() => buildLiveDocumentReadiness(rows ?? []), [rows]);
 
+  if (failedScope && current(failedScope)) {
+    return (
+      <SiteShell>
+        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+          <h1 className="font-display text-3xl">Your Documents</h1>
+          <p role="alert" className="my-4">We couldn’t load your documents. Try again to see your files.</p>
+          <Button type="button" onClick={reload}>Try again</Button>
+        </section>
+      </SiteShell>
+    );
+  }
+
   return (
     <SiteShell>
       <div className="demo-shell">
@@ -175,7 +210,7 @@ function DocumentsHubPage() {
           </p>
         </header>
 
-        {!PROTECTED_FILE_UPLOADS_ENABLED && (
+        {(!PROTECTED_FILE_UPLOADS_ENABLED || !intakeOpen) && (
           <div
             role="status"
             className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/60 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100"
@@ -183,7 +218,7 @@ function DocumentsHubPage() {
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
             <p>
               <strong>New document uploads are temporarily paused.</strong>{" "}
-              {PROTECTED_FILE_UPLOADS_MESSAGE} Documents already here remain available according to
+              You can’t retry a failed scan while uploads are paused. Documents already here remain available according to
               their existing permissions.
             </p>
           </div>
@@ -221,7 +256,13 @@ function DocumentsHubPage() {
           </p>
         )}
 
-        <MissingDocumentsChecklist rows={rows} className="mt-6" />
+        {rows && (
+          <MissingDocumentsChecklist
+            rows={rows}
+            className="mt-6"
+            ctaLabel={PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen ? "Upload from a student" : "View students"}
+          />
+        )}
 
         <div className="mt-6 flex items-center gap-3">
           <div className="relative flex-1">
@@ -229,6 +270,7 @@ function DocumentsHubPage() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              aria-label="Search by title or student"
               placeholder="Search by title or student…"
               className="pl-9"
             />
@@ -238,8 +280,15 @@ function DocumentsHubPage() {
         <div className="mt-5 rounded-2xl border bg-card shadow-soft">
           {rows === null ? (
             <p className="p-8 text-center text-sm text-muted-foreground">Loading documents…</p>
+          ) : rows.length > 0 && filtered.length === 0 ? (
+            <div className="p-6 text-center">
+              <p role="status">No documents match your filters.</p>
+              <Button variant="outline" className="mt-3" onClick={() => { setQ(""); setFilter("all"); }}>
+                Show all documents
+              </Button>
+            </div>
           ) : filtered.length === 0 ? (
-            <EmptyState />
+            <EmptyState intakeOpen={intakeOpen} />
           ) : (
             <ul className="divide-y">
               {filtered.map((d) => (
@@ -259,15 +308,19 @@ function DocumentsHubPage() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <VisibilityBadge visibility="team" />
-                    <PermissionLabel can={["view", "comment"]} />
+                    <span
+                      className="rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground"
+                      title="Document access follows your current student access and explicit document sharing."
+                    >
+                      Access Controlled
+                    </span>
                     <StatusBadge status={d.review_status} />
                     <ScanStatusBadge scan={d.scan_status} />
-                    {(d.scan_status === "failed" || d.scan_status === "pending") && (
+                    {PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen && d.scan_status === "failed" && (
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={!!rescanning[d.id] || d.scan_status === "pending"}
+                        disabled={!!rescanning[d.id]}
                         onClick={() => handleRescan(d.id)}
                       >
                         <RefreshCw
@@ -276,9 +329,9 @@ function DocumentsHubPage() {
                         {rescanning[d.id] ? "Rescanning…" : "Retry scan"}
                       </Button>
                     )}
-                    {d.scan_status === "deleted" ? (
+                    {d.scan_status === "deleted" || d.scan_status === "infected" ? (
                       <span className="text-xs text-muted-foreground">
-                        File removed — upload again to retry.
+                        This file is blocked for your safety.
                       </span>
                     ) : d.review_status === "uploaded" || d.review_status === "linked" ? (
                       <Button asChild size="sm" variant="outline">
@@ -329,6 +382,7 @@ function StatChip({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`flex items-center justify-between rounded-2xl border p-4 text-left shadow-soft transition-colors ${
         active ? "border-primary bg-primary/5" : "border-border bg-card hover:bg-muted/40"
@@ -365,13 +419,14 @@ function ScanStatusBadge({ scan }: { scan: string | null }) {
       label: "Scan failed",
       tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300",
     },
+    infected: { label: "Threat detected", tone: "bg-destructive/10 text-destructive" },
     deleted: {
-      label: "Infected — removed",
+      label: "Blocked",
       tone: "bg-destructive/10 text-destructive",
     },
   };
   const m = meta[scan] ?? {
-    label: `Scan ${scan}`,
+    label: "Review needed",
     tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300",
   };
   return (
@@ -385,16 +440,16 @@ function ScanStatusBadge({ scan }: { scan: string | null }) {
 
 
 
-function EmptyState() {
+function EmptyState({ intakeOpen }: { intakeOpen: boolean }) {
   return (
     <div className="p-6">
       <IllustratedEmptyState
         kind="documents"
         title="No Documents Yet"
         description={
-          PROTECTED_FILE_UPLOADS_ENABLED
-            ? "Start by opening a student and uploading their current IEP or transition assessment. We'll keep everything private and only visible to the people you invite."
-            : "New uploads are temporarily paused while private security scanning is finalized. You can continue pathway planning without attaching a document."
+          PROTECTED_FILE_UPLOADS_ENABLED && intakeOpen
+            ? "Open a student’s profile to see which files you can add. Access depends on your permissions."
+            : "You can continue pathway planning without attaching a document."
         }
         action={
           <Button asChild>

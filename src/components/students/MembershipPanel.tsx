@@ -1,6 +1,9 @@
+import {beginP3,pendingP3,confirmP3} from "@/lib/membership-sharing-pending";
+import {membershipSnapshot} from "@/lib/membership-sharing-intent";
+import {useAuth} from "@/hooks/use-auth";
 import { RemoveMemberDialog } from "./RemoveMemberDialog";
 import type { ChatHistoryAccess } from "@/lib/chat-history-access";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Users, GraduationCap, ShieldCheck, Mail, Pencil, Trash2, Check, X } from "lucide-react";
@@ -40,6 +43,19 @@ function titleCase(s: string) {
 }
 
 export function MembershipPanel({ studentId }: { studentId: string }) {
+  const {user,loading}=useAuth();
+  if(loading||!user?.id)return null;
+  return <MembershipSession key={`${user.id}:${studentId}`} studentId={studentId} actor={user.id}/>;
+}
+function MembershipSession({studentId,actor}:{studentId:string;actor:string}) {
+  const pendingKey=`tf:p3:membership:${actor}:${studentId}`;
+  const [uncertain,setUncertain]=useState(false);
+  const alive=useRef(false),read=useRef(0);
+  function intent(id:string,kind:'guardian'|'team') {const row=(kind==='guardian'?guardians:team).find(r=>r.id===id);if(!row)throw Error('Reload the member before continuing.');const request_id=beginP3(pendingKey);setUncertain(true);return{request_id,expected_viewer_id:actor,student_id:studentId,expected:membershipSnapshot(row as unknown as Record<string,unknown>,kind)};}
+  function confirmed(result:{receipt:{request_id:string}}){const id=result.receipt.request_id;confirmP3(pendingKey,id,id);setUncertain(false);}
+
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;read.current++;};},[]);
+  const [failed,setFailed]=useState(false);
   const fetchMembership = useServerFn(listStudentMembership);
   const saveGuardian = useServerFn(updateGuardian);
   const removeGuardian = useServerFn(deleteGuardian);
@@ -55,23 +71,28 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
   const [draft, setDraft] = useState<Record<string, unknown>>({});
 
   const reload = useCallback(async () => {
-    setLoading(true);
+    const ticket=++read.current;
+    setLoading(true);setFailed(false);setGuardians([]);setTeam([]);
     try {
-      const res = await fetchMembership({ data: { student_id: studentId } });
+      const pending=pendingP3(pendingKey);setUncertain(!!pending);
+      const res = await fetchMembership({ data: { student_id: studentId,pending_request_id:pending??undefined } });
+      if(!alive.current||ticket!==read.current)return;
+      confirmP3(pendingKey,pending,res.confirmed_request_id);setUncertain(!!pendingP3(pendingKey));
       setGuardians(res.guardians);
       setTeam(res.team);
     } catch {
-      // ignore
+      if(alive.current&&ticket===read.current)setFailed(true);
     } finally {
-      setLoading(false);
+      if(alive.current&&ticket===read.current)setLoading(false);
     }
-  }, [fetchMembership, studentId]);
+  }, [fetchMembership, studentId,pendingKey]);
 
   useEffect(() => {
     reload();
   }, [reload]);
 
   function startEditGuardian(g: Guardian) {
+    if(uncertain)return;
     setEditingId(g.id);
     setDraft({
       relationship: g.relationship ?? "",
@@ -80,6 +101,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
     });
   }
   function startEditTeam(t: TeamMember) {
+    if(uncertain)return;
     setEditingId(t.id);
     setDraft({ role_on_team: t.role_on_team, status: t.status });
   }
@@ -89,23 +111,28 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
   }
 
   async function commitGuardian(id: string) {
+    if(uncertain||savingId)return;
     setSavingId(id);
     try {
-      await saveGuardian({
+      const result=await saveGuardian({
         data: {
           id,
+          ...intent(id,"guardian"),
           relationship: (draft.relationship as string) || undefined,
           is_primary: draft.is_primary as boolean,
           verified: draft.verified as boolean,
         },
       });
+      if(!alive.current)return;
+      confirmed(result);
       toast.success("Guardian updated.");
       cancelEdit();
       await reload();
     } catch (e) {
+      if(!alive.current)return;
       toast.error(e instanceof Error ? e.message : "Update failed.");
     } finally {
-      setSavingId(null);
+      if(alive.current)setSavingId(null);
     }
   }
 
@@ -115,30 +142,36 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
       setRemoving({ id, name: member?.full_name || member?.member_email || "team member", kind: "status" });
       return;
     }
+    if(uncertain||savingId)return;
     setSavingId(id);
     try {
-      await saveTeam({
+      const result=await saveTeam({
         data: {
           id,
+          ...intent(id,"team"),
           role_on_team: draft.role_on_team as never,
           status: draft.status as never,
           chat_history_access: choice,
         },
       });
+      if(!alive.current)return;
+      confirmed(result);
       toast.success("Team member updated.");
       cancelEdit();
       await reload();
     } catch (e) {
+      if(!alive.current)return;
       toast.error(e instanceof Error ? e.message : "Update failed.");
       if (choice) throw e;
     } finally {
-      setSavingId(null);
+      if(alive.current)setSavingId(null);
     }
   }
 
 
   return (
     <div className="rounded-2xl border bg-card p-6 shadow-soft">
+      {uncertain && <div role="alert"><p>A previous membership change needs confirmation. Check current records before making another change.</p><Button onClick={reload} disabled={loading}>Check Current Records</Button></div>}
       {removing && <RemoveMemberDialog name={removing.name} updateStatus={removing.kind === "status"} onCancel={() => setRemoving(null)}
         onConfirm={async (choice) => {
           if (removing.kind === "status") {
@@ -146,7 +179,9 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
             return;
           }
           const remove = removing.kind === "guardian" ? removeGuardian : removeTeam;
-          await remove({ data: { id: removing.id, chat_history_access: choice } });
+          const result=await remove({ data: { id: removing.id,...intent(removing.id,removing.kind), chat_history_access: choice } });
+          if(!alive.current)return;
+          confirmed(result);
           toast.success("Member removed.");
           await reload();
         }} /> }
@@ -158,7 +193,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
         </p>
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-2">
+      {failed ? <div role="alert" className="mt-6"><p>Membership could not be loaded. Please try again.</p><Button onClick={reload}>Try Again</Button></div> : <div className="mt-6 grid gap-6 md:grid-cols-2">
         <section>
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
             <Users className="h-4 w-4 text-primary" />
@@ -240,7 +275,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
                           <Button
                             size="sm"
                             onClick={() => commitGuardian(g.id)}
-                            disabled={savingId === g.id}
+                            disabled={uncertain || savingId === g.id}
                           >
                             <Check className="h-3.5 w-3.5" />
                             {savingId === g.id ? "Saving…" : "Save"}
@@ -249,12 +284,13 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
                       </div>
                     ) : (
                       <div className="mt-2 flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => startEditGuardian(g)}>
+                        <Button size="sm" variant="ghost" disabled={uncertain||!!savingId} onClick={() => startEditGuardian(g)}>
                           <Pencil className="h-3.5 w-3.5" /> Edit
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={uncertain||!!savingId}
                           aria-label={`Remove ${g.full_name || g.guardian_email}`}
                           onClick={() => setRemoving({ id: g.id, name: g.full_name || g.guardian_email, kind: "guardian" })}
                         >
@@ -350,7 +386,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
                           <Button
                             size="sm"
                             onClick={() => commitTeam(t.id)}
-                            disabled={savingId === t.id}
+                            disabled={uncertain || savingId === t.id}
                           >
                             <Check className="h-3.5 w-3.5" />
                             {savingId === t.id ? "Saving…" : "Save"}
@@ -359,12 +395,13 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
                       </div>
                     ) : (
                       <div className="mt-2 flex justify-end gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => startEditTeam(t)}>
+                        <Button size="sm" variant="ghost" disabled={uncertain||!!savingId} onClick={() => startEditTeam(t)}>
                           <Pencil className="h-3.5 w-3.5" /> Edit
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
+                          disabled={uncertain||!!savingId}
                           aria-label={`Remove ${t.full_name || t.member_email}`}
                           onClick={() => setRemoving({ id: t.id, name: t.full_name || t.member_email, kind: "team" })}
                         >
@@ -378,7 +415,7 @@ export function MembershipPanel({ studentId }: { studentId: string }) {
             </ul>
           )}
         </section>
-      </div>
+      </div>}
     </div>
   );
 }

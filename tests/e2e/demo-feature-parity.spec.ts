@@ -10,11 +10,12 @@
  *      route (detail.primaryAction.to) that the real signed-in feature
  *      module opens — i.e. the demo CTA and the signed-in CTA share a
  *      target, so behavior matches with sample data.
- *   3. The secondary action ("Back to <Role> Dashboard") navigates
+ *   3. The single contextual return link navigates
  *      back to /demo/<role> without dropping context.
  *
  * Runs anonymously — /demo/** is a public surface.
  */
+import { augmentFeature } from "../../src/lib/demo/feature-augment";
 import { getDemoFeature } from "../../src/lib/demo/feature-routes";
 import { test, expect } from "@playwright/test";
 import { STUDENT_FEATURE_DETAILS } from "../../src/lib/demo/student/feature-details";
@@ -95,17 +96,24 @@ for (const role of Object.keys(REGISTRY) as Role[]) {
           for (const href of hrefs) {
             expect(href, `primary action for ${role}/${slug}`).toBe(detail.primaryAction.to);
           }
-          // header-level secondary action from augment layer
-          await expect(page.getByTestId("demo-feature-secondary-action-header")).toBeVisible();
+          const followUp = augmentFeature(role, getDemoFeature(role, slug)!).secondaryAction;
+          const headerAction = page.getByTestId("demo-feature-secondary-action-header");
+          if (/^back to /i.test(followUp.label)) {
+            await expect(headerAction).toHaveCount(0);
+          } else {
+            await expect(headerAction).toBeVisible();
+            await expect(headerAction).toHaveAttribute("href", followUp.to);
+          }
         }
 
-        // (4) Footer "Back to …" behaves — clicking returns to role dashboard
-        const secondary = page.getByTestId("demo-feature-secondary-action");
-        await expect(secondary).toBeVisible();
-        expect(await secondary.getAttribute("href")).toBe(await back.getAttribute("href"));
-        await secondary.click();
-        await expect.poll(() => new URL(page.url()).pathname).toBe(ROLE_DASHBOARD[role]);
-        expect(new URL(page.url()).pathname).toBe(ROLE_DASHBOARD[role]);
+        // The contextual link replaces the duplicate footer return.
+        await expect(page.locator("main").getByRole("link", { name: /back to /i })).toHaveCount(1);
+        await expect(page.getByTestId("demo-feature-secondary-action")).toHaveCount(0);
+        if (role === "school-admin") expect(backUrl.searchParams.get("school")).toBe("comprehensive");
+        if (role === "district-admin") expect(backUrl.searchParams.get("district")).toBe("regional-network");
+        if (role === "partner") expect(backUrl.searchParams.get("plan")).toBe("free");
+        await back.click();
+        await expect(page).toHaveURL(backUrl.href);
       });
     }
   });

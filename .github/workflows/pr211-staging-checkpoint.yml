@@ -1,0 +1,70 @@
+name: PR211 staging checkpoint
+on:
+  push:
+    branches: ["codex/ppt-output-quality-print"]
+    paths:
+      - ".github/workflows/pr211-staging-checkpoint.yml"
+      - "tests/database/r3-checkpoint.py"
+      - "tests/database/r3-mac-recipient.txt"
+      - "tests/database/r3-checkpoint-request.txt"
+permissions:
+  contents: read
+concurrency:
+  group: pr211-checkpoint
+  cancel-in-progress: false
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare pinned tools
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/r3-tools"
+          cd "$RUNNER_TEMP/r3-tools"
+          curl -fsSL https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz -o age.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age.tar.gz" | sha256sum -c -
+          tar xzf age.tar.gz --strip-components=1 age/age age/age-keygen
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o ca.crt
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  ca.crt" | sha256sum -c -
+          docker pull supabase/postgres:17.6.1.011
+      - name: Verify fictional checkpoint and restore
+        run: python3 tests/database/r3-checkpoint.py --fictional
+  checkpoint:
+    if: github.event.head_commit.message == 'Request one protected staging checkpoint' && github.run_attempt == 1
+    needs: rehearsal
+    environment: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare pinned tools
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/r3-tools"
+          cd "$RUNNER_TEMP/r3-tools"
+          curl -fsSL https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz -o age.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age.tar.gz" | sha256sum -c -
+          tar xzf age.tar.gz --strip-components=1 age/age age/age-keygen
+          curl -fsS https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt -o ca.crt
+          echo "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  ca.crt" | sha256sum -c -
+          docker pull supabase/postgres:17.6.1.011
+      - name: Snapshot and verify in a network-isolated clone
+        env:
+          STAGING_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+        run: python3 tests/database/r3-checkpoint.py --staging
+      - name: Transfer only the verified Mac-encrypted archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r3-sealed-${{ github.run_id }}
+          path: ${{ runner.temp }}/r3-staging.dump.age
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

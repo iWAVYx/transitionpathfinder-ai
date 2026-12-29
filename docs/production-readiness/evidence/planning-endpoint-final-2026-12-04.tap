@@ -1,0 +1,418 @@
+TAP version 13
+# Subtest: parent: goal_create retains explicit role/access contract
+ok 1 - parent: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 50.863584
+  type: 'test'
+  ...
+# Subtest: parent: goal_status retains explicit role/access contract
+ok 2 - parent: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 22.37564
+  type: 'test'
+  ...
+# Subtest: parent: goal_delete retains explicit role/access contract
+ok 3 - parent: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 22.683983
+  type: 'test'
+  ...
+# Subtest: parent: action_create retains explicit role/access contract
+ok 4 - parent: action_create retains explicit role/access contract
+  ---
+  duration_ms: 21.904492
+  type: 'test'
+  ...
+# Subtest: parent: action_update retains explicit role/access contract
+ok 5 - parent: action_update retains explicit role/access contract
+  ---
+  duration_ms: 25.134385
+  type: 'test'
+  ...
+# Subtest: parent: action_delete retains explicit role/access contract
+ok 6 - parent: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 22.877189
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_create retains explicit role/access contract
+ok 7 - case_manager: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 22.678891
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_status retains explicit role/access contract
+ok 8 - case_manager: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 23.675493
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_delete retains explicit role/access contract
+ok 9 - case_manager: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 24.419801
+  type: 'test'
+  ...
+# Subtest: case_manager: action_create retains explicit role/access contract
+ok 10 - case_manager: action_create retains explicit role/access contract
+  ---
+  duration_ms: 28.719601
+  type: 'test'
+  ...
+# Subtest: case_manager: action_update retains explicit role/access contract
+ok 11 - case_manager: action_update retains explicit role/access contract
+  ---
+  duration_ms: 23.431206
+  type: 'test'
+  ...
+# Subtest: case_manager: action_delete retains explicit role/access contract
+ok 12 - case_manager: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 25.115462
+  type: 'test'
+  ...
+# Subtest: student: goal_create retains explicit role/access contract
+ok 13 - student: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 23.792394
+  type: 'test'
+  ...
+# Subtest: student: goal_status retains explicit role/access contract
+ok 14 - student: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 25.095276
+  type: 'test'
+  ...
+# Subtest: student: goal_delete retains explicit role/access contract
+ok 15 - student: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 23.415573
+  type: 'test'
+  ...
+# Subtest: student: action_create retains explicit role/access contract
+ok 16 - student: action_create retains explicit role/access contract
+  ---
+  duration_ms: 25.24091
+  type: 'test'
+  ...
+# Subtest: student: action_update retains explicit role/access contract
+ok 17 - student: action_update retains explicit role/access contract
+  ---
+  duration_ms: 26.521239
+  type: 'test'
+  ...
+# Subtest: student: action_delete retains explicit role/access contract
+ok 18 - student: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 36.970564
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_create retains explicit role/access contract
+ok 19 - school_admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 23.051385
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_status retains explicit role/access contract
+ok 20 - school_admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 26.200827
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_delete retains explicit role/access contract
+ok 21 - school_admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.397919
+  type: 'test'
+  ...
+# Subtest: school_admin: action_create retains explicit role/access contract
+ok 22 - school_admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 20.390627
+  type: 'test'
+  ...
+# Subtest: school_admin: action_update retains explicit role/access contract
+ok 23 - school_admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 21.677822
+  type: 'test'
+  ...
+# Subtest: school_admin: action_delete retains explicit role/access contract
+ok 24 - school_admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.923098
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_create retains explicit role/access contract
+ok 25 - district_admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 20.742016
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_status retains explicit role/access contract
+ok 26 - district_admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 20.602235
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_delete retains explicit role/access contract
+ok 27 - district_admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 19.345291
+  type: 'test'
+  ...
+# Subtest: district_admin: action_create retains explicit role/access contract
+ok 28 - district_admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 26.795545
+  type: 'test'
+  ...
+# Subtest: district_admin: action_update retains explicit role/access contract
+ok 29 - district_admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 23.053989
+  type: 'test'
+  ...
+# Subtest: district_admin: action_delete retains explicit role/access contract
+ok 30 - district_admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 21.35378
+  type: 'test'
+  ...
+# Subtest: admin: goal_create retains explicit role/access contract
+ok 31 - admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 20.359966
+  type: 'test'
+  ...
+# Subtest: admin: goal_status retains explicit role/access contract
+ok 32 - admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 20.31941
+  type: 'test'
+  ...
+# Subtest: admin: goal_delete retains explicit role/access contract
+ok 33 - admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.784118
+  type: 'test'
+  ...
+# Subtest: admin: action_create retains explicit role/access contract
+ok 34 - admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 21.002256
+  type: 'test'
+  ...
+# Subtest: admin: action_update retains explicit role/access contract
+ok 35 - admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 21.96605
+  type: 'test'
+  ...
+# Subtest: admin: action_delete retains explicit role/access contract
+ok 36 - admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.09012
+  type: 'test'
+  ...
+# Subtest: partner: goal_create retains explicit role/access contract
+ok 37 - partner: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 19.857091
+  type: 'test'
+  ...
+# Subtest: partner: goal_status retains explicit role/access contract
+ok 38 - partner: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 28.755461
+  type: 'test'
+  ...
+# Subtest: partner: goal_delete retains explicit role/access contract
+ok 39 - partner: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.581403
+  type: 'test'
+  ...
+# Subtest: partner: action_create retains explicit role/access contract
+ok 40 - partner: action_create retains explicit role/access contract
+  ---
+  duration_ms: 21.446113
+  type: 'test'
+  ...
+# Subtest: partner: action_update retains explicit role/access contract
+ok 41 - partner: action_update retains explicit role/access contract
+  ---
+  duration_ms: 20.905891
+  type: 'test'
+  ...
+# Subtest: partner: action_delete retains explicit role/access contract
+ok 42 - partner: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 21.031215
+  type: 'test'
+  ...
+# Subtest: goal_create: lost student access blocks writes even for admin
+ok 43 - goal_create: lost student access blocks writes even for admin
+  ---
+  duration_ms: 28.496657
+  type: 'test'
+  ...
+# Subtest: goal_status: lost student access blocks writes even for admin
+ok 44 - goal_status: lost student access blocks writes even for admin
+  ---
+  duration_ms: 27.688758
+  type: 'test'
+  ...
+# Subtest: goal_delete: lost student access blocks writes even for admin
+ok 45 - goal_delete: lost student access blocks writes even for admin
+  ---
+  duration_ms: 26.263917
+  type: 'test'
+  ...
+# Subtest: action_create: lost student access blocks writes even for admin
+ok 46 - action_create: lost student access blocks writes even for admin
+  ---
+  duration_ms: 25.816494
+  type: 'test'
+  ...
+# Subtest: action_update: lost student access blocks writes even for admin
+ok 47 - action_update: lost student access blocks writes even for admin
+  ---
+  duration_ms: 28.080461
+  type: 'test'
+  ...
+# Subtest: action_delete: lost student access blocks writes even for admin
+ok 48 - action_delete: lost student access blocks writes even for admin
+  ---
+  duration_ms: 24.568585
+  type: 'test'
+  ...
+# Subtest: goal_status: stale loaded revision is rejected
+ok 49 - goal_status: stale loaded revision is rejected
+  ---
+  duration_ms: 19.432352
+  type: 'test'
+  ...
+# Subtest: goal_delete: stale loaded revision is rejected
+ok 50 - goal_delete: stale loaded revision is rejected
+  ---
+  duration_ms: 19.982038
+  type: 'test'
+  ...
+# Subtest: action_update: stale loaded revision is rejected
+ok 51 - action_update: stale loaded revision is rejected
+  ---
+  duration_ms: 21.077639
+  type: 'test'
+  ...
+# Subtest: action_delete: stale loaded revision is rejected
+ok 52 - action_delete: stale loaded revision is rejected
+  ---
+  duration_ms: 20.240261
+  type: 'test'
+  ...
+# Subtest: goals: lost success resolves once without replay
+ok 53 - goals: lost success resolves once without replay
+  ---
+  duration_ms: 24.488475
+  type: 'test'
+  ...
+# Subtest: goals: failed or not-started request is permanently closed
+ok 54 - goals: failed or not-started request is permanently closed
+  ---
+  duration_ms: 25.399844
+  type: 'test'
+  ...
+# Subtest: goals: rollback leaves no committed marker or row
+ok 55 - goals: rollback leaves no committed marker or row
+  ---
+  duration_ms: 26.847048
+  type: 'test'
+  ...
+# Subtest: goals: receipt is scoped to exact actor and student
+ok 56 - goals: receipt is scoped to exact actor and student
+  ---
+  duration_ms: 31.572839
+  type: 'test'
+  ...
+# Subtest: action_items: lost success resolves once without replay
+ok 57 - action_items: lost success resolves once without replay
+  ---
+  duration_ms: 22.5691
+  type: 'test'
+  ...
+# Subtest: action_items: failed or not-started request is permanently closed
+ok 58 - action_items: failed or not-started request is permanently closed
+  ---
+  duration_ms: 24.916057
+  type: 'test'
+  ...
+# Subtest: action_items: rollback leaves no committed marker or row
+ok 59 - action_items: rollback leaves no committed marker or row
+  ---
+  duration_ms: 25.699028
+  type: 'test'
+  ...
+# Subtest: action_items: receipt is scoped to exact actor and student
+ok 60 - action_items: receipt is scoped to exact actor and student
+  ---
+  duration_ms: 27.853601
+  type: 'test'
+  ...
+# Subtest: goals: resolution waits for in-flight COMMIT
+ok 61 - goals: resolution waits for in-flight COMMIT
+  ---
+  duration_ms: 64.35785
+  type: 'test'
+  ...
+# Subtest: goals: resolution waits for in-flight ROLLBACK
+ok 62 - goals: resolution waits for in-flight ROLLBACK
+  ---
+  duration_ms: 67.271611
+  type: 'test'
+  ...
+# Subtest: action_items: resolution waits for in-flight COMMIT
+ok 63 - action_items: resolution waits for in-flight COMMIT
+  ---
+  duration_ms: 63.039008
+  type: 'test'
+  ...
+# Subtest: action_items: resolution waits for in-flight ROLLBACK
+ok 64 - action_items: resolution waits for in-flight ROLLBACK
+  ---
+  duration_ms: 63.151074
+  type: 'test'
+  ...
+# Subtest: creation resolution holds current role proof until commit
+ok 65 - creation resolution holds current role proof until commit
+  ---
+  duration_ms: 61.173757
+  type: 'test'
+  ...
+# Subtest: goals: deleting a created row never revives its old creation request
+ok 66 - goals: deleting a created row never revives its old creation request
+  ---
+  duration_ms: 31.119274
+  type: 'test'
+  ...
+# Subtest: action_items: deleting a created row never revives its old creation request
+ok 67 - action_items: deleting a created row never revives its old creation request
+  ---
+  duration_ms: 28.211272
+  type: 'test'
+  ...
+# Subtest: assigned reader may update only while current student access remains
+ok 68 - assigned reader may update only while current student access remains
+  ---
+  duration_ms: 35.717715
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1931.811084

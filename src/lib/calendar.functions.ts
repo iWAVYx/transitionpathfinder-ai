@@ -1,5 +1,8 @@
+import {calendarIdentity,calendarRevision,writeCalendarControl} from "./calendar-control.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { calendarDayForInstant, shiftCalendarDay, validCalendarDay, validCalendarTimeZone } from "./calendar-day";
+import { readCalendarPages, readCalendarBatches } from "./calendar-query-pages";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
@@ -33,6 +36,7 @@ export type CalendarStatus =
   | "needs_follow_up";
 
 export type TeamCalendarEvent = {
+  updated_at?: string;
   id: string;
   kind: "action" | "meeting" | "prep" | "team" | "personal" | "deadline";
   event_type: string;
@@ -40,6 +44,8 @@ export type TeamCalendarEvent = {
   detail: string;
   /** ISO YYYY-MM-DD (local day) */
   event_date: string;
+  /** Original timestamp for scheduled meetings; retain its absolute instant. */
+  start_at?: string;
   start_time: string | null;
   end_time: string | null;
   all_day: boolean;
@@ -57,7 +63,7 @@ export type TeamCalendarEvent = {
   owner_user_id: string | null;
   owner_name: string | null;
   priority: "low" | "medium" | "high" | null;
-  status: "not_started" | "in_progress" | "complete" | "blocked" | null;
+  status: "not_started" | "in_progress" | "complete" | "completed" | "blocked" | null;
   is_mine: boolean;
 };
 
@@ -112,15 +118,15 @@ async function listAccessibleStudentIds(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   studentId?: string,
+  organizationId?: string,
 ): Promise<Array<{ id: string; name: string }>> {
-  let query = supabase
-    .from("students")
-    .select("id, first_name, last_name")
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (studentId) query = query.eq("id", studentId);
-  const { data, error } = await query;
-  if (error) throw new Error("Could not load authorized calendar students.");
+  const data = await readCalendarPages((from, to) => {
+    let query = supabase.from("students")
+      .select("id, first_name, last_name", { count: "exact" }).order("id", { ascending: true }).range(from, to);
+    if (studentId) query = query.eq("id", studentId);
+    if (organizationId) query = query.eq("organization_id", organizationId);
+    return query;
+  });
   return ((data ?? []) as Array<{
     id: string;
     first_name: string;
@@ -136,27 +142,39 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
   .validator((i: unknown) =>
     z
       .object({
+        expected_viewer_id: z.string().min(1).max(100).optional(),
+        include_create_options:z.boolean().optional(),
         // Optional: scope to a single student. Otherwise aggregate across all accessible students.
         student_id: z.string().uuid().optional(),
+        organization_id: z.string().uuid().optional(),
         // ISO date strings (YYYY-MM-DD). Defaults to a 6-month window centered on today.
-        from: z.string().optional(),
-        to: z.string().optional(),
-      })
+        from: z.string().refine(validCalendarDay, "Choose a valid calendar date.").optional(),
+        to: z.string().refine(validCalendarDay, "Choose a valid calendar date.").optional(),
+        timezone: z.string().max(64).refine(validCalendarTimeZone, "Choose a valid timezone.").default("UTC"),
+      }).refine(value => !value.from || !value.to || value.from <= value.to, "The start date must come before the end date.")
       .parse(i),
   )
-  .handler(async ({ data, context }): Promise<{ events: TeamCalendarEvent[] }> => {
+  .handler(async ({ data, context }): Promise<{ events: TeamCalendarEvent[]; canCreatePublic?:boolean }> => {
     const { supabase, userId } = context;
+    if (data.expected_viewer_id && data.expected_viewer_id !== userId)
+      throw new Error("Your sign-in changed. Please try again.");
 
+    if (data.organization_id) {
+      const { data: membership, error } = await supabase.from("organization_memberships")
+        .select("organization_id").eq("user_id", userId).eq("organization_id", data.organization_id)
+        .eq("status", "active").maybeSingle();
+      if (error || !membership) throw new Error("This organization calendar is unavailable.");
+    }
     const today = new Date();
     const defaultFrom = new Date(today);
     defaultFrom.setMonth(defaultFrom.getMonth() - 1);
     const defaultTo = new Date(today);
     defaultTo.setMonth(defaultTo.getMonth() + 6);
-    const fromIso = data.from ?? toIsoDate(defaultFrom);
-    const toIso = data.to ?? toIsoDate(defaultTo);
+    const fromIso = data.from ?? calendarDayForInstant(defaultFrom.toISOString(), data.timezone);
+    const toIso = data.to ?? calendarDayForInstant(defaultTo.toISOString(), data.timezone);
 
     // Resolve accessible students (filtered to one if requested).
-    const students = await listAccessibleStudentIds(supabase, data.student_id);
+    const students = await listAccessibleStudentIds(supabase, data.student_id, data.organization_id);
     const ids = students.map((s) => s.id);
     const nameById = new Map(students.map((s) => [s.id, s.name]));
 
@@ -165,20 +183,20 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
 
     if (ids.length > 0) {
       const [actionsRes, meetingsRes] = await Promise.all([
-        supabase
+        readCalendarBatches(ids, (batch, from, to) => supabase
           .from("action_items")
-          .select("id, student_id, title, description, due_date, priority, status, category")
-          .in("student_id", ids)
+          .select("id, student_id, title, description, due_date, priority, status, category", { count: "exact" })
+          .in("student_id", batch)
           .not("due_date", "is", null)
           .gte("due_date", fromIso)
-          .lte("due_date", toIso),
-        supabase
+          .lte("due_date", toIso).order("id", { ascending: true }).range(from, to)).then(data => ({ data })),
+        readCalendarBatches(ids, (batch, from, to) => supabase
           .from("meetings")
-          .select("id, student_id, title, kind, scheduled_at, location, status")
-          .in("student_id", ids)
+          .select("id, student_id, title, kind, scheduled_at, location, status", { count: "exact" })
+          .in("student_id", batch)
           .not("scheduled_at", "is", null)
-          .gte("scheduled_at", `${fromIso}T00:00:00`)
-          .lte("scheduled_at", `${toIso}T23:59:59`),
+          .gte("scheduled_at", `${shiftCalendarDay(fromIso, -1)}T00:00:00Z`)
+          .lte("scheduled_at", `${shiftCalendarDay(toIso, 15)}T23:59:59Z`).order("id", { ascending: true }).range(from, to)).then(data => ({ data })),
       ]);
 
       for (const a of (actionsRes.data ?? []) as Array<{
@@ -188,7 +206,7 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
         description: string | null;
         due_date: string;
         priority: "low" | "medium" | "high";
-        status: "not_started" | "in_progress" | "complete" | "blocked";
+        status: "not_started" | "in_progress" | "complete" | "completed" | "blocked";
         category: string;
       }>) {
         events.push({
@@ -231,17 +249,18 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
       }>) {
         const d = parseDateOnly(m.scheduled_at);
         if (!d) continue;
-        const meetingDateIso = toIsoDate(d);
-        events.push({
+        const meetingDateIso = calendarDayForInstant(m.scheduled_at, data.timezone);
+        if (meetingDateIso >= fromIso && meetingDateIso <= toIso) events.push({
           id: `meeting-${m.id}`,
           kind: "meeting",
           event_type: m.kind === "iep" || m.kind === "ppt" ? "PPT / IEP Meeting" : "Transition Meeting",
           title: m.title || `${m.kind} meeting`,
           detail: m.location ? `Location: ${m.location}` : "Upcoming meeting",
           event_date: meetingDateIso,
+          start_at: m.scheduled_at,
           start_time: null,
           end_time: null,
-          all_day: true,
+          all_day: false,
           location: m.location,
           meeting_link: null,
           color_label: null,
@@ -262,9 +281,7 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
         // Derived prep deadlines (only for upcoming meetings).
         if (m.status === "upcoming") {
           for (const step of PREP_OFFSETS) {
-            const prep = new Date(d);
-            prep.setDate(prep.getDate() - step.offset);
-            const iso = toIsoDate(prep);
+            const iso = shiftCalendarDay(meetingDateIso, -step.offset);
             if (iso < fromIso || iso > toIso) continue;
             events.push({
               id: `prep-${m.id}-${step.offset}`,
@@ -299,12 +316,12 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
 
       // Statutory + planning deadlines pulled from the student record:
       // annual IEP review, triennial reevaluation, graduation target.
-      const { data: studentDates } = await supabase
+      const studentDates = await readCalendarBatches(ids, (batch, from, to) => supabase
         .from("students")
         .select(
-          "id, iep_annual_review_date, iep_reevaluation_date, graduation_target_date",
+          "id, iep_annual_review_date, iep_reevaluation_date, graduation_target_date", { count: "exact" },
         )
-        .in("id", ids);
+        .in("id", batch).order("id", { ascending: true }).range(from, to));
       for (const s of (studentDates ?? []) as Array<{
         id: string;
         iep_annual_review_date: string | null;
@@ -374,13 +391,13 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
 
       // Surface "next meeting date" set on completed meetings as a deadline
       // so post-meeting follow-through doesn't get lost.
-      const { data: nextMeetings } = await supabase
+      const nextMeetings = await readCalendarBatches(ids, (batch, from, to) => supabase
         .from("meetings")
-        .select("id, student_id, title, next_meeting_date")
-        .in("student_id", ids)
+        .select("id, student_id, title, next_meeting_date", { count: "exact" })
+        .in("student_id", batch)
         .not("next_meeting_date", "is", null)
         .gte("next_meeting_date", fromIso)
-        .lte("next_meeting_date", toIso);
+        .lte("next_meeting_date", toIso).order("id", { ascending: true }).range(from, to));
       for (const nm of (nextMeetings ?? []) as Array<{
         id: string;
         student_id: string;
@@ -418,13 +435,13 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
     }
 
     // Resource follow-ups the caller saved with a follow_up_date.
-    const { data: savedFollowups } = await supabase
+    const savedFollowups = data.organization_id ? [] : await readCalendarPages((from, to) => supabase
       .from("saved_resources")
-      .select("id, follow_up_date, resource:resources(id,title)")
+      .select("id, follow_up_date, resource:resources(id,title)", { count: "exact" })
       .eq("user_id", userId)
       .not("follow_up_date", "is", null)
       .gte("follow_up_date", fromIso)
-      .lte("follow_up_date", toIso);
+      .lte("follow_up_date", toIso).order("id", { ascending: true }).range(from, to));
     for (const sr of (savedFollowups ?? []) as Array<{
       id: string;
       follow_up_date: string;
@@ -460,24 +477,28 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
     }
 
     // Custom calendar_events visible to the caller (RLS handles visibility tiers).
-    const calRes = await supabase
-      .from("calendar_events")
-      .select(
-        "id, owner_user_id, student_id, title, detail, event_date, visibility, event_type, start_time, end_time, all_day, location, meeting_link, color_label, status, related_organization_id, related_pathway_report_id, related_action_item_id, related_meeting_id",
-      )
-      .gte("event_date", fromIso)
-      .lte("event_date", toIso);
-
+    const calendarRows = await readCalendarPages((from, to) => {
+      let calendarQuery = supabase
+        .from("calendar_events")
+        .select(
+          "id, updated_at, owner_user_id, student_id, title, detail, event_date, visibility, event_type, start_time, end_time, all_day, location, meeting_link, color_label, status, related_organization_id, related_pathway_report_id, related_action_item_id, related_meeting_id", { count: "exact" },
+        )
+        .gte("event_date", fromIso)
+        .lte("event_date", toIso);
+      if (data.organization_id) calendarQuery = calendarQuery.eq("related_organization_id", data.organization_id);
+      if (data.student_id) calendarQuery = calendarQuery.eq("student_id", data.student_id);
+      return calendarQuery.order("id", { ascending: true }).range(from, to);
+    });
     const otherOwnerIds = new Set<string>();
-    for (const row of (calRes.data ?? []) as Array<{ owner_user_id: string }>) {
+    for (const row of calendarRows as Array<{ owner_user_id: string }>) {
       if (row.owner_user_id !== userId) otherOwnerIds.add(row.owner_user_id);
     }
     let ownerNames = new Map<string, string>();
     if (otherOwnerIds.size > 0) {
-      const { data: profs } = await supabase
+      const profs = await readCalendarBatches(Array.from(otherOwnerIds), (batch, from, to) => supabase
         .from("profiles")
-        .select("id, full_name, email")
-        .in("id", Array.from(otherOwnerIds));
+        .select("id, full_name, email", { count: "exact" })
+        .in("id", batch).order("id", { ascending: true }).range(from, to));
       ownerNames = new Map(
         (profs ?? []).map((p: { id: string; full_name: string | null; email: string | null }) => [
           p.id,
@@ -486,7 +507,8 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
       );
     }
 
-    for (const row of (calRes.data ?? []) as Array<{
+    for (const row of calendarRows as Array<{
+      updated_at: string;
       id: string;
       owner_user_id: string;
       student_id: string | null;
@@ -511,6 +533,7 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
       const teamish = row.visibility !== "private";
       events.push({
         id: `cal-${row.id}`,
+        updated_at: row.updated_at,
         kind: teamish ? "team" : "personal",
         event_type: row.event_type,
         title: row.title,
@@ -539,6 +562,10 @@ export const listCalendarEvents = createServerFn({ method: "POST" })
     }
 
     events.sort((a, b) => a.event_date.localeCompare(b.event_date));
+    if(data.include_create_options && !data.student_id && !data.organization_id){
+      const permission=await supabase.rpc("has_audience",{_user_id:userId,_audience:"admin"});
+      return {events,canCreatePublic:permission.error===null && permission.data===true};
+    }
     return { events };
   });
 
@@ -589,9 +616,10 @@ const TIME_RE = /^\d{2}:\d{2}(:\d{2})?$/;
 
 const calendarEventInput = z
   .object({
+    request_id:z.string().uuid(), expected_viewer_id:z.string().uuid(),
     title: z.string().trim().min(1).max(200),
     detail: z.string().max(2000).optional().nullable(),
-    event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    event_date: z.string().date(),
     visibility: z.enum(VISIBILITY_VALUES).default("private"),
     event_type: z.enum(EVENT_TYPES).default("Other"),
     status: z.enum(STATUS_VALUES).default("scheduled"),
@@ -600,12 +628,12 @@ const calendarEventInput = z
     related_pathway_report_id: z.string().uuid().optional().nullable(),
     related_action_item_id: z.string().uuid().optional().nullable(),
     related_meeting_id: z.string().uuid().optional().nullable(),
-    start_time: z.string().regex(TIME_RE).optional().nullable(),
-    end_time: z.string().regex(TIME_RE).optional().nullable(),
+    start_time: z.string().regex(TIME_RE).regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).optional().nullable(),
+    end_time: z.string().regex(TIME_RE).regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).optional().nullable(),
     all_day: z.boolean().default(true),
     timezone: z.string().max(64).optional().nullable(),
     location: z.string().max(300).optional().nullable(),
-    meeting_link: z.string().url().max(500).optional().nullable(),
+    meeting_link: z.string().url().max(500).regex(/^https?:\/\//i).optional().nullable(),
     color_label: z.string().max(40).optional().nullable(),
     reminder_settings: z.array(z.string().max(40)).max(8).optional(),
   })
@@ -629,83 +657,57 @@ const calendarEventInput = z
     },
   );
 
+export type CalendarCreationFields=Omit<z.input<typeof calendarEventInput>,"request_id"|"expected_viewer_id">;
+
 export const createCalendarEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) => calendarEventInput.parse(i))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: row, error } = await supabase
-      .from("calendar_events")
-      .insert({
-        owner_user_id: userId,
-        student_id: data.student_id ?? null,
-        title: data.title,
-        detail: data.detail ?? null,
-        event_date: data.event_date,
-        visibility: data.visibility,
-        event_type: data.event_type,
-        status: data.status,
-        related_organization_id: data.related_organization_id ?? null,
-        related_pathway_report_id: data.related_pathway_report_id ?? null,
-        related_action_item_id: data.related_action_item_id ?? null,
-        related_meeting_id: data.related_meeting_id ?? null,
-        start_time: data.start_time ?? null,
-        end_time: data.end_time ?? null,
-        all_day: data.all_day,
-        timezone: data.timezone ?? null,
-        location: data.location ?? null,
-        meeting_link: data.meeting_link ?? null,
-        color_label: data.color_label ?? null,
-        reminder_settings: data.reminder_settings ?? [],
-        source_type: "manual",
-      })
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-    return { id: row.id as string };
+    const {request_id,expected_viewer_id,student_id, ...fields}=data;
+    return writeCalendarControl(context.supabase,context.userId,"create",
+      {id:request_id,expected_viewer_id,student_id:student_id??null},
+      {...fields,reminder_settings:fields.reminder_settings??[]});
   });
+
+export const checkCalendarCreation = createServerFn({method:"POST"})
+  .middleware([requireSupabaseAuth])
+  .validator((input:unknown)=>calendarIdentity.parse(input))
+  .handler(async({data,context})=>writeCalendarControl(context.supabase,context.userId,"check",data));
 
 export const updateCalendarEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((i: unknown) =>
     z
       .object({
-        id: z.string().uuid(),
+        ...calendarRevision.shape,
         title: z.string().trim().min(1).max(200).optional(),
         detail: z.string().max(2000).optional().nullable(),
-        event_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        event_date: z.string().date().optional(),
         event_type: z.enum(EVENT_TYPES).optional(),
         status: z.enum(STATUS_VALUES).optional(),
-        start_time: z.string().regex(TIME_RE).optional().nullable(),
-        end_time: z.string().regex(TIME_RE).optional().nullable(),
+        start_time: z.string().regex(TIME_RE).regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).optional().nullable(),
+        end_time: z.string().regex(TIME_RE).regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/).optional().nullable(),
         all_day: z.boolean().optional(),
         location: z.string().max(300).optional().nullable(),
-        meeting_link: z.string().url().max(500).optional().nullable(),
+        meeting_link: z.string().url().max(500).regex(/^https?:\/\//i).optional().nullable(),
         color_label: z.string().max(40).optional().nullable(),
       })
       .parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { id, ...patch } = data;
-    const { error } = await supabase.from("calendar_events").update(patch).eq("id", id);
-    if (error) throw new Error(error.message);
-    return { ok: true };
+    const {id,student_id,expected_viewer_id,expected_updated_at,...fields}=data;
+    return writeCalendarControl(context.supabase,context.userId,"update",{id,student_id,expected_viewer_id,expected_updated_at},fields);
   });
 
 export const listMyCalendarOrganizations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { data, error } = await supabase
+    const data = await readCalendarPages((from, to) => supabase
       .from("organization_memberships")
-      .select("organization_id, organizations:organization_id (id, name)")
-      .eq("user_id", userId)
-      .eq("status", "active");
-    if (error) {
-      console.error("listMyCalendarOrganizations", error);
-      return { organizations: [] as Array<{ id: string; name: string }> };
-    }
+      .select("id, organization_id, organizations:organization_id (id, name)", { count: "exact" })
+      .eq("user_id", userId).eq("status", "active")
+      .order("id", { ascending: true }).range(from, to));
     const orgs = ((data ?? []) as unknown as Array<{
       organizations: { id: string; name: string } | null;
     }>)
@@ -718,14 +720,5 @@ export const listMyCalendarOrganizations = createServerFn({ method: "POST" })
 
 export const deleteCalendarEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { error } = await supabase
-      .from("calendar_events")
-      .delete()
-      .eq("id", data.id)
-      .eq("owner_user_id", userId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
+  .validator((input:unknown)=>calendarRevision.parse(input))
+  .handler(async({data,context})=>writeCalendarControl(context.supabase,context.userId,"delete",data));

@@ -1,0 +1,40 @@
+{
+  "canonical_count": 225,
+  "prior_review_drafts": 41,
+  "separate_review_drafts": 18,
+  "native_full_chain_installed": true,
+  "source_commit": "5ffceaca34449460e433180e1ae14628ebd78dcc",
+  "draft_sha256": "6374b15a8dfbef8c06f528a117b851c984bef2bf70c84023fe13ab3ce9f45ff6",
+  "unrelated_catalog_preserved": true,
+  "hosted_applied": false,
+  "ready_for_cutover": false,
+  "schema": "private-notes-history-native-v1",
+  "date": "2026-11-29",
+  "run": 46355108475,
+  "native_cases": 36,
+  "native_skips": 0,
+  "component_cases": 19,
+  "source_disposable_complete": true,
+  "hosted_verified": false,
+  "release_authorization_granted": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "sources": [
+    {
+      "path": "docs/database-proposals/private-notes-history/restrict-private-history.review.sql",
+      "sha256": "6374b15a8dfbef8c06f528a117b851c984bef2bf70c84023fe13ab3ce9f45ff6"
+    },
+    {
+      "path": "tests/database/private-notes-history-native.test.mjs",
+      "sha256": "582462f5c27c8c7a42c8eb2e7e8f87e26e69498ac2088451ba94ea07361cc3ef"
+    },
+    {
+      "path": "tests/database/run-private-notes-history-schema.mjs",
+      "sha256": "660e6e204d12aa610cd9dc2ae86f57246ff35cf99717d4f0f6253b9cb3964cd2"
+    },
+    {
+      "path": ".github/workflows/private-notes-history-review.yml",
+      "sha256": "e0229430fcc180ae4f69a4c5504ea35f8fdd3d78c469c4c557688bef357c55f0"
+    }
+  ]
+}

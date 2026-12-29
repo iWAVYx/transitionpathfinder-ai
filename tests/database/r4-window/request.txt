@@ -1,0 +1,1 @@
+One approved database-only staging window after checkpoint 50100594585. No application deployment, resumption, cleanup or retries.

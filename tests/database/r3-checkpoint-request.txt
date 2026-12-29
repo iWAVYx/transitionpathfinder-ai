@@ -1,0 +1,7 @@
+Scope: One protected staging-only PostgreSQL checkpoint for qgrertkqbwanerqqemph.
+Read-only snapshot of public, auth, storage and supabase_migrations.
+Stop if storage objects exist, source identity differs, or isolated restoration fails.
+Only authenticated ciphertext for the Mac recipient may be uploaded.
+Delete the matching artifact immediately after the Mac has verified the download.
+No migration, application deployment, production connection or billing action.
+Frozen checkpoint after verified staging hold 50001830798. Verify all three temporary Storage restrictions in the snapshot and restored clone.

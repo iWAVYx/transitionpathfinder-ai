@@ -116,6 +116,22 @@ function verdictCodeFor(body: CloudmersiveResponse | undefined): ScanCode {
   const threats = threatsFrom(body);
   const blockedReasons = blockedReasonsFrom(body);
   if (body?.CleanResult === true && threats.length === 0 && blockedReasons.length === 0) {
+    // Filtering invalid entries for display must never turn a malformed
+    // provider response into a clean verdict.
+    // The advanced endpoint returned an explicit null for the clean staging
+    // fixture. Require all twelve negative signals for that representation.
+    // Missing lists, incomplete null responses and malformed arrays stay held.
+    if (!Object.hasOwn(body, "CleanResult") || !Object.hasOwn(body, "FoundViruses")) {
+      return "indeterminate";
+    }
+    if (body.FoundViruses === null) {
+      return POLICY_SIGNAL_NAMES.every(key => Object.hasOwn(body, key) && body[key] === false)
+        ? "clean" : "indeterminate";
+    }
+    if (!Array.isArray(body.FoundViruses) || body.FoundViruses.length !== 0 ||
+        POLICY_SIGNAL_NAMES.some(key => key in body && typeof body[key] !== "boolean")) {
+      return "indeterminate";
+    }
     return "clean";
   }
   if (body?.CleanResult === false && threats.length > 0) return "infected";
@@ -140,13 +156,19 @@ function safeFilename(storagePath: string): string {
   return extension ? `upload.${extension}` : "upload.bin";
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+async function fetchScanVerdict(url: string, init: RequestInit, ms: number): Promise<CloudmersiveResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, { ...init, redirect: "error", signal: controller.signal });
+    if (!response.ok) throw new Error("Scan unavailable");
+    // Keep the deadline active while reading the body, even after HTTP 200.
+    const body: unknown = await response.json();
+    if (controller.signal.aborted) throw new Error("scan_timeout");
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid scan result");
+    return body as CloudmersiveResponse;
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
+    if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) {
       throw new Error("scan_timeout");
     }
     throw error;
@@ -168,7 +190,7 @@ async function submitFile(
   ) as ArrayBuffer;
   form.append("inputFile", new Blob([arrayBuffer], { type: mimeType }), filename);
 
-  const response = await fetchWithTimeout(
+  return fetchScanVerdict(
     CLOUDMERSIVE_SCAN_URL,
     {
       method: "POST",
@@ -191,14 +213,6 @@ async function submitFile(
     },
     SCAN_TIMEOUT_MS,
   );
-
-  if (!response.ok) {
-    // Avoid copying provider response bodies into logs; they can contain
-    // request diagnostics and must not become a student-data side channel.
-    throw new Error(`Cloudmersive scan returned HTTP ${response.status}.`);
-  }
-
-  return (await response.json()) as CloudmersiveResponse;
 }
 
 function failedResult(
@@ -218,7 +232,7 @@ function failedResult(
   };
 }
 
-export async function scanUploadedDocument(input: ScanInput): Promise<ScanResult> {
+export async function scanUploadedDocument(input: ScanInput, storedCopy?: Blob): Promise<ScanResult> {
   const apiKey = process.env.CLOUDMERSIVE_API_KEY?.trim();
   if (!apiKey) {
     return failedResult("CLOUDMERSIVE_API_KEY not configured — failing closed.");
@@ -227,16 +241,22 @@ export async function scanUploadedDocument(input: ScanInput): Promise<ScanResult
   let bytes: Uint8Array;
   let filename: string;
   try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const bucket = input.bucket ?? "student-documents";
-    const { data: blob, error } = await supabaseAdmin.storage
-      .from(bucket)
-      .download(input.storage_path);
-    if (error || !blob) {
-      return failedResult(error?.message ?? "Could not read uploaded object for AV scan.");
+    let blob: Blob;
+    if (storedCopy !== undefined) {
+      // The registration handler supplies the same immutable Blob it hashed
+      // and sniffed. Never fall back to a different storage read on bad input.
+      if (!(storedCopy instanceof Blob)) throw new Error("The reviewed file copy is unavailable.");
+      blob = storedCopy;
+    } else {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const bucket = input.bucket ?? "student-documents";
+      const stored = await supabaseAdmin.storage.from(bucket).download(input.storage_path);
+      if (stored.error || !(stored.data instanceof Blob)) throw new Error("Could not read uploaded object for AV scan.");
+      blob = stored.data;
     }
-    bytes = new Uint8Array(await blob.arrayBuffer());
     const maxScanBytes = maxScanBytesFromEnvironment();
+    if (blob.size < 1 || blob.size > maxScanBytes) return failedResult("File is empty or exceeds the configured malware scan limit.");
+    bytes = new Uint8Array(await blob.arrayBuffer());
     if (bytes.byteLength > maxScanBytes) {
       return failedResult(`File exceeds the configured ${maxScanBytes}-byte malware scan limit.`);
     }
@@ -256,7 +276,8 @@ export async function scanUploadedDocument(input: ScanInput): Promise<ScanResult
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return failedResult(message, scanId, message === "scan_timeout" ? "timeout" : "failed");
+    return failedResult("The security scan could not be confirmed.", scanId,
+      message === "scan_timeout" ? "timeout" : "failed");
   }
 
   const code = verdictCodeFor(body);

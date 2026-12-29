@@ -1,0 +1,113 @@
+{
+  "schema": "private-notes-history-review-v1",
+  "date": "2026-11-29",
+  "source_parent": "299979cf7f1fa2ff0a77dc7b0f21203f1a18736d",
+  "release_gate": "R1",
+  "workstream": "5",
+  "bundle": "P2",
+  "reviewed_endpoints": 6,
+  "focused_application_tests": 196,
+  "local_database_component_tests": 19,
+  "sql_draft": "docs/database-proposals/private-notes-history/restrict-private-history.review.sql",
+  "sql_draft_number": 18,
+  "canonical_migrations": 225,
+  "prior_control_drafts": 41,
+  "previous_separate_verified_drafts": 17,
+  "new_separate_unverified_integration_drafts": 1,
+  "native_authority_races_verified": false,
+  "full_schema_replay_verified": false,
+  "hosted_verified": false,
+  "whole_bundle_complete": false,
+  "ready_for_cutover": false,
+  "local_component_test_scope": "Original policy definitions plus proposed policy/trigger body in disposable PGlite; authority helper is an explicit stub. Full proposed installation rejects that stub. No native lock/concurrency/integration claim.",
+  "verified_sources": [
+    {
+      "path": "src/lib/private-history-access.server.ts",
+      "sha256": "b9f9cbc44c8dcd552b3bbdbe84f577a388c6431cd1f60e32f37c6a4d86d4d41b"
+    },
+    {
+      "path": "src/lib/counselor-notes.functions.ts",
+      "sha256": "ae6299d32c0cd9de89ca1fd92e08001c640dc973b6a6a1960587d622f9ca97d8"
+    },
+    {
+      "path": "src/lib/audit.functions.ts",
+      "sha256": "567fd7797621d71094ffd748a4d0121b07400ea7eea74d274c2e272d25fa76f0"
+    },
+    {
+      "path": "src/components/students/CounselorNotesPanel.tsx",
+      "sha256": "a8a08ae480a8fd14bba35e712d5739c42acfcf2c96212e7bbfc2f265ef55e8d1"
+    },
+    {
+      "path": "src/components/students/AuditTrailPanel.tsx",
+      "sha256": "b030423a6380c2f9c5bd8f97682d160510208457684980347c034dfca97a6b0a"
+    },
+    {
+      "path": "src/components/history/StudentActivityHistory.tsx",
+      "sha256": "9d9ea9ef8e3587c53c7a15d2e412d43c519fba1a6889a0cd8ab239ff149512ac"
+    },
+    {
+      "path": "src/components/history/OrganizationActivityHistory.tsx",
+      "sha256": "64662eeba6ba90ba663dd509002fa15c99266da66324270eb938c45bbc8de84e"
+    },
+    {
+      "path": "tests/unit/private-notes-history-safety.test.ts",
+      "sha256": "9daf2cb265101c289fde4def16c88deb4710906ae5e36c17c7e6ad1ca09b0a86"
+    },
+    {
+      "path": "tests/unit/private-notes-session.test.tsx",
+      "sha256": "2e7621f3a72d38701a4e016b7e62a2d3c2b80ad2a41d3e572480e4ac1c5d1318"
+    },
+    {
+      "path": "tests/database/private-notes-history.test.mjs",
+      "sha256": "c37e5b6ac3d1face4de82d3e8af725c94ea2711e6ae7fe23c4b77cc4248248b8"
+    },
+    {
+      "path": "docs/database-proposals/private-notes-history/restrict-private-history.review.sql",
+      "sha256": "7fa11af8f7ca1a956c777c91a9f06a2216b772979ffad57eb95bdac2a84ce0da"
+    }
+  ],
+  "typescript": true,
+  "service_role_component_checks_trigger_rejection": true,
+  "runtime": {
+    "schema": "transitionforward-runtime-source-v1",
+    "algorithm": "sha256",
+    "fingerprint": "27b6d7a74e30b38cef207827ba0eb9f1aacfbc739d4fec1da203384a8f8707e8",
+    "fileCount": 1257
+  },
+  "node_version": "22.16.0",
+  "environment_file_free_staging_build": true,
+  "service_worker_build": true,
+  "release_authorization_granted": false,
+  "hosted_actions": false,
+  "production_access": false,
+  "final_full_unit_suite": "passed",
+  "full_unit_tests": 7065,
+  "full_unit_files": 417,
+  "readiness_inventory_contracts": 44,
+  "verification_logs": [
+    {
+      "check": "full_unit_suite",
+      "sha256": "470e78aa42ed1b0cbcd7d984d7e997bcae55a95b3ee7fd0c03b19a5e4dd35562"
+    },
+    {
+      "check": "focused_notes_history",
+      "sha256": "79e763e0c1510e771d2fb03d53929187810dd2abb0d23921825ef6458a6dfe29"
+    },
+    {
+      "check": "database_components",
+      "sha256": "b9078fd12134ba2d8a89a72920fd563ad7fc7d665ec9d60a4b5456ca1e3eae79"
+    },
+    {
+      "check": "typescript",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "environment_file_free_staging_build",
+      "sha256": "20794aa24726b06c791eba3eb4011632ea33de260b735e09a486801ab0f39c2c"
+    },
+    {
+      "check": "readiness_inventory_contracts",
+      "sha256": "e60d3c70632822369255637d83401efe11f61267abe8b43a6a89c65e1fc370f8"
+    }
+  ]
+}

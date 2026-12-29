@@ -1,0 +1,1678 @@
+TAP version 13
+# Subtest: parent: copies require explicit student editing, never implicit Owner privilege
+ok 1 - parent: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 41.566164
+  type: 'test'
+  ...
+# Subtest: case_manager: copies require explicit student editing, never implicit Owner privilege
+ok 2 - case_manager: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 25.664569
+  type: 'test'
+  ...
+# Subtest: student: copies require explicit student editing, never implicit Owner privilege
+ok 3 - student: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 25.905772
+  type: 'test'
+  ...
+# Subtest: school_admin: copies require explicit student editing, never implicit Owner privilege
+ok 4 - school_admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 25.947294
+  type: 'test'
+  ...
+# Subtest: district_admin: copies require explicit student editing, never implicit Owner privilege
+ok 5 - district_admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 26.83846
+  type: 'test'
+  ...
+# Subtest: admin: copies require explicit student editing, never implicit Owner privilege
+ok 6 - admin: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 28.596323
+  type: 'test'
+  ...
+# Subtest: partner: copies require explicit student editing, never implicit Owner privilege
+ok 7 - partner: copies require explicit student editing, never implicit Owner privilege
+  ---
+  duration_ms: 21.488886
+  type: 'test'
+  ...
+# Subtest: action: record-only promotion does not create copies
+ok 8 - action: record-only promotion does not create copies
+  ---
+  duration_ms: 23.137064
+  type: 'test'
+  ...
+# Subtest: decision: record-only promotion does not create copies
+ok 9 - decision: record-only promotion does not create copies
+  ---
+  duration_ms: 23.859955
+  type: 'test'
+  ...
+# Subtest: question: record-only promotion does not create copies
+ok 10 - question: record-only promotion does not create copies
+  ---
+  duration_ms: 24.033156
+  type: 'test'
+  ...
+# Subtest: feedback: record-only promotion does not create copies
+ok 11 - feedback: record-only promotion does not create copies
+  ---
+  duration_ms: 23.315142
+  type: 'test'
+  ...
+# Subtest: channel_actions: suppressed insert rolls back the primary, copies and receipt
+ok 12 - channel_actions: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 26.27599
+  type: 'test'
+  ...
+# Subtest: action_items: suppressed insert rolls back the primary, copies and receipt
+ok 13 - action_items: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 30.601228
+  type: 'test'
+  ...
+# Subtest: calendar_events: suppressed insert rolls back the primary, copies and receipt
+ok 14 - calendar_events: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 29.527447
+  type: 'test'
+  ...
+# Subtest: channel_record_requests: suppressed insert rolls back the primary, copies and receipt
+ok 15 - channel_record_requests: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 26.534101
+  type: 'test'
+  ...
+# Subtest: channel_record_mirrors: suppressed insert rolls back the primary, copies and receipt
+ok 16 - channel_record_mirrors: suppressed insert rolls back the primary, copies and receipt
+  ---
+  duration_ms: 29.192041
+  type: 'test'
+  ...
+# Subtest: status, task completion and activity commit together; old revision and replay fail
+ok 17 - status, task completion and activity commit together; old revision and replay fail
+  ---
+  duration_ms: 35.173087
+  type: 'test'
+  ...
+# Subtest: suppressed channel update rolls task completion and activity back
+ok 18 - suppressed channel update rolls task completion and activity back
+  ---
+  duration_ms: 32.401113
+  type: 'test'
+  ...
+# Subtest: membership: changed context prevents all creation
+ok 19 - membership: changed context prevents all creation
+  ---
+  duration_ms: 27.663014
+  type: 'test'
+  ...
+# Subtest: student_access: changed context prevents all creation
+ok 20 - student_access: changed context prevents all creation
+  ---
+  duration_ms: 25.694413
+  type: 'test'
+  ...
+# Subtest: archive: changed context prevents all creation
+ok 21 - archive: changed context prevents all creation
+  ---
+  duration_ms: 25.865721
+  type: 'test'
+  ...
+# Subtest: message: changed context prevents all creation
+ok 22 - message: changed context prevents all creation
+  ---
+  duration_ms: 25.454972
+  type: 'test'
+  ...
+# Subtest: unused request is cancelled permanently and cannot later create
+ok 23 - unused request is cancelled permanently and cannot later create
+  ---
+  duration_ms: 23.43913
+  type: 'test'
+  ...
+# Subtest: record deletion retains copies and recovery reports deleted without recreation
+ok 24 - record deletion retains copies and recovery reports deleted without recreation
+  ---
+  duration_ms: 31.467475
+  type: 'test'
+  ...
+# Subtest: independently edited task prevents a partial channel status update
+ok 25 - independently edited task prevents a partial channel status update
+  ---
+  duration_ms: 29.828241
+  type: 'test'
+  ...
+# Subtest: unverified legacy links cannot be silently adopted
+ok 26 - unverified legacy links cannot be silently adopted
+  ---
+  duration_ms: 28.950586
+  type: 'test'
+  ...
+# Subtest: recovery waits for creation COMMIT without replay
+ok 27 - recovery waits for creation COMMIT without replay
+  ---
+  duration_ms: 103.090294
+  type: 'test'
+  ...
+# Subtest: recovery waits for creation ROLLBACK without replay
+ok 28 - recovery waits for creation ROLLBACK without replay
+  ---
+  duration_ms: 96.914354
+  type: 'test'
+  ...
+# Subtest: membership: removal/edit waits until creation commits
+ok 29 - membership: removal/edit waits until creation commits
+  ---
+  duration_ms: 90.531884
+  type: 'test'
+  ...
+# Subtest: student_access: removal/edit waits until creation commits
+ok 30 - student_access: removal/edit waits until creation commits
+  ---
+  duration_ms: 95.508163
+  type: 'test'
+  ...
+# Subtest: message: removal/edit waits until creation commits
+ok 31 - message: removal/edit waits until creation commits
+  ---
+  duration_ms: 95.97748
+  type: 'test'
+  ...
+# Subtest: anon: direct writes and private recovery data are unavailable
+ok 32 - anon: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 8.120524
+  type: 'test'
+  ...
+# Subtest: authenticated: direct writes and private recovery data are unavailable
+ok 33 - authenticated: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 8.089727
+  type: 'test'
+  ...
+# Subtest: service_role: direct writes and private recovery data are unavailable
+ok 34 - service_role: direct writes and private recovery data are unavailable
+  ---
+  duration_ms: 7.19066
+  type: 'test'
+  ...
+# Subtest: parent: channel membership alone never supplies missing student access
+ok 35 - parent: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 28.287257
+  type: 'test'
+  ...
+# Subtest: case_manager: channel membership alone never supplies missing student access
+ok 36 - case_manager: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 26.430354
+  type: 'test'
+  ...
+# Subtest: student: channel membership alone never supplies missing student access
+ok 37 - student: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 24.18887
+  type: 'test'
+  ...
+# Subtest: school_admin: channel membership alone never supplies missing student access
+ok 38 - school_admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 25.371646
+  type: 'test'
+  ...
+# Subtest: district_admin: channel membership alone never supplies missing student access
+ok 39 - district_admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 24.209462
+  type: 'test'
+  ...
+# Subtest: admin: channel membership alone never supplies missing student access
+ok 40 - admin: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 24.585519
+  type: 'test'
+  ...
+# Subtest: partner: channel membership alone never supplies missing student access
+ok 41 - partner: channel membership alone never supplies missing student access
+  ---
+  duration_ms: 25.554601
+  type: 'test'
+  ...
+# Subtest: existing record reads disappear after explicit student access is removed
+ok 42 - existing record reads disappear after explicit student access is removed
+  ---
+  duration_ms: 32.790691
+  type: 'test'
+  ...
+# Subtest: bounded channel writer catalogue has only the reviewed creation and write operations
+ok 43 - bounded channel writer catalogue has only the reviewed creation and write operations
+  ---
+  duration_ms: 15.919092
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"kind":"bad"}
+ok 44 - invalid creation fields fail before saving: {"kind":"bad"}
+  ---
+  duration_ms: 21.539684
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"priority":"bad"}
+ok 45 - invalid creation fields fail before saving: {"priority":"bad"}
+  ---
+  duration_ms: 21.002082
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"due_at":"infinity"}
+ok 46 - invalid creation fields fail before saving: {"due_at":"infinity"}
+  ---
+  duration_ms: 21.534136
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"unexpected":"field"}
+ok 47 - invalid creation fields fail before saving: {"unexpected":"field"}
+  ---
+  duration_ms: 20.885156
+  type: 'test'
+  ...
+# Subtest: invalid creation fields fail before saving: {"create_action_item":"true"}
+ok 48 - invalid creation fields fail before saving: {"create_action_item":"true"}
+  ---
+  duration_ms: 20.440384
+  type: 'test'
+  ...
+# Subtest: a channel assignee cannot receive a student task without explicit student access
+ok 49 - a channel assignee cannot receive a student task without explicit student access
+  ---
+  duration_ms: 31.294444
+  type: 'test'
+  ...
+# Subtest: null operation is rejected without writing a record
+ok 50 - null operation is rejected without writing a record
+  ---
+  duration_ms: 26.900673
+  type: 'test'
+  ...
+# Subtest: chat removal remove blocks active records even when student access remains
+ok 51 - chat removal remove blocks active records even when student access remains
+  ---
+  duration_ms: 28.960742
+  type: 'test'
+  ...
+# Subtest: chat removal keep_read_only blocks active records even when student access remains
+ok 52 - chat removal keep_read_only blocks active records even when student access remains
+  ---
+  duration_ms: 28.978287
+  type: 'test'
+  ...
+# Subtest: anon: reviewed RPC grants and private context helper are exact
+ok 53 - anon: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 8.659007
+  type: 'test'
+  ...
+# Subtest: authenticated: reviewed RPC grants and private context helper are exact
+ok 54 - authenticated: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 10.083086
+  type: 'test'
+  ...
+# Subtest: service_role: reviewed RPC grants and private context helper are exact
+ok 55 - service_role: reviewed RPC grants and private context helper are exact
+  ---
+  duration_ms: 9.335066
+  type: 'test'
+  ...
+# Subtest: parent: explicit student editing controls reviewed goal batches
+ok 56 - parent: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 38.281738
+  type: 'test'
+  ...
+# Subtest: case_manager: explicit student editing controls reviewed goal batches
+ok 57 - case_manager: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 24.352589
+  type: 'test'
+  ...
+# Subtest: student: explicit student editing controls reviewed goal batches
+ok 58 - student: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 22.38566
+  type: 'test'
+  ...
+# Subtest: school_admin: explicit student editing controls reviewed goal batches
+ok 59 - school_admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 21.483219
+  type: 'test'
+  ...
+# Subtest: district_admin: explicit student editing controls reviewed goal batches
+ok 60 - district_admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 27.371264
+  type: 'test'
+  ...
+# Subtest: admin: explicit student editing controls reviewed goal batches
+ok 61 - admin: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 23.942478
+  type: 'test'
+  ...
+# Subtest: partner: explicit student editing controls reviewed goal batches
+ok 62 - partner: explicit student editing controls reviewed goal batches
+  ---
+  duration_ms: 19.567918
+  type: 'test'
+  ...
+# Subtest: parent: no implicit access to another student's batch
+ok 63 - parent: no implicit access to another student's batch
+  ---
+  duration_ms: 19.817846
+  type: 'test'
+  ...
+# Subtest: case_manager: no implicit access to another student's batch
+ok 64 - case_manager: no implicit access to another student's batch
+  ---
+  duration_ms: 19.279363
+  type: 'test'
+  ...
+# Subtest: student: no implicit access to another student's batch
+ok 65 - student: no implicit access to another student's batch
+  ---
+  duration_ms: 20.265751
+  type: 'test'
+  ...
+# Subtest: school_admin: no implicit access to another student's batch
+ok 66 - school_admin: no implicit access to another student's batch
+  ---
+  duration_ms: 21.831243
+  type: 'test'
+  ...
+# Subtest: district_admin: no implicit access to another student's batch
+ok 67 - district_admin: no implicit access to another student's batch
+  ---
+  duration_ms: 19.50261
+  type: 'test'
+  ...
+# Subtest: admin: no implicit access to another student's batch
+ok 68 - admin: no implicit access to another student's batch
+  ---
+  duration_ms: 19.315327
+  type: 'test'
+  ...
+# Subtest: partner: no implicit access to another student's batch
+ok 69 - partner: no implicit access to another student's batch
+  ---
+  duration_ms: 23.00871
+  type: 'test'
+  ...
+# Subtest: maximum 20 selected goals save with unique exact receipts
+ok 70 - maximum 20 selected goals save with unique exact receipts
+  ---
+  duration_ms: 23.596588
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 71 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 18.781651
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 72 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 18.367207
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 73 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 19.063136
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 74 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 18.795301
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 75 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 20.74125
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 76 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 21.433544
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 77 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 19.726827
+  type: 'test'
+  ...
+# Subtest: invalid full batch is rejected before any goal is saved
+ok 78 - invalid full batch is rejected before any goal is saved
+  ---
+  duration_ms: 20.057708
+  type: 'test'
+  ...
+# Subtest: second-goal: rolls back all goals and creation receipts
+ok 79 - second-goal: rolls back all goals and creation receipts
+  ---
+  duration_ms: 24.093407
+  type: 'test'
+  ...
+# Subtest: changed-goal: rolls back all goals and creation receipts
+ok 80 - changed-goal: rolls back all goals and creation receipts
+  ---
+  duration_ms: 23.188572
+  type: 'test'
+  ...
+# Subtest: batch-insert: rolls back all goals and creation receipts
+ok 81 - batch-insert: rolls back all goals and creation receipts
+  ---
+  duration_ms: 21.516448
+  type: 'test'
+  ...
+# Subtest: batch-commit: rolls back all goals and creation receipts
+ok 82 - batch-commit: rolls back all goals and creation receipts
+  ---
+  duration_ms: 25.628324
+  type: 'test'
+  ...
+# Subtest: unused request is cancelled and late submission cannot recreate it
+ok 83 - unused request is cancelled and late submission cannot recreate it
+  ---
+  duration_ms: 19.35034
+  type: 'test'
+  ...
+# Subtest: later deleted goals are counted truthfully and never recreated by recovery
+ok 84 - later deleted goals are counted truthfully and never recreated by recovery
+  ---
+  duration_ms: 24.115731
+  type: 'test'
+  ...
+# Subtest: recovery waits for in-flight COMMIT without repeating the batch
+ok 85 - recovery waits for in-flight COMMIT without repeating the batch
+  ---
+  duration_ms: 91.513044
+  type: 'test'
+  ...
+# Subtest: recovery waits for in-flight ROLLBACK without repeating the batch
+ok 86 - recovery waits for in-flight ROLLBACK without repeating the batch
+  ---
+  duration_ms: 88.923545
+  type: 'test'
+  ...
+# Subtest: ownership loss save-first COMMIT serializes against the whole batch
+ok 87 - ownership loss save-first COMMIT serializes against the whole batch
+  ---
+  duration_ms: 89.184516
+  type: 'test'
+  ...
+# Subtest: ownership loss removal-first COMMIT serializes against the whole batch
+ok 88 - ownership loss removal-first COMMIT serializes against the whole batch
+  ---
+  duration_ms: 87.4621
+  type: 'test'
+  ...
+# Subtest: ownership loss save-first ROLLBACK serializes against the whole batch
+ok 89 - ownership loss save-first ROLLBACK serializes against the whole batch
+  ---
+  duration_ms: 90.172715
+  type: 'test'
+  ...
+# Subtest: ownership loss removal-first ROLLBACK serializes against the whole batch
+ok 90 - ownership loss removal-first ROLLBACK serializes against the whole batch
+  ---
+  duration_ms: 90.120598
+  type: 'test'
+  ...
+# Subtest: anon: private receipts and function grants match the boundary
+ok 91 - anon: private receipts and function grants match the boundary
+  ---
+  duration_ms: 8.998532
+  type: 'test'
+  ...
+# Subtest: authenticated: private receipts and function grants match the boundary
+ok 92 - authenticated: private receipts and function grants match the boundary
+  ---
+  duration_ms: 7.841036
+  type: 'test'
+  ...
+# Subtest: service_role: private receipts and function grants match the boundary
+ok 93 - service_role: private receipts and function grants match the boundary
+  ---
+  duration_ms: 8.103361
+  type: 'test'
+  ...
+# Subtest: parent: create requires explicit editing authority
+ok 94 - parent: create requires explicit editing authority
+  ---
+  duration_ms: 42.261529
+  type: 'test'
+  ...
+# Subtest: parent: fields requires explicit editing authority
+ok 95 - parent: fields requires explicit editing authority
+  ---
+  duration_ms: 22.053401
+  type: 'test'
+  ...
+# Subtest: parent: agenda_add requires explicit editing authority
+ok 96 - parent: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 22.102545
+  type: 'test'
+  ...
+# Subtest: parent: agenda_edit requires explicit editing authority
+ok 97 - parent: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 23.404028
+  type: 'test'
+  ...
+# Subtest: parent: agenda_delete requires explicit editing authority
+ok 98 - parent: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 23.201893
+  type: 'test'
+  ...
+# Subtest: parent: question_add requires explicit editing authority
+ok 99 - parent: question_add requires explicit editing authority
+  ---
+  duration_ms: 22.781499
+  type: 'test'
+  ...
+# Subtest: parent: action_add requires explicit editing authority
+ok 100 - parent: action_add requires explicit editing authority
+  ---
+  duration_ms: 21.019411
+  type: 'test'
+  ...
+# Subtest: parent: action_status requires explicit editing authority
+ok 101 - parent: action_status requires explicit editing authority
+  ---
+  duration_ms: 23.031656
+  type: 'test'
+  ...
+# Subtest: case_manager: create requires explicit editing authority
+ok 102 - case_manager: create requires explicit editing authority
+  ---
+  duration_ms: 24.659761
+  type: 'test'
+  ...
+# Subtest: case_manager: fields requires explicit editing authority
+ok 103 - case_manager: fields requires explicit editing authority
+  ---
+  duration_ms: 24.230925
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_add requires explicit editing authority
+ok 104 - case_manager: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 20.969756
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_edit requires explicit editing authority
+ok 105 - case_manager: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 22.001623
+  type: 'test'
+  ...
+# Subtest: case_manager: agenda_delete requires explicit editing authority
+ok 106 - case_manager: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 21.002676
+  type: 'test'
+  ...
+# Subtest: case_manager: question_add requires explicit editing authority
+ok 107 - case_manager: question_add requires explicit editing authority
+  ---
+  duration_ms: 20.699439
+  type: 'test'
+  ...
+# Subtest: case_manager: action_add requires explicit editing authority
+ok 108 - case_manager: action_add requires explicit editing authority
+  ---
+  duration_ms: 21.868992
+  type: 'test'
+  ...
+# Subtest: case_manager: action_status requires explicit editing authority
+ok 109 - case_manager: action_status requires explicit editing authority
+  ---
+  duration_ms: 22.826166
+  type: 'test'
+  ...
+# Subtest: student: create requires explicit editing authority
+ok 110 - student: create requires explicit editing authority
+  ---
+  duration_ms: 22.142294
+  type: 'test'
+  ...
+# Subtest: student: fields requires explicit editing authority
+ok 111 - student: fields requires explicit editing authority
+  ---
+  duration_ms: 21.239534
+  type: 'test'
+  ...
+# Subtest: student: agenda_add requires explicit editing authority
+ok 112 - student: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 21.116828
+  type: 'test'
+  ...
+# Subtest: student: agenda_edit requires explicit editing authority
+ok 113 - student: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 21.630363
+  type: 'test'
+  ...
+# Subtest: student: agenda_delete requires explicit editing authority
+ok 114 - student: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.85318
+  type: 'test'
+  ...
+# Subtest: student: question_add requires explicit editing authority
+ok 115 - student: question_add requires explicit editing authority
+  ---
+  duration_ms: 20.801121
+  type: 'test'
+  ...
+# Subtest: student: action_add requires explicit editing authority
+ok 116 - student: action_add requires explicit editing authority
+  ---
+  duration_ms: 20.82708
+  type: 'test'
+  ...
+# Subtest: student: action_status requires explicit editing authority
+ok 117 - student: action_status requires explicit editing authority
+  ---
+  duration_ms: 20.606839
+  type: 'test'
+  ...
+# Subtest: school_admin: create requires explicit editing authority
+ok 118 - school_admin: create requires explicit editing authority
+  ---
+  duration_ms: 22.16501
+  type: 'test'
+  ...
+# Subtest: school_admin: fields requires explicit editing authority
+ok 119 - school_admin: fields requires explicit editing authority
+  ---
+  duration_ms: 21.202186
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_add requires explicit editing authority
+ok 120 - school_admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 22.511051
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_edit requires explicit editing authority
+ok 121 - school_admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 21.446956
+  type: 'test'
+  ...
+# Subtest: school_admin: agenda_delete requires explicit editing authority
+ok 122 - school_admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 22.115484
+  type: 'test'
+  ...
+# Subtest: school_admin: question_add requires explicit editing authority
+ok 123 - school_admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 21.590492
+  type: 'test'
+  ...
+# Subtest: school_admin: action_add requires explicit editing authority
+ok 124 - school_admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 20.81986
+  type: 'test'
+  ...
+# Subtest: school_admin: action_status requires explicit editing authority
+ok 125 - school_admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 22.860507
+  type: 'test'
+  ...
+# Subtest: district_admin: create requires explicit editing authority
+ok 126 - district_admin: create requires explicit editing authority
+  ---
+  duration_ms: 23.655917
+  type: 'test'
+  ...
+# Subtest: district_admin: fields requires explicit editing authority
+ok 127 - district_admin: fields requires explicit editing authority
+  ---
+  duration_ms: 21.906148
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_add requires explicit editing authority
+ok 128 - district_admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 22.35136
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_edit requires explicit editing authority
+ok 129 - district_admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 22.100441
+  type: 'test'
+  ...
+# Subtest: district_admin: agenda_delete requires explicit editing authority
+ok 130 - district_admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.996757
+  type: 'test'
+  ...
+# Subtest: district_admin: question_add requires explicit editing authority
+ok 131 - district_admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 22.259371
+  type: 'test'
+  ...
+# Subtest: district_admin: action_add requires explicit editing authority
+ok 132 - district_admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 20.677015
+  type: 'test'
+  ...
+# Subtest: district_admin: action_status requires explicit editing authority
+ok 133 - district_admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 22.383808
+  type: 'test'
+  ...
+# Subtest: admin: create requires explicit editing authority
+ok 134 - admin: create requires explicit editing authority
+  ---
+  duration_ms: 22.007561
+  type: 'test'
+  ...
+# Subtest: admin: fields requires explicit editing authority
+ok 135 - admin: fields requires explicit editing authority
+  ---
+  duration_ms: 22.60378
+  type: 'test'
+  ...
+# Subtest: admin: agenda_add requires explicit editing authority
+ok 136 - admin: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 20.516673
+  type: 'test'
+  ...
+# Subtest: admin: agenda_edit requires explicit editing authority
+ok 137 - admin: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 20.936986
+  type: 'test'
+  ...
+# Subtest: admin: agenda_delete requires explicit editing authority
+ok 138 - admin: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 23.490097
+  type: 'test'
+  ...
+# Subtest: admin: question_add requires explicit editing authority
+ok 139 - admin: question_add requires explicit editing authority
+  ---
+  duration_ms: 22.584933
+  type: 'test'
+  ...
+# Subtest: admin: action_add requires explicit editing authority
+ok 140 - admin: action_add requires explicit editing authority
+  ---
+  duration_ms: 21.370872
+  type: 'test'
+  ...
+# Subtest: admin: action_status requires explicit editing authority
+ok 141 - admin: action_status requires explicit editing authority
+  ---
+  duration_ms: 21.7743
+  type: 'test'
+  ...
+# Subtest: partner: create requires explicit editing authority
+ok 142 - partner: create requires explicit editing authority
+  ---
+  duration_ms: 20.69454
+  type: 'test'
+  ...
+# Subtest: partner: fields requires explicit editing authority
+ok 143 - partner: fields requires explicit editing authority
+  ---
+  duration_ms: 21.381988
+  type: 'test'
+  ...
+# Subtest: partner: agenda_add requires explicit editing authority
+ok 144 - partner: agenda_add requires explicit editing authority
+  ---
+  duration_ms: 20.073154
+  type: 'test'
+  ...
+# Subtest: partner: agenda_edit requires explicit editing authority
+ok 145 - partner: agenda_edit requires explicit editing authority
+  ---
+  duration_ms: 20.971198
+  type: 'test'
+  ...
+# Subtest: partner: agenda_delete requires explicit editing authority
+ok 146 - partner: agenda_delete requires explicit editing authority
+  ---
+  duration_ms: 20.844919
+  type: 'test'
+  ...
+# Subtest: partner: question_add requires explicit editing authority
+ok 147 - partner: question_add requires explicit editing authority
+  ---
+  duration_ms: 19.834173
+  type: 'test'
+  ...
+# Subtest: partner: action_add requires explicit editing authority
+ok 148 - partner: action_add requires explicit editing authority
+  ---
+  duration_ms: 21.261726
+  type: 'test'
+  ...
+# Subtest: partner: action_status requires explicit editing authority
+ok 149 - partner: action_status requires explicit editing authority
+  ---
+  duration_ms: 19.799952
+  type: 'test'
+  ...
+# Subtest: create: access removal denies admin writes
+ok 150 - create: access removal denies admin writes
+  ---
+  duration_ms: 24.935778
+  type: 'test'
+  ...
+# Subtest: fields: access removal denies admin writes
+ok 151 - fields: access removal denies admin writes
+  ---
+  duration_ms: 27.708179
+  type: 'test'
+  ...
+# Subtest: agenda_add: access removal denies admin writes
+ok 152 - agenda_add: access removal denies admin writes
+  ---
+  duration_ms: 24.494764
+  type: 'test'
+  ...
+# Subtest: agenda_edit: access removal denies admin writes
+ok 153 - agenda_edit: access removal denies admin writes
+  ---
+  duration_ms: 26.461177
+  type: 'test'
+  ...
+# Subtest: agenda_delete: access removal denies admin writes
+ok 154 - agenda_delete: access removal denies admin writes
+  ---
+  duration_ms: 25.63981
+  type: 'test'
+  ...
+# Subtest: question_add: access removal denies admin writes
+ok 155 - question_add: access removal denies admin writes
+  ---
+  duration_ms: 26.252884
+  type: 'test'
+  ...
+# Subtest: action_add: access removal denies admin writes
+ok 156 - action_add: access removal denies admin writes
+  ---
+  duration_ms: 27.981681
+  type: 'test'
+  ...
+# Subtest: action_status: access removal denies admin writes
+ok 157 - action_status: access removal denies admin writes
+  ---
+  duration_ms: 26.226695
+  type: 'test'
+  ...
+# Subtest: fields: stale parent version is rejected
+ok 158 - fields: stale parent version is rejected
+  ---
+  duration_ms: 21.659538
+  type: 'test'
+  ...
+# Subtest: agenda_add: stale parent version is rejected
+ok 159 - agenda_add: stale parent version is rejected
+  ---
+  duration_ms: 22.813707
+  type: 'test'
+  ...
+# Subtest: agenda_edit: stale parent version is rejected
+ok 160 - agenda_edit: stale parent version is rejected
+  ---
+  duration_ms: 23.470107
+  type: 'test'
+  ...
+# Subtest: agenda_delete: stale parent version is rejected
+ok 161 - agenda_delete: stale parent version is rejected
+  ---
+  duration_ms: 22.724463
+  type: 'test'
+  ...
+# Subtest: question_add: stale parent version is rejected
+ok 162 - question_add: stale parent version is rejected
+  ---
+  duration_ms: 22.297138
+  type: 'test'
+  ...
+# Subtest: action_add: stale parent version is rejected
+ok 163 - action_add: stale parent version is rejected
+  ---
+  duration_ms: 22.415507
+  type: 'test'
+  ...
+# Subtest: action_status: stale parent version is rejected
+ok 164 - action_status: stale parent version is rejected
+  ---
+  duration_ms: 21.031288
+  type: 'test'
+  ...
+# Subtest: agenda_edit: other meeting child is denied
+ok 165 - agenda_edit: other meeting child is denied
+  ---
+  duration_ms: 23.126178
+  type: 'test'
+  ...
+# Subtest: agenda_delete: other meeting child is denied
+ok 166 - agenda_delete: other meeting child is denied
+  ---
+  duration_ms: 24.204876
+  type: 'test'
+  ...
+# Subtest: action_status: other meeting child is denied
+ok 167 - action_status: other meeting child is denied
+  ---
+  duration_ms: 24.814605
+  type: 'test'
+  ...
+# Subtest: agenda_add: completed meeting is immutable
+ok 168 - agenda_add: completed meeting is immutable
+  ---
+  duration_ms: 22.514916
+  type: 'test'
+  ...
+# Subtest: agenda_edit: completed meeting is immutable
+ok 169 - agenda_edit: completed meeting is immutable
+  ---
+  duration_ms: 25.266076
+  type: 'test'
+  ...
+# Subtest: agenda_delete: completed meeting is immutable
+ok 170 - agenda_delete: completed meeting is immutable
+  ---
+  duration_ms: 27.573796
+  type: 'test'
+  ...
+# Subtest: question_add: completed meeting is immutable
+ok 171 - question_add: completed meeting is immutable
+  ---
+  duration_ms: 31.469131
+  type: 'test'
+  ...
+# Subtest: action_add: completed meeting is immutable
+ok 172 - action_add: completed meeting is immutable
+  ---
+  duration_ms: 41.573601
+  type: 'test'
+  ...
+# Subtest: action_status: completed meeting is immutable
+ok 173 - action_status: completed meeting is immutable
+  ---
+  duration_ms: 24.483184
+  type: 'test'
+  ...
+# Subtest: creation receipt resolves without another meeting, agenda or activity
+ok 174 - creation receipt resolves without another meeting, agenda or activity
+  ---
+  duration_ms: 26.438975
+  type: 'test'
+  ...
+# Subtest: cancelled creation refuses delayed raw and RPC inserts
+ok 175 - cancelled creation refuses delayed raw and RPC inserts
+  ---
+  duration_ms: 23.068251
+  type: 'test'
+  ...
+# Subtest: creation recovery waits for COMMIT
+ok 176 - creation recovery waits for COMMIT
+  ---
+  duration_ms: 62.930722
+  type: 'test'
+  ...
+# Subtest: creation recovery waits for ROLLBACK
+ok 177 - creation recovery waits for ROLLBACK
+  ---
+  duration_ms: 63.679669
+  type: 'test'
+  ...
+# Subtest: fields: authority is held until transaction ends
+ok 178 - fields: authority is held until transaction ends
+  ---
+  duration_ms: 61.565231
+  type: 'test'
+  ...
+# Subtest: agenda_add: authority is held until transaction ends
+ok 179 - agenda_add: authority is held until transaction ends
+  ---
+  duration_ms: 61.284488
+  type: 'test'
+  ...
+# Subtest: question_add: authority is held until transaction ends
+ok 180 - question_add: authority is held until transaction ends
+  ---
+  duration_ms: 64.127816
+  type: 'test'
+  ...
+# Subtest: action_status: authority is held until transaction ends
+ok 181 - action_status: authority is held until transaction ends
+  ---
+  duration_ms: 59.604805
+  type: 'test'
+  ...
+# Subtest: completion waits for follow-up save and rejects old loaded revision
+ok 182 - completion waits for follow-up save and rejects old loaded revision
+  ---
+  duration_ms: 59.206224
+  type: 'test'
+  ...
+# Subtest: creation rolls back meeting, agenda, activity and receipt when meeting_agenda_items fails
+ok 183 - creation rolls back meeting, agenda, activity and receipt when meeting_agenda_items fails
+  ---
+  duration_ms: 22.459983
+  type: 'test'
+  ...
+# Subtest: creation rolls back meeting, agenda, activity and receipt when feed_events fails
+ok 184 - creation rolls back meeting, agenda, activity and receipt when feed_events fails
+  ---
+  duration_ms: 23.336355
+  type: 'test'
+  ...
+# Subtest: suppressed agenda save cannot produce a parent revision or false success
+ok 185 - suppressed agenda save cannot produce a parent revision or false success
+  ---
+  duration_ms: 22.521816
+  type: 'test'
+  ...
+# Subtest: Planning table writers match the reviewed routines and all run as their owner
+ok 186 - Planning table writers match the reviewed routines and all run as their owner
+  ---
+  duration_ms: 29.111585
+  type: 'test'
+  ...
+# Subtest: anon cannot directly insert goals
+ok 187 - anon cannot directly insert goals
+  ---
+  duration_ms: 9.473267
+  type: 'test'
+  ...
+# Subtest: anon cannot directly update goals
+ok 188 - anon cannot directly update goals
+  ---
+  duration_ms: 8.587913
+  type: 'test'
+  ...
+# Subtest: anon cannot directly delete goals
+ok 189 - anon cannot directly delete goals
+  ---
+  duration_ms: 8.260919
+  type: 'test'
+  ...
+# Subtest: anon cannot directly truncate goals
+ok 190 - anon cannot directly truncate goals
+  ---
+  duration_ms: 7.470837
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly insert goals
+ok 191 - authenticated cannot directly insert goals
+  ---
+  duration_ms: 8.165124
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly update goals
+ok 192 - authenticated cannot directly update goals
+  ---
+  duration_ms: 7.941517
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly delete goals
+ok 193 - authenticated cannot directly delete goals
+  ---
+  duration_ms: 8.597277
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly truncate goals
+ok 194 - authenticated cannot directly truncate goals
+  ---
+  duration_ms: 7.838352
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly insert goals
+ok 195 - service_role cannot directly insert goals
+  ---
+  duration_ms: 9.324493
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly update goals
+ok 196 - service_role cannot directly update goals
+  ---
+  duration_ms: 7.701895
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly delete goals
+ok 197 - service_role cannot directly delete goals
+  ---
+  duration_ms: 7.344266
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly truncate goals
+ok 198 - service_role cannot directly truncate goals
+  ---
+  duration_ms: 7.279199
+  type: 'test'
+  ...
+# Subtest: anon cannot directly insert action_items
+ok 199 - anon cannot directly insert action_items
+  ---
+  duration_ms: 7.902158
+  type: 'test'
+  ...
+# Subtest: anon cannot directly update action_items
+ok 200 - anon cannot directly update action_items
+  ---
+  duration_ms: 7.513162
+  type: 'test'
+  ...
+# Subtest: anon cannot directly delete action_items
+ok 201 - anon cannot directly delete action_items
+  ---
+  duration_ms: 8.123732
+  type: 'test'
+  ...
+# Subtest: anon cannot directly truncate action_items
+ok 202 - anon cannot directly truncate action_items
+  ---
+  duration_ms: 6.606815
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly insert action_items
+ok 203 - authenticated cannot directly insert action_items
+  ---
+  duration_ms: 8.294039
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly update action_items
+ok 204 - authenticated cannot directly update action_items
+  ---
+  duration_ms: 10.546486
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly delete action_items
+ok 205 - authenticated cannot directly delete action_items
+  ---
+  duration_ms: 8.099917
+  type: 'test'
+  ...
+# Subtest: authenticated cannot directly truncate action_items
+ok 206 - authenticated cannot directly truncate action_items
+  ---
+  duration_ms: 7.571269
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly insert action_items
+ok 207 - service_role cannot directly insert action_items
+  ---
+  duration_ms: 7.572271
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly update action_items
+ok 208 - service_role cannot directly update action_items
+  ---
+  duration_ms: 8.010171
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly delete action_items
+ok 209 - service_role cannot directly delete action_items
+  ---
+  duration_ms: 7.455094
+  type: 'test'
+  ...
+# Subtest: service_role cannot directly truncate action_items
+ok 210 - service_role cannot directly truncate action_items
+  ---
+  duration_ms: 6.688318
+  type: 'test'
+  ...
+# Subtest: parent: goal_create retains explicit role/access contract
+ok 211 - parent: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 38.105301
+  type: 'test'
+  ...
+# Subtest: parent: goal_status retains explicit role/access contract
+ok 212 - parent: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 22.899416
+  type: 'test'
+  ...
+# Subtest: parent: goal_delete retains explicit role/access contract
+ok 213 - parent: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 26.132253
+  type: 'test'
+  ...
+# Subtest: parent: action_create retains explicit role/access contract
+ok 214 - parent: action_create retains explicit role/access contract
+  ---
+  duration_ms: 20.80662
+  type: 'test'
+  ...
+# Subtest: parent: action_update retains explicit role/access contract
+ok 215 - parent: action_update retains explicit role/access contract
+  ---
+  duration_ms: 21.964356
+  type: 'test'
+  ...
+# Subtest: parent: action_delete retains explicit role/access contract
+ok 216 - parent: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.738107
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_create retains explicit role/access contract
+ok 217 - case_manager: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 20.993692
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_status retains explicit role/access contract
+ok 218 - case_manager: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 20.300467
+  type: 'test'
+  ...
+# Subtest: case_manager: goal_delete retains explicit role/access contract
+ok 219 - case_manager: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 21.076257
+  type: 'test'
+  ...
+# Subtest: case_manager: action_create retains explicit role/access contract
+ok 220 - case_manager: action_create retains explicit role/access contract
+  ---
+  duration_ms: 20.611996
+  type: 'test'
+  ...
+# Subtest: case_manager: action_update retains explicit role/access contract
+ok 221 - case_manager: action_update retains explicit role/access contract
+  ---
+  duration_ms: 20.776625
+  type: 'test'
+  ...
+# Subtest: case_manager: action_delete retains explicit role/access contract
+ok 222 - case_manager: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 22.666785
+  type: 'test'
+  ...
+# Subtest: student: goal_create retains explicit role/access contract
+ok 223 - student: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 20.884177
+  type: 'test'
+  ...
+# Subtest: student: goal_status retains explicit role/access contract
+ok 224 - student: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 20.630825
+  type: 'test'
+  ...
+# Subtest: student: goal_delete retains explicit role/access contract
+ok 225 - student: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.025002
+  type: 'test'
+  ...
+# Subtest: student: action_create retains explicit role/access contract
+ok 226 - student: action_create retains explicit role/access contract
+  ---
+  duration_ms: 20.749975
+  type: 'test'
+  ...
+# Subtest: student: action_update retains explicit role/access contract
+ok 227 - student: action_update retains explicit role/access contract
+  ---
+  duration_ms: 22.770821
+  type: 'test'
+  ...
+# Subtest: student: action_delete retains explicit role/access contract
+ok 228 - student: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.640981
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_create retains explicit role/access contract
+ok 229 - school_admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 20.434228
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_status retains explicit role/access contract
+ok 230 - school_admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 21.224001
+  type: 'test'
+  ...
+# Subtest: school_admin: goal_delete retains explicit role/access contract
+ok 231 - school_admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 21.320315
+  type: 'test'
+  ...
+# Subtest: school_admin: action_create retains explicit role/access contract
+ok 232 - school_admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 19.615844
+  type: 'test'
+  ...
+# Subtest: school_admin: action_update retains explicit role/access contract
+ok 233 - school_admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 21.169738
+  type: 'test'
+  ...
+# Subtest: school_admin: action_delete retains explicit role/access contract
+ok 234 - school_admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 19.074798
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_create retains explicit role/access contract
+ok 235 - district_admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 19.485037
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_status retains explicit role/access contract
+ok 236 - district_admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 20.122499
+  type: 'test'
+  ...
+# Subtest: district_admin: goal_delete retains explicit role/access contract
+ok 237 - district_admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 18.862118
+  type: 'test'
+  ...
+# Subtest: district_admin: action_create retains explicit role/access contract
+ok 238 - district_admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 20.393989
+  type: 'test'
+  ...
+# Subtest: district_admin: action_update retains explicit role/access contract
+ok 239 - district_admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 22.365641
+  type: 'test'
+  ...
+# Subtest: district_admin: action_delete retains explicit role/access contract
+ok 240 - district_admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 20.3826
+  type: 'test'
+  ...
+# Subtest: admin: goal_create retains explicit role/access contract
+ok 241 - admin: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 18.930311
+  type: 'test'
+  ...
+# Subtest: admin: goal_status retains explicit role/access contract
+ok 242 - admin: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 19.319567
+  type: 'test'
+  ...
+# Subtest: admin: goal_delete retains explicit role/access contract
+ok 243 - admin: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 18.583667
+  type: 'test'
+  ...
+# Subtest: admin: action_create retains explicit role/access contract
+ok 244 - admin: action_create retains explicit role/access contract
+  ---
+  duration_ms: 19.441923
+  type: 'test'
+  ...
+# Subtest: admin: action_update retains explicit role/access contract
+ok 245 - admin: action_update retains explicit role/access contract
+  ---
+  duration_ms: 20.828363
+  type: 'test'
+  ...
+# Subtest: admin: action_delete retains explicit role/access contract
+ok 246 - admin: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 18.333719
+  type: 'test'
+  ...
+# Subtest: partner: goal_create retains explicit role/access contract
+ok 247 - partner: goal_create retains explicit role/access contract
+  ---
+  duration_ms: 18.493363
+  type: 'test'
+  ...
+# Subtest: partner: goal_status retains explicit role/access contract
+ok 248 - partner: goal_status retains explicit role/access contract
+  ---
+  duration_ms: 19.015619
+  type: 'test'
+  ...
+# Subtest: partner: goal_delete retains explicit role/access contract
+ok 249 - partner: goal_delete retains explicit role/access contract
+  ---
+  duration_ms: 17.085027
+  type: 'test'
+  ...
+# Subtest: partner: action_create retains explicit role/access contract
+ok 250 - partner: action_create retains explicit role/access contract
+  ---
+  duration_ms: 17.702098
+  type: 'test'
+  ...
+# Subtest: partner: action_update retains explicit role/access contract
+ok 251 - partner: action_update retains explicit role/access contract
+  ---
+  duration_ms: 17.206361
+  type: 'test'
+  ...
+# Subtest: partner: action_delete retains explicit role/access contract
+ok 252 - partner: action_delete retains explicit role/access contract
+  ---
+  duration_ms: 17.631341
+  type: 'test'
+  ...
+# Subtest: goal_create: lost student access blocks writes even for admin
+ok 253 - goal_create: lost student access blocks writes even for admin
+  ---
+  duration_ms: 24.983069
+  type: 'test'
+  ...
+# Subtest: goal_status: lost student access blocks writes even for admin
+ok 254 - goal_status: lost student access blocks writes even for admin
+  ---
+  duration_ms: 26.325444
+  type: 'test'
+  ...
+# Subtest: goal_delete: lost student access blocks writes even for admin
+ok 255 - goal_delete: lost student access blocks writes even for admin
+  ---
+  duration_ms: 24.782126
+  type: 'test'
+  ...
+# Subtest: action_create: lost student access blocks writes even for admin
+ok 256 - action_create: lost student access blocks writes even for admin
+  ---
+  duration_ms: 24.99752
+  type: 'test'
+  ...
+# Subtest: action_update: lost student access blocks writes even for admin
+ok 257 - action_update: lost student access blocks writes even for admin
+  ---
+  duration_ms: 24.314651
+  type: 'test'
+  ...
+# Subtest: action_delete: lost student access blocks writes even for admin
+ok 258 - action_delete: lost student access blocks writes even for admin
+  ---
+  duration_ms: 23.525581
+  type: 'test'
+  ...
+# Subtest: goal_status: stale loaded revision is rejected
+ok 259 - goal_status: stale loaded revision is rejected
+  ---
+  duration_ms: 18.780525
+  type: 'test'
+  ...
+# Subtest: goal_delete: stale loaded revision is rejected
+ok 260 - goal_delete: stale loaded revision is rejected
+  ---
+  duration_ms: 18.225587
+  type: 'test'
+  ...
+# Subtest: action_update: stale loaded revision is rejected
+ok 261 - action_update: stale loaded revision is rejected
+  ---
+  duration_ms: 19.449885
+  type: 'test'
+  ...
+# Subtest: action_delete: stale loaded revision is rejected
+ok 262 - action_delete: stale loaded revision is rejected
+  ---
+  duration_ms: 18.818181
+  type: 'test'
+  ...
+# Subtest: goals: lost success resolves once without replay
+ok 263 - goals: lost success resolves once without replay
+  ---
+  duration_ms: 21.548669
+  type: 'test'
+  ...
+# Subtest: goals: failed or not-started request is permanently closed
+ok 264 - goals: failed or not-started request is permanently closed
+  ---
+  duration_ms: 87.637924
+  type: 'test'
+  ...
+# Subtest: goals: rollback leaves no committed marker or row
+ok 265 - goals: rollback leaves no committed marker or row
+  ---
+  duration_ms: 20.014435
+  type: 'test'
+  ...
+# Subtest: goals: receipt is scoped to exact actor and student
+ok 266 - goals: receipt is scoped to exact actor and student
+  ---
+  duration_ms: 25.792119
+  type: 'test'
+  ...
+# Subtest: action_items: lost success resolves once without replay
+ok 267 - action_items: lost success resolves once without replay
+  ---
+  duration_ms: 21.839939
+  type: 'test'
+  ...
+# Subtest: action_items: failed or not-started request is permanently closed
+ok 268 - action_items: failed or not-started request is permanently closed
+  ---
+  duration_ms: 18.493131
+  type: 'test'
+  ...
+# Subtest: action_items: rollback leaves no committed marker or row
+ok 269 - action_items: rollback leaves no committed marker or row
+  ---
+  duration_ms: 21.546206
+  type: 'test'
+  ...
+# Subtest: action_items: receipt is scoped to exact actor and student
+ok 270 - action_items: receipt is scoped to exact actor and student
+  ---
+  duration_ms: 22.286291
+  type: 'test'
+  ...
+# Subtest: goals: resolution waits for in-flight COMMIT
+ok 271 - goals: resolution waits for in-flight COMMIT
+  ---
+  duration_ms: 57.069101
+  type: 'test'
+  ...
+# Subtest: goals: resolution waits for in-flight ROLLBACK
+ok 272 - goals: resolution waits for in-flight ROLLBACK
+  ---
+  duration_ms: 56.313911
+  type: 'test'
+  ...
+# Subtest: action_items: resolution waits for in-flight COMMIT
+ok 273 - action_items: resolution waits for in-flight COMMIT
+  ---
+  duration_ms: 58.87182
+  type: 'test'
+  ...
+# Subtest: action_items: resolution waits for in-flight ROLLBACK
+ok 274 - action_items: resolution waits for in-flight ROLLBACK
+  ---
+  duration_ms: 59.108006
+  type: 'test'
+  ...
+# Subtest: creation resolution holds current role proof until commit
+ok 275 - creation resolution holds current role proof until commit
+  ---
+  duration_ms: 54.947552
+  type: 'test'
+  ...
+# Subtest: goals: deleting a created row never revives its old creation request
+ok 276 - goals: deleting a created row never revives its old creation request
+  ---
+  duration_ms: 24.150413
+  type: 'test'
+  ...
+# Subtest: action_items: deleting a created row never revives its old creation request
+ok 277 - action_items: deleting a created row never revives its old creation request
+  ---
+  duration_ms: 22.866406
+  type: 'test'
+  ...
+# Subtest: assigned reader may update only while current student access remains
+ok 278 - assigned reader may update only while current student access remains
+  ---
+  duration_ms: 29.82476
+  type: 'test'
+  ...
+1..278
+# tests 278
+# suites 0
+# pass 278
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7494.857724

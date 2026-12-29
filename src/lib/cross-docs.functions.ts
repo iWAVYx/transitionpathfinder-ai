@@ -49,8 +49,7 @@ export const listAllDocuments = createServerFn({ method: "GET" })
       .limit(200);
 
     if (error) {
-      console.error("listAllDocuments failed", error);
-      return { documents: [] as CrossDocumentRow[] };
+      throw new Error("Unable to load documents.");
     }
 
     type Row = {
@@ -70,15 +69,14 @@ export const listAllDocuments = createServerFn({ method: "GET" })
     const rows = (data ?? []) as unknown as Row[];
     const ids = rows.map((r) => r.id);
 
-    // Best-effort join to document_extractions.status. RLS scopes this to
-    // extractions on documents the user can already see, so a failure here
-    // just degrades to the binary uploaded/linked view.
+    // A failed lookup must not reclassify files as uploaded or linked.
     const statusByDoc: Record<string, string> = {};
     if (ids.length > 0) {
-      const { data: extRows } = await supabase
+      const { data: extRows, error: statusError } = await supabase
         .from("document_extractions")
         .select("document_id, status")
         .in("document_id", ids);
+      if (statusError) throw new Error("Unable to load document review status.");
       ((extRows ?? []) as Array<{ document_id: string; status: string }>).forEach(
         (e) => {
           statusByDoc[e.document_id] = e.status;

@@ -1,11 +1,5 @@
-// Counselor UI slice — collapsible panel rendering counselor_scope evidence
-// on the shared student profile surface (family/educator/admin). RLS filters
-// silently: educators who aren't the note's contributor see an empty list,
-// which is the correct outcome — the panel is discoverable to all educators
-// so contributors can find their own notes, but only the contributor or a
-// platform admin can read the content per the Proof-7 policy.
-
-import { useEffect, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { ShieldCheck, ChevronDown, Loader2 } from "lucide-react";
@@ -20,9 +14,36 @@ import {
 } from "@/lib/counselor-notes.functions";
 
 export function CounselorNotesPanel({ studentId }: { studentId: string }) {
+  const { user, loading } = useAuth();
+  if (loading || !user?.id) return null;
+  return <NotesSession key={`${user.id}:${studentId}`} studentId={studentId} actor={user.id} />;
+}
+function NotesSession({ studentId, actor }: { studentId: string; actor: string }) {
   const fetchNotes = useServerFn(listCounselorNotes);
   const addNote = useServerFn(createCounselorNote);
 
+  const alive = useRef(false),
+    busy = useRef(false),
+    read = useRef(0);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const storageKey = `tf:private-note-pending:${actor}:${studentId}`;
+  const pending = useRef<string | null>(null);
+  const [uncertain, setUncertain] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    try {
+      pending.current = sessionStorage.getItem(storageKey);
+      setUncertain(!!pending.current);
+    } catch {
+      setUncertain(true);
+    }
+  }, [storageKey]);
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -33,38 +54,86 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
 
   useEffect(() => {
     if (!open || loaded) return;
+    const ticket = ++read.current;
     setLoading(true);
-    fetchNotes({ data: { student_id: studentId } })
-      .then(({ notes }) => setNotes(notes))
-      .catch(() => setNotes([]))
+    setFailed(false);
+    setNotes([]);
+    fetchNotes({ data: { student_id: studentId, expected_viewer_id: actor } })
+      .then((result) => {
+        if (!alive.current || ticket !== read.current) return;
+        if (result.actor_id !== actor || result.student_id !== studentId) throw Error();
+        setNotes(result.notes);
+        if (
+          pending.current &&
+          result.notes.some((row) => row.id === pending.current && row.contributor_id === actor)
+        ) {
+          sessionStorage.removeItem(storageKey);
+          pending.current = null;
+          setUncertain(false);
+          setNote("");
+          setFocus("");
+        }
+      })
+      .catch(() => {
+        if (alive.current && ticket === read.current) setFailed(true);
+      })
       .finally(() => {
-        setLoaded(true);
-        setLoading(false);
+        if (alive.current && ticket === read.current) {
+          setLoaded(true);
+          setLoading(false);
+        }
       });
-  }, [open, loaded, studentId, fetchNotes]);
+    return () => {
+      ++read.current;
+    };
+  }, [open, loaded, studentId, actor, fetchNotes, attempt, storageKey]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!note.trim() || saving) return;
+    if (!note.trim() || busy.current || uncertain || !alive.current || !loaded || loading || failed)
+      return;
+    busy.current = true;
     setSaving(true);
+    const submitted = {
+      request_id: crypto.randomUUID(),
+      expected_viewer_id: actor,
+      student_id: studentId,
+      note: note.trim(),
+      focus: focus.trim() || null,
+    };
     try {
-      const { note: created } = await addNote({
-        data: {
-          student_id: studentId,
-          note: note.trim(),
-          focus: focus.trim() || null,
-        },
-      });
-      setNotes((prev) => [created, ...prev]);
+      // Persist only intent identity, never private note text. Uncertain requests cannot auto-repeat.
+      if (sessionStorage.getItem(storageKey)) throw Error();
+      sessionStorage.setItem(storageKey, submitted.request_id);
+      if (sessionStorage.getItem(storageKey) !== submitted.request_id) throw Error();
+      pending.current = submitted.request_id;
+      const result = await addNote({ data: submitted });
+      if (!alive.current) return;
+      if (
+        result.actor_id !== actor ||
+        result.student_id !== studentId ||
+        result.request_id !== submitted.request_id ||
+        result.note.id !== submitted.request_id ||
+        result.note.student_id !== studentId ||
+        result.note.contributor_id !== actor ||
+        result.note.note !== submitted.note ||
+        result.note.focus !== submitted.focus
+      )
+        throw Error();
+      sessionStorage.removeItem(storageKey);
+      pending.current = null;
+      setNotes((prev) => [result.note, ...prev]);
       setNote("");
       setFocus("");
       toast.success("Private counselor note saved.");
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't save this note.",
-      );
+    } catch {
+      if (alive.current) {
+        setUncertain(true);
+        toast.error("Your note was not confirmed saved. Check saved notes before continuing.");
+      }
     } finally {
-      setSaving(false);
+      busy.current = false;
+      if (alive.current) setSaving(false);
     }
   }
 
@@ -85,12 +154,10 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
             <ShieldCheck className="h-4 w-4" aria-hidden />
           </span>
           <span>
-            <span className="block font-display text-base">
-              Private Counselor Notes
-            </span>
+            <span className="block font-display text-base">Private Counselor Notes</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              Visible only to the note's author and platform admins. Not shown to
-              families, students, or peer educators.
+              Private to the author and authorized platform administrators who have student access.
+              Other team members cannot read these notes.
             </span>
           </span>
         </span>
@@ -102,6 +169,25 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
 
       {open && (
         <div id="counselor-notes-body" className="border-t px-5 py-5">
+          {uncertain && (
+            <div role="alert" className="mb-4 text-sm">
+              <p>
+                A previous save needs confirmation. Check saved notes; if it remains unconfirmed,
+                contact support before creating another copy.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading || saving}
+                onClick={() => {
+                  setLoaded(false);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                Check Saved Notes
+              </Button>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label
@@ -112,6 +198,7 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
               </label>
               <Input
                 id="counselor-note-focus"
+                disabled={saving || uncertain}
                 value={focus}
                 onChange={(e) => setFocus(e.target.value)}
                 placeholder="e.g. Post-secondary planning, mental-health check-in"
@@ -128,9 +215,10 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
               </label>
               <Textarea
                 id="counselor-note-body"
+                disabled={saving || uncertain}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Write a private note. Only you and platform admins will see it."
+                placeholder="Write a private note for your authorized record."
                 rows={4}
                 maxLength={4000}
                 className="mt-1"
@@ -141,7 +229,7 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
               <Button
                 type="submit"
                 size="sm"
-                disabled={saving || !note.trim()}
+                disabled={saving || uncertain || loading || failed || !loaded || !note.trim()}
                 data-testid="counselor-note-submit"
               >
                 {saving ? "Saving…" : "Save private note"}
@@ -158,19 +246,27 @@ export function CounselorNotesPanel({ studentId }: { studentId: string }) {
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 Loading…
               </p>
+            ) : failed ? (
+              <div role="alert">
+                <p>Private notes could not be loaded. Please try again.</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setLoaded(false);
+                    setAttempt((n) => n + 1);
+                  }}
+                >
+                  Try Again
+                </Button>
+              </div>
             ) : notes.length === 0 ? (
-              <p
-                data-testid="counselor-notes-empty"
-                className="mt-3 text-sm text-muted-foreground"
-              >
-                No private notes visible to you yet. Notes you write here appear
-                for you and platform admins only.
+              <p data-testid="counselor-notes-empty" className="mt-3 text-sm text-muted-foreground">
+                No private notes visible to you yet. Notes you write here appear for you and
+                authorized platform administrators with student access.
               </p>
             ) : (
-              <ul
-                data-testid="counselor-notes-list"
-                className="mt-3 space-y-3"
-              >
+              <ul data-testid="counselor-notes-list" className="mt-3 space-y-3">
                 {notes.map((n) => (
                   <li
                     key={n.id}

@@ -36,7 +36,7 @@ describe("Workstream 5 — student workflow task-key registry", () => {
 
   it("label + return-to helpers fall back safely for unknown keys", () => {
     expect(labelForStudentTask("student.voice")).toBe("Student Voice answers");
-    expect(labelForStudentTask("unknown.key")).toBe("unknown.key");
+    expect(labelForStudentTask("unknown.key")).toBe("saved work");
     expect(returnToForStudentTask("student.goal.draft")).toBe("/goals");
     expect(returnToForStudentTask("unknown.key")).toBe("/dashboard");
     expect(returnToForStudentTask("unknown.key", "/somewhere")).toBe(
