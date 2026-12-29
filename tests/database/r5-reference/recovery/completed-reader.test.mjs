@@ -1,5 +1,5 @@
 import { verifiedRead } from "../completed-sites.mjs";
-const builder = "561453987242e6abe8690ff50d7868e7a55b264f",
+const builder = "1f5b2923b62eead7f2b778e39ef241e614ab3ded",
   pair = [
     {
       hostname: "transitionforward-staging.caysi101.workers.dev",
@@ -17,11 +17,11 @@ const builder = "561453987242e6abe8690ff50d7868e7a55b264f",
       ai_gateway_configured: false,
       ai_runtime: "unconfigured",
       runtime_source_fingerprint:
-        "f00067f31d488619baeb6131f2b5f02cdec8b618b9f5c85b36e407937c3fc114",
+        "04cccdf85e2c3cd85498405dc8a4316182a5f9bbb064eb57223c6d3c881a7ef3",
       runtime_source_file_count: 1285,
       runtime_source_fingerprint_schema: "transitionforward-runtime-source-v1",
       runtime_source_fingerprint_algorithm: "sha256",
-      git_commit_sha: "85b947d5b97216cb9c7bd3c0aa43e91c8e1dd3cc",
+      git_commit_sha: "1dc48ed9b455d73706fd595e3db18399dc80aea7",
       isolation: { ok: true, errors: [] },
     },
     {
@@ -40,11 +40,11 @@ const builder = "561453987242e6abe8690ff50d7868e7a55b264f",
       ai_gateway_configured: true,
       ai_runtime: "lovable-managed",
       runtime_source_fingerprint:
-        "f00067f31d488619baeb6131f2b5f02cdec8b618b9f5c85b36e407937c3fc114",
+        "04cccdf85e2c3cd85498405dc8a4316182a5f9bbb064eb57223c6d3c881a7ef3",
       runtime_source_file_count: 1285,
       runtime_source_fingerprint_schema: "transitionforward-runtime-source-v1",
       runtime_source_fingerprint_algorithm: "sha256",
-      git_commit_sha: "dev",
+      git_commit_sha: builder,
       isolation: { ok: true, errors: [] },
     },
   ];
@@ -362,9 +362,7 @@ for (const i of [0, 1])
       verifiedRead(
         async () => {
           const j = n++;
-          return Response.json(
-            j === i ? { ...pair[j], git_commit_sha: i === 0 ? "dev" : builder } : pair[j],
-          );
+          return Response.json(j === i ? { ...pair[j], git_commit_sha: "dev" } : pair[j]);
         },
         builder,
         () => {
@@ -375,3 +373,37 @@ for (const i of [0, 1])
     );
     assert.equal(started, false);
   });
+
+for (const phase of [0, 1, 2, 3]) {
+  for (const drift of ["old release", "wrong builder", "dev label"]) {
+    test(`reject ${drift} at health read ${phase + 1}`, async () => {
+      let requests = 0;
+      let inspections = 0;
+      await assert.rejects(
+        verifiedRead(
+          async () => {
+            const pos = requests++;
+            const data = { ...pair[pos % 2] };
+            if (pos === phase) {
+              if (drift === "old release") {
+                data.runtime_source_fingerprint =
+                  "f00067f31d488619baeb6131f2b5f02cdec8b618b9f5c85b36e407937c3fc114";
+              } else {
+                data.git_commit_sha =
+                  drift === "dev label" ? "dev" : pair[1 - (pos % 2)].git_commit_sha;
+              }
+            }
+            return Response.json(data);
+          },
+          builder,
+          async () => {
+            inspections++;
+            return 7;
+          },
+        ),
+      );
+      assert.equal(inspections, phase < 2 ? 0 : 1);
+      assert.equal(requests, phase + 1);
+    });
+  }
+}

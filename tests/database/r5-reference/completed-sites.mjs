@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-const head = "85b947d5b97216cb9c7bd3c0aa43e91c8e1dd3cc";
-const fingerprint = "f00067f31d488619baeb6131f2b5f02cdec8b618b9f5c85b36e407937c3fc114";
+const head = "1dc48ed9b455d73706fd595e3db18399dc80aea7";
+const fingerprint = "04cccdf85e2c3cd85498405dc8a4316182a5f9bbb064eb57223c6d3c881a7ef3";
 const hosts = [
   "transitionforward-staging.caysi101.workers.dev",
   "gentle-forward-reach.lovable.app",
 ];
-// Lovable reports a build label separately from the independently checked Git revision.
-const reviewedBuilder = "561453987242e6abe8690ff50d7868e7a55b264f";
+// Require the exact isolated builder revision on both health reads.
+const reviewedBuilder = "1f5b2923b62eead7f2b778e39ef241e614ab3ded";
 function expected(i) {
   return {
     hostname: hosts[i],
@@ -27,7 +27,7 @@ function expected(i) {
     runtime_source_file_count: 1285,
     runtime_source_fingerprint_schema: "transitionforward-runtime-source-v1",
     runtime_source_fingerprint_algorithm: "sha256",
-    git_commit_sha: i === 0 ? head : "dev",
+    git_commit_sha: i === 0 ? head : reviewedBuilder,
     isolation: { ok: true, errors: [] },
   };
 }

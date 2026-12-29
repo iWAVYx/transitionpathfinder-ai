@@ -193,7 +193,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         env.PUBLIC_KEY &&
         env.QA_PASSWORD,
     );
-    const builder = "561453987242e6abe8690ff50d7868e7a55b264f";
+    const builder = "1f5b2923b62eead7f2b778e39ef241e614ab3ded";
     stage = "published identity and completed sample";
     await verifiedRead(fetch, builder, (request) =>
       checkCompleted({

@@ -1,3 +1,4 @@
+import "./recovery/completed-reader.test.mjs";
 import "./registered-reader.test.mjs";
 import "./resolve-registered.test.mjs";
 import { test } from "node:test";
