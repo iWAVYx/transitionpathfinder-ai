@@ -39,18 +39,7 @@ function verify(i, data) {
 }
 export async function verifiedRead(send, builder, inspect) {
   assert.equal(builder, reviewedBuilder);
-  async function health() {
-    for (const [i, h] of hosts.entries()) {
-      const res = await send("https://" + h + "/api/public/env-health", {
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(15000),
-      });
-      assert.equal(res.status, 200);
-      verify(i, await res.json());
-    }
-  }
-  await health();
+  await checkPublishedPair(send);
   const count = await inspect((url, opts) => {
     const u = new URL(url),
       method = opts.method ?? "GET";
@@ -83,6 +72,18 @@ export async function verifiedRead(send, builder, inspect) {
     return send(url, opts);
   });
   assert.equal(count, 7);
-  await health();
+  await checkPublishedPair(send);
   return count;
+}
+
+export async function checkPublishedPair(send) {
+  for (const [i, h] of hosts.entries()) {
+    const res = await send("https://" + h + "/api/public/env-health", {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(res.status, 200);
+    verify(i, await res.json());
+  }
 }
